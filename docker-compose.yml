@@ -1,0 +1,121 @@
+# FILE: docker-compose.yml
+# DOES: Runs the whole stack locally: gateway, WordPress, databases, six services and a mail
+#       catcher.
+# HOLDS: Service definitions, networks, volumes and health checks. WordPress at
+#       http://localhost:8080, Mailhog at http://localhost:8025.
+name: weam
+
+x-service: &service
+  env_file: [.env]
+  restart: unless-stopped
+  networks: [backend]
+
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx/weam-proxy.conf:/etc/nginx/snippets/weam-proxy.conf:ro
+      - wp_html:/var/www/html:ro
+    depends_on: [wordpress, lead, calculator, integrations, reconciliation, assistant]
+    networks: [backend]
+
+  wordpress:
+    image: wordpress:6-php8.3-fpm
+    environment:
+      WORDPRESS_DB_HOST: mysql
+      WORDPRESS_DB_NAME: ${WP_DB_NAME}
+      WORDPRESS_DB_USER: ${WP_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD}
+      WEAM_GATEWAY_URL: http://gateway
+      WEAM_HMAC_SECRET: ${WEAM_HMAC_SECRET}
+    volumes:
+      - wp_html:/var/www/html
+      - ./wordpress/wp-content/themes/weam:/var/www/html/wp-content/themes/weam
+      - ./wordpress/wp-content/plugins/weam-core:/var/www/html/wp-content/plugins/weam-core
+      - ./wordpress/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./logos:/var/www/html/wp-content/themes/weam/assets/logos:ro
+      - ./infra/wordpress/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    depends_on: [mysql]
+    networks: [backend]
+
+  wpcli:
+    image: wordpress:cli-php8.3
+    profiles: [tools]
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: mysql
+      WORDPRESS_DB_NAME: ${WP_DB_NAME}
+      WORDPRESS_DB_USER: ${WP_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD}
+      WP_SITE_URL: ${WP_SITE_URL}
+    volumes:
+      - wp_html:/var/www/html
+      - ./infra/wordpress/bootstrap.sh:/bootstrap.sh:ro
+    depends_on: [wordpress, mysql]
+    networks: [backend]
+    entrypoint: ["sh", "/bootstrap.sh"]
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${WP_DB_NAME}
+      MYSQL_USER: ${WP_DB_USER}
+      MYSQL_PASSWORD: ${WP_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${WP_DB_ROOT_PASSWORD}
+    volumes: [mysql_data:/var/lib/mysql]
+    networks: [backend]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  lead:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: lead}}
+    depends_on: {postgres: {condition: service_healthy}}
+
+  calculator:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: calculator}}
+
+  integrations:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: integrations}}
+
+  reconciliation:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: reconciliation}}
+
+  assistant:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: assistant}}
+
+  notify:
+    <<: *service
+    build: {context: ., dockerfile: infra/docker/service.Dockerfile, args: {SERVICE: notify}}
+    depends_on: [mailhog]
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports: ["8025:8025"]
+    networks: [backend]
+
+networks:
+  backend: {}
+
+volumes:
+  wp_html: {}
+  mysql_data: {}
+  pg_data: {}

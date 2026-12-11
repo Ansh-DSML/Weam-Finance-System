@@ -1,0 +1,16 @@
+<?php
+/**
+ * FILE: wordpress/wp-content/themes/weam/template-parts/section-trust.php
+ * DOES: Home section 8: objection killers, three trust pillars about AI guardrails and audit readiness.
+ * HOLDS: Reads weam_trust_pillars().
+ */
+defined('ABSPATH') || exit; ?>
+<section class="sec sec--wine" id="trust"><div class="wrap">
+  <div class="sec__eyebrow">Built for audit</div>
+  <h2>AI that drafts. People who approve.</h2>
+  <div class="cards6" style="grid-template-columns:repeat(3,1fr)">
+    <?php foreach (weam_trust_pillars() as $p) : ?>
+      <article class="card" style="color:var(--wine)"><h3><?php echo esc_html($p[0]); ?></h3><p><?php echo esc_html($p[1]); ?></p></article>
+    <?php endforeach; ?>
+  </div>
+</div></section>

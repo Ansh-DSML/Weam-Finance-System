@@ -1,0 +1,15 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/style.css
+ * DOES: The file WordPress reads to recognise the theme (name, version, text domain).
+ * HOLDS: Only the theme header comment. All real styles are in assets/css/.
+ */
+/*
+Theme Name: Weam
+Theme URI: https://weam.ai
+Author: Weam
+Description: Marketing theme for the Weam finance intelligence platform. Hero v2 coral/butter design.
+Version: 0.1.0
+Requires at least: 6.5
+Requires PHP: 8.1
+Text Domain: weam
+*/

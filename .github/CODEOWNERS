@@ -1,0 +1,13 @@
+# FILE: .github/CODEOWNERS
+# DOES: Routes every pull request to the people who own the touched area.
+# HOLDS: theme and plugin -> WordPress owners, services and tests -> Python owners, infra and CI -> ops.
+# NOTE: replace the placeholder teams below with real GitHub teams/users when the remote is created
+#       (docs/EXECUTION_PLAN.md Task 0.2). Unknown teams are ignored by GitHub, so this is safe meanwhile.
+/wordpress/                  @weam/wordpress
+/docs/                       @weam/wordpress @weam/python
+/services/                   @weam/python
+/tests/                      @weam/python
+/scripts/                    @weam/python @weam/ops
+/infra/                      @weam/ops
+/.github/                    @weam/ops
+/docker-compose.yml          @weam/ops

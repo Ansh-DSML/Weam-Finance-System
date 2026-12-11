@@ -1,0 +1,33 @@
+# FILE: .github/workflows/ci.yml
+# DOES: GitHub Actions pipeline: lint, type-check and test on every push and pull request.
+# HOLDS: Python 3.12 job running ruff, mypy and pytest (including the QA guard tests), a PHP syntax check of
+#       the theme and plugin, and a Node job that runs the front-end (JavaScript) tests.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: ruff check services scripts tests
+      - run: mypy services
+      - run: pytest
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "8.3"}
+      - run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --check wordpress/wp-content/themes/weam/assets/js/*.js

@@ -1,0 +1,32 @@
+# FILE: pyproject.toml
+# DOES: Central configuration for pytest, ruff and mypy.
+# HOLDS: pytest paths (puts every service on the import path), ruff rules and line length, mypy
+#       basics.
+[tool.pytest.ini_options]
+testpaths = ["services", "tests"]
+addopts = "-q --import-mode=importlib"
+pythonpath = [
+  "services/common",
+  "services/lead",
+  "services/calculator",
+  "services/integrations",
+  "services/reconciliation",
+  "services/assistant",
+  "services/notify",
+  "tests/qa",
+]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+sqlite_cache = false          # the project lives in OneDrive: its sync corrupts mypy's SQLite cache
+explicit_package_bases = true
+namespace_packages = true

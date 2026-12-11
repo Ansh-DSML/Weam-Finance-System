@@ -1,0 +1,345 @@
+{
+  "_comment": "status must be 'planned' until a connector is really live and verified. The site only shows a sync mode for live connectors. See docs/CLAIMS_REGISTER.md.",
+  "categories": [
+    {
+      "key": "accounting_erp",
+      "label": "Accounting and ERP"
+    },
+    {
+      "key": "field_service",
+      "label": "Field service and home care"
+    },
+    {
+      "key": "franchise_crm",
+      "label": "Franchise and CRM"
+    },
+    {
+      "key": "payroll",
+      "label": "Payroll and HR"
+    },
+    {
+      "key": "payments_banking",
+      "label": "Payments and banking"
+    },
+    {
+      "key": "bi_data",
+      "label": "BI and data"
+    },
+    {
+      "key": "comms_docs",
+      "label": "Comms and documents"
+    },
+    {
+      "key": "ads_reviews",
+      "label": "Ads and reviews"
+    }
+  ],
+  "items": [
+    {
+      "slug": "quickbooks-online",
+      "logo": "quickbooks",
+      "name": "QuickBooks Online",
+      "category": "accounting_erp",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "quickbooks-desktop",
+      "logo": "quickbooks",
+      "name": "QuickBooks Desktop",
+      "category": "accounting_erp",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "netsuite",
+      "logo": "netsuite",
+      "name": "NetSuite",
+      "category": "accounting_erp",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "sage-intacct",
+      "logo": "sage-intacct",
+      "name": "Sage Intacct",
+      "category": "accounting_erp",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "xero",
+      "logo": "xero",
+      "name": "Xero",
+      "category": "accounting_erp",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "microsoft-dynamics-365",
+      "logo": "microsoft-dynamics-365",
+      "name": "Microsoft Dynamics 365",
+      "category": "accounting_erp",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "qvinci",
+      "logo": "qvinci",
+      "name": "Qvinci",
+      "category": "accounting_erp",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "servicetitan",
+      "logo": "servicetitan",
+      "name": "ServiceTitan",
+      "category": "field_service",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "jobber",
+      "logo": "jobber",
+      "name": "Jobber",
+      "category": "field_service",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "housecall-pro",
+      "logo": "housecall-pro",
+      "name": "Housecall Pro",
+      "category": "field_service",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "fieldedge",
+      "logo": "fieldedge",
+      "name": "FieldEdge",
+      "category": "field_service",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "axiscare",
+      "logo": "axiscare",
+      "name": "AxisCare",
+      "category": "field_service",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "wellsky",
+      "logo": "wellsky",
+      "name": "WellSky",
+      "category": "field_service",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "franconnect",
+      "logo": "franconnect",
+      "name": "FranConnect",
+      "category": "franchise_crm",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "salesforce",
+      "logo": "salesforce",
+      "name": "Salesforce",
+      "category": "franchise_crm",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "hubspot",
+      "logo": "hubspot",
+      "name": "HubSpot",
+      "category": "franchise_crm",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "zoho",
+      "logo": "zoho",
+      "name": "Zoho",
+      "category": "franchise_crm",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "adp",
+      "logo": "adp",
+      "name": "ADP",
+      "category": "payroll",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "paychex",
+      "logo": "paychex",
+      "name": "Paychex",
+      "category": "payroll",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "gusto",
+      "logo": "gusto",
+      "name": "Gusto",
+      "category": "payroll",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "ukg",
+      "logo": "ukg",
+      "name": "UKG",
+      "category": "payroll",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "dayforce",
+      "logo": "dayforce",
+      "name": "Dayforce",
+      "category": "payroll",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "stripe",
+      "logo": "stripe",
+      "name": "Stripe",
+      "category": "payments_banking",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "bank-feeds",
+      "logo": "bank-feeds",
+      "name": "Bank feeds",
+      "category": "payments_banking",
+      "sync_mode": "bank_feed_daily",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "power-bi",
+      "logo": "power-bi",
+      "name": "Power BI",
+      "category": "bi_data",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "tableau",
+      "logo": "tableau",
+      "name": "Tableau",
+      "category": "bi_data",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "snowflake",
+      "logo": "snowflake",
+      "name": "Snowflake",
+      "category": "bi_data",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "slack",
+      "logo": "slack",
+      "name": "Slack",
+      "category": "comms_docs",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "zapier",
+      "logo": "zapier",
+      "name": "Zapier",
+      "category": "comms_docs",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "docusign",
+      "logo": "docusign",
+      "name": "DocuSign",
+      "category": "comms_docs",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "celigo",
+      "logo": "celigo",
+      "name": "Celigo",
+      "category": "comms_docs",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "google-ads",
+      "logo": "google-ads",
+      "name": "Google Ads",
+      "category": "ads_reviews",
+      "sync_mode": "scheduled",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "podium",
+      "logo": "podium",
+      "name": "Podium",
+      "category": "ads_reviews",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    },
+    {
+      "slug": "birdeye",
+      "logo": "birdeye",
+      "name": "Birdeye",
+      "category": "ads_reviews",
+      "sync_mode": "webhook",
+      "status": "planned",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/assets/css/tokens.css
+ * DOES: Defines every design token (colours, fonts, radii, spacing) as CSS custom properties.
+ * HOLDS: The Hero v2 coral/butter/white palette, Anton + Montserrat font stacks, radius and
+ *       shadow tokens. Loaded first; every other stylesheet reads from it.
+ */
+:root{
+  /* palette (from Hero v2 board) */
+  --coral:#EE3D50;      /* page background of hero, accent blocks */
+  --coral-deep:#C21F37; /* text on butter / white buttons (contrast 4.7:1 on butter) */
+  --coral-mid:#C92A40;  /* secondary pill */
+  --butter:#F8EDA0;     /* primary button, headings on coral */
+  --butter-deep:#E3D27E;
+  --white:#FFFFFF;
+  --wine:#2A0A12;       /* body text, screen background */
+  --blush:#FFE9EB;      /* soft section background */
+  --flag:#FF9FAB;       /* exception highlight on dark screen */
+  /* type */
+  --font-display:'Anton',Impact,'Arial Narrow',sans-serif;
+  --font-body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  /* shape */
+  --r-pill:999px; --r-card:20px; --r-tile:18px;
+  --shadow-card:0 12px 30px rgba(110,8,28,.28);
+  --shadow-lift:0 24px 60px rgba(110,8,28,.38);
+  /* layout */
+  --wrap:1200px; --gutter:clamp(20px,4vw,48px);
+}

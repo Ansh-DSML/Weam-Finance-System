@@ -1,0 +1,49 @@
+# FILE: logos/tools.txt
+# DOES: Checklist of every tool logo file to drop into logos/tools/, with the exact file name
+#       each one must have.
+# HOLDS: 33 lines: file name | tool | category | whether it appears as a tile in the home hero.
+#       Hero tiles are listed first.
+Tool logos to place in logos/tools/
+-----------------------------------
+Rules:
+  * File name must match exactly (lower case, hyphens). SVG preferred; PNG/WebP also work in the hero tiles.
+  * Use only logos you are licensed or permitted to show. Prefer each vendor's official brand kit or partner
+    portal, and keep their usage rules (clear space, no recolouring). See docs/CLAIMS_REGISTER.md.
+  * Square or near-square artwork reads best inside the rounded tiles.
+  * The company logo goes in logos/company/ as weam.svg.
+  * Run `python scripts/check_logos.py` to list what is still missing.
+
+file | tool | category | hero
+adp.svg | ADP | Payroll and HR | hero tile: YES
+axiscare.svg | AxisCare | Field service and home care | hero tile: YES
+birdeye.svg | Birdeye | Ads and reviews | hero tile: YES
+celigo.svg | Celigo | Comms and documents | hero tile: YES
+docusign.svg | DocuSign | Comms and documents | hero tile: YES
+fieldedge.svg | FieldEdge | Field service and home care | hero tile: YES
+franconnect.svg | FranConnect | Franchise and CRM | hero tile: YES
+google-ads.svg | Google Ads | Ads and reviews | hero tile: YES
+gusto.svg | Gusto | Payroll and HR | hero tile: YES
+housecall-pro.svg | Housecall Pro | Field service and home care | hero tile: YES
+hubspot.svg | HubSpot | Franchise and CRM | hero tile: YES
+jobber.svg | Jobber | Field service and home care | hero tile: YES
+netsuite.svg | NetSuite | Accounting and ERP | hero tile: YES
+paychex.svg | Paychex | Payroll and HR | hero tile: YES
+podium.svg | Podium | Ads and reviews | hero tile: YES
+power-bi.svg | Power BI | BI and data | hero tile: YES
+quickbooks.svg | QuickBooks (Online + Desktop) | Accounting and ERP | hero tile: YES
+sage-intacct.svg | Sage Intacct | Accounting and ERP | hero tile: YES
+salesforce.svg | Salesforce | Franchise and CRM | hero tile: YES
+servicetitan.svg | ServiceTitan | Field service and home care | hero tile: YES
+slack.svg | Slack | Comms and documents | hero tile: YES
+stripe.svg | Stripe | Payments and banking | hero tile: YES
+xero.svg | Xero | Accounting and ERP | hero tile: YES
+zapier.svg | Zapier | Comms and documents | hero tile: YES
+bank-feeds.svg | Bank feeds | Payments and banking | hero tile: no
+dayforce.svg | Dayforce | Payroll and HR | hero tile: no
+microsoft-dynamics-365.svg | Microsoft Dynamics 365 | Accounting and ERP | hero tile: no
+qvinci.svg | Qvinci | Accounting and ERP | hero tile: no
+snowflake.svg | Snowflake | BI and data | hero tile: no
+tableau.svg | Tableau | BI and data | hero tile: no
+ukg.svg | UKG | Payroll and HR | hero tile: no
+wellsky.svg | WellSky | Field service and home care | hero tile: no
+zoho.svg | Zoho | Franchise and CRM | hero tile: no

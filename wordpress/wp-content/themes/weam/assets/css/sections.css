@@ -1,0 +1,68 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/assets/css/sections.css
+ * DOES: Layout and component styles for the home page sections below the hero and for inner
+ *       pages.
+ * HOLDS: Section colour bands, stat cards, two-tier switcher, command cards, connector wall,
+ *       calculator, timeline, FAQ, forms.
+ */
+.sec{padding:clamp(56px,8vw,112px) 0}
+.sec--white{background:var(--white)}.sec--blush{background:var(--blush)}.sec--butter{background:var(--butter)}
+.sec--coral{background:var(--coral);color:var(--white)}.sec--coral h2{color:var(--butter)}.sec--coral .sec__eyebrow{color:var(--wine)}.sec--coral .sec__lead{font-weight:700}
+.sec--wine{background:var(--wine);color:var(--blush)}.sec--wine h2{color:var(--butter)}
+.sec__eyebrow{font:800 13px var(--font-body);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.sec__lead{max-width:680px;font-size:19px;font-weight:600;margin-top:16px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.stat{background:var(--white);border-radius:var(--r-card);padding:28px;box-shadow:var(--shadow-card)}
+.stat b{display:block;font:400 clamp(44px,6vw,76px)/1 var(--font-display);color:var(--coral)}
+.stat h3{margin:10px 0 6px}
+.stat small{display:block;margin-top:12px;opacity:.65}
+
+.switch{display:inline-flex;border:2px solid var(--wine);border-radius:var(--r-pill);padding:4px;margin-top:28px}
+.switch button{border:0;background:transparent;font:800 15px var(--font-body);padding:12px 22px;border-radius:var(--r-pill);cursor:pointer;color:var(--wine)}
+.switch button[aria-selected="true"]{background:var(--wine);color:var(--butter)}
+.tier{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tier[hidden]{display:none}
+.panel{background:var(--white);border-radius:var(--r-card);padding:28px;box-shadow:var(--shadow-card)}
+.panel ul{margin:12px 0 0;padding-left:20px}
+
+.cards6{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.card{background:var(--white);border-radius:var(--r-card);padding:26px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:10px}
+.card__kpi{font:400 30px var(--font-display);color:var(--coral);text-transform:uppercase}
+.card__mods{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+
+.wall__pills{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.wall__pills button{border:2px solid var(--wine);background:transparent;color:var(--wine);border-radius:var(--r-pill);height:44px;padding:0 18px;font:700 14px var(--font-body);cursor:pointer}
+.wall__pills button[aria-pressed="true"]{background:var(--wine);color:var(--butter)}
+.wall__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.wall__item{background:var(--white);border-radius:var(--r-card);padding:16px;text-align:center;box-shadow:var(--shadow-card)}
+.wall__item img{height:40px;margin:0 auto 10px;object-fit:contain}
+.wall__item b{display:block;font-size:14px}.wall__item small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:40px}
+.calc label{display:block;font-weight:800;margin:18px 0 6px}
+.calc output{float:right;font-family:var(--font-mono);font-weight:700}
+.calc input[type=range]{width:100%;accent-color:var(--coral)}
+.calc__out{background:var(--wine);color:var(--butter);border-radius:var(--r-card);padding:32px}
+.calc__big{font:400 clamp(48px,7vw,84px)/1 var(--font-display)}
+.calc__out dl{margin:20px 0 0;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:15px;color:var(--blush)}
+.calc__out dd{margin:0;font-family:var(--font-mono);color:var(--butter)}
+.calc__note{font-size:12px;opacity:.75;margin-top:16px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px;counter-reset:s}
+.step{background:var(--white);color:var(--wine);border-radius:var(--r-card);padding:24px;counter-increment:s}
+.step::before{content:counter(s,decimal-leading-zero);font:400 40px var(--font-display);color:var(--coral)}
+
+.faq details{background:var(--white);border-radius:14px;padding:18px 22px;margin-top:12px}
+.faq summary{cursor:pointer;font-weight:800}
+
+.form{display:grid;gap:14px;max-width:560px}
+.form label{font-weight:800;font-size:14px}
+.form input,.form select,.form textarea{width:100%;height:48px;border-radius:12px;border:2px solid var(--wine);padding:0 14px;font:600 16px var(--font-body);background:var(--white)}
+.form textarea{height:110px;padding:12px 14px}
+.form .hp{position:absolute;left:-9999px}
+.form__msg{font-weight:700;min-height:1.5em}
+.form__msg.err{color:var(--coral-deep)}
+
+@media(max-width:900px){.stats,.cards6,.steps,.calc,.tier{grid-template-columns:1fr}}

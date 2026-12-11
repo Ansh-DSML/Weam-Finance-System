@@ -1,0 +1,11 @@
+# FILE: .gitattributes
+# DOES: Normalises line endings so Windows and Linux (Docker, CI) agree.
+# HOLDS: text=auto globally; shell scripts and nginx/SQL files forced to LF because they run on Linux; binaries marked.
+* text=auto
+*.sh text eol=lf
+*.conf text eol=lf
+*.sql text eol=lf
+*.woff2 binary
+*.woff binary
+*.png binary
+*.jpg binary

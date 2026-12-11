@@ -16,6 +16,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `pyproject.toml` | Central configuration for pytest, ruff and mypy. | pytest paths (puts every service on the import path), ruff rules and line length, mypy basics. |
 | `requirements.txt` | Lists every Python package the project needs, with tested minimum versions. | Runtime libraries for the microservices (FastAPI, SQLAlchemy, pandas...) and the dev tools (pytest, ruff, mypy). One file feeds both the local virtual environment and the Docker images. |
 | `PROJECT_MEMORY.md` | Living memory of the project: ground rules, environment, libraries, architecture, task board and per-task log (what was built, tested, stress-tested). | Everything a new session needs to continue the work without re-reading the whole repo. Updated after every task. |
+| `.gitattributes` | Normalises line endings so Windows, Docker and CI agree. | text=auto globally, LF forced for .sh/.conf/.sql, binary markers for fonts and images. |
 
 ## docs
 

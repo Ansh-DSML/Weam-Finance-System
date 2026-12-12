@@ -11,6 +11,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `.editorconfig` | Keeps indentation and line endings consistent across editors. | Rules for py, php, js, css, yml, md. |
 | `.env.example` | Template of every environment variable the stack reads. Copy to .env and fill in. | Database credentials, shared secrets, SMTP/Slack, optional AI key, gateway URL. No real secrets. |
 | `.gitignore` | Tells git which files never to commit. | Secrets and environments (only `.env.example` is kept), Python virtualenv and tool caches, databases and runtime state, backups, WordPress uploads and caches, editor and OS junk including OneDrive files. |
+| `LICENSE` | The licence the code is released under. | The MIT License text and the copyright line. |
 | `README.md` | Front door of the repository: what this is, how it is built and how a visit flows through it. | Architecture and flow diagrams (Mermaid), the service table, the gateway limits and caches, security and data ownership, repository layout, how to run it with and without Docker, testing, CI, project status with what needs a person, and an index of the docs. |
 | `docker-compose.yml` | Runs the whole stack locally: gateway, WordPress, databases, six services and a mail catcher. | Service definitions, networks, volumes and health checks. WordPress at http://localhost:8080, Mailhog at http://localhost:8025. |
 | `pyproject.toml` | Central configuration for pytest, ruff and mypy. | pytest paths (puts every service on the import path), ruff rules and line length, mypy basics. |

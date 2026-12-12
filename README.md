@@ -546,4 +546,4 @@ The plan is in [docs/EXECUTION_PLAN.md](docs/EXECUTION_PLAN.md); the running log
 
 Work on a branch (`feat/`, `fix/`, `content/`, `chore/`), run ruff, mypy and the offline suite, and open a pull request; the template asks about the claims register and the two-CTA rule. Ownership rules are in `.github/CODEOWNERS` (the team handles there are placeholders until the organisation exists).
 
-No open-source licence has been chosen yet, so all rights are reserved until one is added.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Ansh-DSML.

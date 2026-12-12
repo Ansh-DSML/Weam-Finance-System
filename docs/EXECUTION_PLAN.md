@@ -252,7 +252,7 @@ Section order (see [CONVERSION_STRATEGY.md](CONVERSION_STRATEGY.md)): hero, leak
 Four blocks per page: (1) live sandbox, (2) before vs with Weam, (3) feature matrix filterable by tier (100 or fewer / over 100), (4) sticky CTA bar (both CTAs).
 
 #### Task 7.1: Product page template `[WP · M]`
-- [ ] Finish `page-templates/template-product.php`
+- [ ] Finish the product page template (now `single-weam_module.php`)
 - [ ] Feature matrix from `weam_module` meta; tier filter as a switch
 - [ ] Sticky bar already present; verify it never covers form fields on mobile
 

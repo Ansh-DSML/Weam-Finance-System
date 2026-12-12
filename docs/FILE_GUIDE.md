@@ -10,13 +10,14 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 |---|---|---|
 | `.editorconfig` | Keeps indentation and line endings consistent across editors. | Rules for py, php, js, css, yml, md. |
 | `.env.example` | Template of every environment variable the stack reads. Copy to .env and fill in. | Database credentials, shared secrets, SMTP/Slack, optional AI key, gateway URL. No real secrets. |
-| `.gitignore` | Tells git which files never to commit. | Virtualenv, .env, caches, WordPress core and uploads, build output, OS junk. |
-| `README.md` | Front door of the repository: what this is, how to start on Windows, where everything lives. | Quick start, URLs, folder map, test commands and an index of the docs. |
+| `.gitignore` | Tells git which files never to commit. | Secrets and environments (only `.env.example` is kept), Python virtualenv and tool caches, databases and runtime state, backups, WordPress uploads and caches, editor and OS junk including OneDrive files. |
+| `README.md` | Front door of the repository: what this is, how it is built and how a visit flows through it. | Architecture and flow diagrams (Mermaid), the service table, the gateway limits and caches, security and data ownership, repository layout, how to run it with and without Docker, testing, CI, project status with what needs a person, and an index of the docs. |
 | `docker-compose.yml` | Runs the whole stack locally: gateway, WordPress, databases, six services and a mail catcher. | Service definitions, networks, volumes and health checks. WordPress at http://localhost:8080, Mailhog at http://localhost:8025. |
 | `pyproject.toml` | Central configuration for pytest, ruff and mypy. | pytest paths (puts every service on the import path), ruff rules and line length, mypy basics. |
 | `requirements.txt` | Lists every Python package the project needs, with tested minimum versions. | Runtime libraries for the microservices (FastAPI, SQLAlchemy, pandas...) and the dev tools (pytest, ruff, mypy). One file feeds both the local virtual environment and the Docker images. |
 | `PROJECT_MEMORY.md` | Living memory of the project: ground rules, environment, libraries, architecture, task board and per-task log (what was built, tested, stress-tested). | Everything a new session needs to continue the work without re-reading the whole repo. Updated after every task. |
 | `.gitattributes` | Normalises line endings so Windows, Docker and CI agree. | text=auto globally, LF forced for .sh/.conf/.sql, binary markers for fonts and images. |
+| `conftest.py` | Makes every test hermetic: no developer .env file can change a test result. | Sets WEAM_ENV_FILE to empty before any service settings module is imported. |
 
 ## docs
 
@@ -39,6 +40,16 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `HERO_V2_SPEC.md` | Specification of the landing hero so design, front-end and QA agree on behaviour. | Scene anatomy, the five stages with timings, responsive rules, accessibility, performance budget, how to add logos. |
 | `SKILLS_PLAYBOOK.md` | Maps your list of Claude Code website skills onto the phases of this project so you know which to run when. | A phase-by-phase table of skills, the order to run them, and the ones to avoid because they would fight this architecture. |
 | `CONTRIBUTING.md` | How to branch, commit and open a pull request in this repo. | Branch prefixes (feat, fix, content, chore), local quality commands, the tested documentation rules, ownership. |
+| `STRESS_TESTS.md` | Register of the 'what if 100,000 people open the site' reviews: traffic model, method, measurements and fixes per task. | Traffic assumptions, how to run loadtest.py, results tables, bugs found by load, open items. |
+| `LOGO_PERMISSIONS.csv` | Register of permission to show each third-party logo (and Weam's own). | One row per file in logos/tools.txt: status, source URL, licence or brand rule, date checked, approver. A logo file may only exist when its row is 'approved'. |
+| `CAPACITY_PLAN.md` | Sizing and failure behaviour for the 100,000-visitor brief. | Request budget per layer, origin load, instance counts, the real-client-IP launch blocker, failure table. |
+| `LEAD_PIPELINE.md` | How a lead travels from the form to the team, the states of a notification, the rules, the operations commands and what needs a human. | Flow diagram, notify_status table, two entry routes and the signing decision, runbook commands, human to-do list. |
+| `CALCULATOR_ASSUMPTIONS.md` | The calculator's formula, the range decision and the sign-off table for each assumption. | Formula, decision to show a range, assumption table with evidence and owner, the human checklist. |
+| `INTEGRATION_STATUS.md` | Generated one-page status of every connector and how a connector moves from planned to live. | Totals, the promotion steps, a table of all connectors with their shown status, verification date and evidence. |
+| `PAGE_BRIEFS.md` | One brief per page of the sitemap (Task 9.1): the page's job, reader, what it may and must not say, links in and out, and the facts a human must supply. | A table covering home, platform, solutions, integrations, security, pilot, book a call, case studies, about, privacy and terms, and the rules every page follows. |
+| `SEO_BASELINE.md` | The recorded starting scores of the search and AI-search checks (Task 10 baseline), with what the checks cannot see and the monthly questions to ask AI answer engines. | Average page score, per-page misses, site checks, the HUMAN follow-ups (Search Console, AI answers, Core Web Vitals). |
+| `SECURITY.md` | The security runbook (Phase 11): what protects the site, the Content-Security-Policy table and how to change it safely, sign-in and admin rules, backups and the restore drill, the weekly review, privacy, and what only a person can do. | A layer-by-layer table with the test for each, the policy directives, the admin allow-list and launch blockers, the daily backup and drill log, the weekly checklist, rotation steps, and the HUMAN list. |
+| `QA_MATRIX.md` | Which browsers and journeys are tested, which only a person can test, and the release checklist the launch is signed against (Phase 12). | Browser table (Chrome and Edge automated; Firefox, Safari, iOS, Android HUMAN), per-file results, the Task 12.1 checklist mapped to tests, the ten-step manual script, a sign-off table and the release checklist with status per item. |
 
 ### `docs/adr`
 
@@ -84,7 +95,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `weam-hardening.php` | Must-use plugin that applies baseline WordPress hardening that cannot be switched off from wp-admin. | Disables XML-RPC and file editing, hides the WP version, and adds security headers. |
+| `weam-hardening.php` | Must-use plugin that applies baseline WordPress hardening that cannot be switched off from wp-admin. | Disables XML-RPC, file editing and application passwords, forces HTTPS for sign-in and admin on a production site, hides the WP version, keeps the list of user names private (REST users route, ?author=N, author sitemap), gives the same message for a wrong user and a wrong password, takes minor core security updates automatically while leaving plugin and theme updates to the weekly review, and adds the frame header for WordPress's own pages (the gateway owns the other security headers). |
 
 ### `wordpress/wp-content/plugins/weam-core`
 
@@ -99,23 +110,31 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `class-weam-cpt.php` | Registers custom post types so marketing content is edited in wp-admin instead of in PHP files. | weam_integration (name, slug, category, sync mode, status), weam_module (the six command cards), weam_faq, weam_case_study. |
-| `class-weam-rest-proxy.php` | Server-side fallback: WordPress REST routes that sign a request with HMAC and forward it to the gateway. | POST /wp-json/weam/v1/lead/{kind}. Used when JavaScript cannot reach /api/v1 directly (for example during theme previews). |
-| `class-weam-schema.php` | Prints Organization and WebSite JSON-LD in the page head for search engines and AI answer engines. | One wp_head callback; extend with Product, FAQPage and BreadcrumbList as pages ship. |
-| `class-weam-settings.php` | Adds Settings > Weam in wp-admin and stores gateway URL, shared secret and feature switches. | Options weam_gateway_url, weam_hmac_secret and weam_enable_assistant, read through Weam_Settings::get(). Secrets can also come from environment variables (preferred). |
+| `class-weam-cpt.php` | Registers custom post types so marketing content is edited in wp-admin instead of in PHP files, and the edit screens for their fields. | weam_integration (per-connector pages under /integrations/<slug>/), weam_module (command cards, product pages under /platform/<slug>/), weam_faq (private: shown on pages, never its own URL), weam_case_study (/case-studies/). Meta boxes for card KPI, modules, bullet list and link; each save checks nonce, capability and sanitises. The /platform/ and /integrations/ URLs belong to ordinary pages, so those two types have no archive (an archive on the same slug would hijack the page). Connector pages also carry the "verified on" date: without a real, past date the page is not public (verified_on(), integration_facts()). Case studies work the same way: without the date the customer gave written permission (approved_on()) the story is not listed and its address is a 404, so nothing anonymous or invented can be published by accident. |
+| `class-weam-rest-proxy.php` | Signs form requests with HMAC and forwards them to the lead service's signed route. | POST /wp-json/weam/v1/lead/{kind}; fails closed without a secret; 20 KB cap. |
+| `class-weam-schema.php` | Prints structured data (JSON-LD) in the page head for search engines and AI answer engines. | Organization on every page (with a contact point only when a contact email is set) and WebSite on the home page; BreadcrumbList on inner pages, product pages, case studies and connector pages; SoftwareApplication on /platform/, on each product page and on a public connector page. Nothing is marked up that the page does not show: no price, rating or review. emit() is the one place that encodes, with < > & escaped so a stray "</script>" in an editor's text can never break out of the tag. breadcrumbs() is shared by every page type with a trail. |
+| `class-weam-settings.php` | Adds Settings > Weam in wp-admin and stores gateway URL, shared secret and feature switches. | Options gateway URL, HMAC secret, booking link and the assistant switch, read through Weam_Settings::get(). Secrets can also come from environment variables (preferred). |
 | `class-weam-shortcodes.php` | Provides [weam_calculator] and [weam_lead_form type="pilot|book-call"] so editors can place them in any page. | Two shortcode callbacks that render the same markup as the theme template parts. |
+| `class-weam-seo.php` | Gives every public page its own search title and meta description (Task 9.1) and keeps thin pages out of search. | An editor override per page (title and description meta box on pages, command cards, connectors and case studies), the default from the `weam_seo_defaults` filter (the theme's words), a safe fallback built from the page itself, the `<title>` and `<meta name="description">` output, one canonical link (without query strings), Open Graph and Twitter cards with the 1200x630 picture, the icon, and `noindex` for the 404 page, search results and the case-study list while it has no approved story. robots.txt, the sitemap and llms.txt are in Weam_Discovery. |
+| `class-weam-discovery.php` | Helps search engines and AI answer engines find the right pages and skip the wrong ones (Tasks 10.1 and 10.3): robots.txt, the XML sitemap and /llms.txt. | robots.txt rules (private areas closed to everyone, AI crawlers allowed, limited to answer engines, or closed, by Settings > Weam "AI crawlers"), the WordPress sitemap trimmed to what is public (no users, no taxonomies, no posts; connectors only when verified, case studies only when approved), and /llms.txt built from the same titles and descriptions the pages use, so it can never list a page that is hidden or say something a page does not. |
+| `class-weam-security.php` | Sends the Content-Security-Policy for the public site (Task 11.1): the browser runs only our own scripts and styles, so a stray injected script has nowhere to run. | The policy as one list of directives (policy()), built per request because two parts depend on Settings: the Google Analytics hosts (only when an id is set) and the booking page host (only when a booking link is set). A mode - off, report (Content-Security-Policy-Report-Only) or enforce - from Settings > Weam or WEAM_CSP_MODE, default enforce. Never sent to signed-in editors (the admin bar needs inline code), on wp-admin or on the login page. Violations are reported to /csp-report (the gateway answers 204). Style attributes stay allowed (style-src-attr): the hero places generated shapes with them, a style attribute cannot run code, and scripts stay locked to this site. |
 
 ### `wordpress/wp-content/themes/weam`
 
 | File | What it does | What it holds |
 |---|---|---|
-| `footer.php` | Closes <main>, prints the footer columns and calls wp_footer(). | Footer navigation, legal links, and the copyright line. |
+| `footer.php` | Closes <main>, prints the footer columns and calls wp_footer(). | Footer navigation, legal links, the usage-counts choice banner (hidden until consent.js finds no choice) and the footer link that reopens it, the trademark / non-affiliation line (wording needs legal sign-off, see CLAIMS_REGISTER row 18), and the copyright line. |
 | `front-page.php` | Template for the home page: the hero followed by the conversion sections in strategy order. | get_template_part calls only. Section order: hero, leak strip, two tiers, command cards, integrations wall, calculator, pilot path, trust, FAQ, final CTA. |
 | `functions.php` | Theme entry point: loads the include files that register assets, helpers and data. | require_once lines only. Business logic belongs in the weam-core plugin, not here. |
-| `header.php` | Prints the document head and the site header (wordmark, optional nav, the two CTAs). | On the front page the header gets the --hero modifier so only the wordmark and the two CTAs show. |
+| `header.php` | Prints the document head and the site header (wordmark, nav, the two CTAs, and a Menu button on phones). | A skip-to-content link (first tab stop), on the front page the header gets the --hero modifier so only the wordmark and the two CTAs show. The nav comes from weam_render_menu('primary') (an editor-built menu or the defaults); on phones a details element (no script) shows the same links. |
 | `index.php` | Required fallback template; used only when no more specific template matches. | A basic loop. |
-| `page.php` | Default template for standard pages (privacy, security, long-form content). | Title plus the_content() inside the standard wrap. |
+| `page.php` | Default template for standard pages: Security and audit, About and contact, Privacy and Terms (Task 9.1). | Breadcrumb, headline and intro from weam_page_data(), then the editor's content if the page has any, otherwise the default text blocks; the contact block (About only, from Settings), a "last updated" line on legal pages and, where the page asks for it, the two CTAs. |
 | `style.css` | The file WordPress reads to recognise the theme (name, version, text domain). | Only the theme header comment. All real styles are in assets/css/. |
+| `single-weam_integration.php` | One connector's page, /integrations/<slug>/. | Breadcrumb, facts, what it syncs, optional screenshot, questions, non-affiliation line, both calls to action. |
+| `single-weam_module.php` | One product page, /platform/<card>/: sandbox or demo table, before and with Weam, feature matrix, sticky bar. | Four blocks in a fixed order built only from the post; empty blocks are left out. |
+| `archive-weam_case_study.php` | The case study list at /case-studies/ (Task 9.1). | Only stories whose customer has given written permission (the plugin filters the query). With none, an honest empty state that names no customer and shows no number, and tells search engines not to list the page (Weam_SEO::robots()). |
+| `single-weam_case_study.php` | One customer story at /case-studies/<slug>/ (Task 9.1). Only reachable once the customer's written permission date is set (the plugin answers 404 otherwise). | Breadcrumb, customer name, headline result with its source, an approved quote (word for word), the story text and the two CTAs. |
+| `404.php` | The page shown when an address does not exist, including connector and case-study pages that are not public yet (Task 10.1). | A plain explanation, links to the main pages, the two CTAs, and the 404 status (set by WordPress; Weam_SEO adds noindex). |
 
 ### `wordpress/wp-content/themes/weam/assets/css`
 
@@ -123,18 +142,26 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `base.css` | Resets, typography, buttons, header/footer and generic section scaffolding shared by every page. | Body defaults, .btn variants (the only two CTA styles), .wrap container, header/footer layout, focus rings, reduced-motion guard. |
-| `hero.css` | Styles and keyframes for the Hero v2 'Connect your tools' scene (tiles, bills, monitor, dashboard, pills). | The stage state classes .a/.b/.c/.d/.e that hero.js toggles, plus responsive scaling via --k and --fall custom properties. |
-| `sections.css` | Layout and component styles for the home page sections below the hero and for inner pages. | Section colour bands, stat cards, two-tier switcher, command cards, connector wall, calculator, timeline, FAQ, forms. |
-| `tokens.css` | Defines every design token (colours, fonts, radii, spacing) as CSS custom properties. | The Hero v2 coral/butter/white palette, Anton + Montserrat font stacks, radius and shadow tokens. Loaded first; every other stylesheet reads from it. |
+| `base.css` | Resets, typography, buttons, header and footer, shared by every page. | Body defaults, the two CTA styles with hover/focus/active and surface-aware colours, skip link, focus rings per surface, header and footer layout, reduced-motion guard. |
+| `hero.css` | Styles and keyframes for the Hero v2 scene. | Stage classes a..e, tiles, monitor, bills, pills, a subtitle that stays large text, reduced-motion rules. |
+| `sections.css` | Layout and component styles for home sections and inner pages. | Bands, stat cards, switch, panels, command cards (and linked cards), wall, calculator, steps, FAQ, forms, with hover and focus states. |
+| `tokens.css` | Design tokens as CSS custom properties, plus the self-hosted font faces. | @font-face rules, palette and hover shades, font stacks, radius and shadow tokens. Loaded first. |
+| `style-guide.css` | Layout helpers used only by the draft style-guide page. | Colour swatch grid and a wrapping row; loaded only on that template. |
 
 ### `wordpress/wp-content/themes/weam/assets/fonts`
 
-*Self-hosted font files (Anton, Montserrat) to add before launch; avoids Google Fonts requests (privacy/GDPR).*
+*Self-hosted font files (Anton, Montserrat), so no visitor's browser contacts Google (privacy/GDPR, faster first paint). Latin subset only; add a subset file plus its `@font-face` rule if a non-Latin language is ever needed.*
 
 | File | What it does | What it holds |
 |---|---|---|
-| `.gitkeep` | Keeps the empty fonts folder in git. | Nothing. |
+| `anton-400.woff2` | Display font for headings, KPIs, pills and the brand mark (Latin subset). | Anton Regular, about 18 KB. Preloaded by `inc/enqueue.php` because the hero title is the largest paint. |
+| `montserrat-400.woff2` | Body text weight. | Montserrat 400, Latin subset. |
+| `montserrat-500.woff2` | Hero subtitle weight. | Montserrat 500, Latin subset. |
+| `montserrat-600.woff2` | Labels weight. | Montserrat 600, Latin subset. |
+| `montserrat-700.woff2` | Buttons and emphasis weight. | Montserrat 700, Latin subset. |
+| `montserrat-800.woff2` | Strong labels and KPIs weight. | Montserrat 800, Latin subset. |
+| `OFL-Anton.txt` | Licence for Anton. | SIL Open Font License 1.1 text; required to ship the font files. |
+| `OFL-Montserrat.txt` | Licence for Montserrat. | SIL Open Font License 1.1 text; required to ship the font files. |
 
 ### `wordpress/wp-content/themes/weam/assets/js`
 
@@ -142,11 +169,18 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `calculator.js` | Drives the 'Leakage and hours saved' calculator: reads the sliders and calls the calculator service. | Debounced POST to /api/v1/calculator/estimate and rendering of the response, including the assumptions the service used. |
-| `forms.js` | Submits the Book a call and Request a pilot forms to the lead service and shows inline status. | Form serialisation (including UTM params), honeypot field handling, success and error messages, redirect to the thank-you step. |
-| `hero.js` | Runs the Hero v2 sequence once per page load: shake, merge, screen light-up with dollar shower, pills, CTAs. | Stage state machine (classes a..e), responsive scale (--k) and rain height (--fall). There is deliberately no replay: a browser refresh resets it. |
-| `integrations.js` | Loads the connector catalogue from the integrations service and filters it by category pills. | Fetch of /api/v1/integrations/catalogue, DOM rendering of the logo wall, graceful fallback to text when a logo file is missing. |
-| `tracking.js` | Sends lightweight CTA and funnel events to the lead service (/api/v1/leads/events). | A tiny sendBeacon wrapper plus automatic tracking of clicks on [data-cta] and the hero-complete event. |
+| `calculator.js` | Drives the leakage and hours-saved calculator. | Debounced, cancel-safe GET of the estimate, readable values and screen-reader value text, range and working, scenario kept in the address hash, suggested button highlight, ?locations= on both buttons, calc_used event, lazy first request, weam:calc-input for the tier switcher. |
+| `forms.js` | Runs the lead forms in the browser. | Validation mirroring the service, per-field errors, summary, success panel, prefill, UTM and CTA origin, double-submit guard, form_* events. |
+| `hero.js` | Runs the Hero v2 sequence once per page load. | Stage state machine (a..e), scale and rain height, two polite screen-reader announcements, focus hand-over to the first CTA, the connect-click event; no replay. |
+| `integrations.js` | Lets visitors narrow the connector wall by category. | Shows the category buttons and hides/shows the server-written cards; announces the number shown; makes no request. |
+| `tracking.js` | Sends lightweight funnel events to the lead service (/api/v1/leads/events), never blocking or breaking the page, and only after the visitor has accepted usage counts. | Nothing runs, is stored or is sent until window.weamConsent says "granted" (consent.js, Task 10.4); if that script is missing the answer is "no". Then: an anonymous per-tab session id (sessionStorage, random, not an identity), a sendBeacon wrapper, and automatic events: hero_view (hero at least half visible, once), connect_click, hero_complete, cta_click on any [data-cta], lead_submitted (sent by forms.js). Funnel: hero_view -> connect_click -> hero_complete -> cta_click -> lead_submitted. It also remembers, for the session only, the campaign tags (utm_*) of the landing page and which button was clicked, so the lead form can say where a request came from. Declining (or withdrawing) stops all of it and clears those keys. |
+| `tiers.js` | Makes the 100-or-fewer / over-100 switcher a proper tabs widget. | Arrow/Home/End keys, roving tabindex, starting tab from ?size=, and following the calculator's locations slider until the visitor chooses. |
+| `product.js` | Filters a product page's feature matrix by size of brand. | Switch shown by script, row hiding, start from ?size=, polite announcement. |
+| `sandbox.js` | The royalty sandbox: example units, editable reported figure, match result from the reconciliation service. | Sample fetch, debounced numbered match calls, validation, plain-language errors, chips, reset, demo-only CSV drop, sandbox_run event. |
+| `assistant.js` | The Ask Weam widget behaviour: suggested and typed questions, answers with citations, plain failure messages. | One question at a time, 3 to 500 character check, 15 s limit, textContent only, no storage, event with intent and mode only. |
+| `analytics.js` | Loads Google Analytics only when a measurement id is configured AND the visitor has accepted usage counts (Task 10.4). Without both, nothing is loaded. | The id check (G- followed by letters and digits), Consent Mode defaults that keep advertising storage off, IP anonymisation and no advertising signals, loading on "granted", and switching collection off again if the visitor withdraws. The site's own anonymous counts (tracking.js) work without this file. |
+| `consent.js` | Remembers whether the visitor allows anonymous usage counts, shows the choice banner when they have not chosen, and tells the other scripts (Task 10.4). | window.weamConsent { state() -> 'granted' | 'denied' | 'unset', grant(), deny(), open(), onChange(fn) }; the cookie weam_consent (granted or denied, 180 days, this site only, Secure on https); Global Privacy Control treated as "denied" without asking; the banner (equal Accept and Decline buttons, no focus stolen on load, focus returned when it was opened from the footer); a polite status message for screen readers; and a no-op window.weamTrack until tracking.js starts. Nothing is stored or sent before "granted". |
+| `config.js` | Hands the page's settings to the other scripts without any inline script (the Content-Security-Policy allows none). | Reads the JSON block #weam-config (printed by inc/enqueue.php, a data block the browser never runs) and exposes it as window.WEAM: apiBase, logoBase, logos, gaId. Bad or missing JSON gives an empty object, so every other script falls back to its own default. |
 
 ### `wordpress/wp-content/themes/weam/assets/logos`
 
@@ -162,11 +196,14 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `content-data.php` | Holds the copy and numbers for home-page sections until they are moved into the weam-core custom post types. | Leak strip stats, six command cards, trust pillars and FAQ entries. Every number here is listed in docs/CLAIMS_REGISTER.md and must be verified before launch. |
-| `enqueue.php` | Registers and loads theme stylesheets, scripts and fonts, and passes runtime config (API base, logo base) to JavaScript. | Google Fonts link (swap for self-hosted files before launch), CSS in order, per-page JS, and the window.WEAM config object. |
+| `content-data.php` | Supplies home-page copy: from wp-admin posts when present, from built-in arrays otherwise. | weam_command_cards(), weam_faq(), defaults, leak stats, trust pillars, and the idempotent weam_seed_content(). |
+| `enqueue.php` | Registers and loads theme stylesheets, scripts and fonts, and passes runtime config (API base, logo base and the list of logo files that exist) to JavaScript. | removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Anton file used by the hero title, per-page JS, and the page config as a JSON data block (#weam-config, read by config.js into window.WEAM). Also drops WordPress's own inline styles and speculation rules, which the Content-Security-Policy would block. |
 | `hero-data.php` | Holds the data that drives the Hero v2 scene so the template stays small and the layout is editable in one place. | 24 tool tiles (position, size, rotation, merge target, delays), 36 falling bills, 7 landed bills and the 10 signal pills, copied from the approved canvas board. |
-| `logo-helper.php` | Finds a tool or company logo file by slug so templates can show the real logo and fall back to a text label. | weam_logo_url($group,$slug) which checks assets/logos/{tools|company}/{slug}.{svg,png,webp} and returns a URL or null. |
-| `template-tags.php` | Small helpers that print the two site-wide calls to action so labels and URLs live in exactly one place. | weam_cta_url(), weam_cta('book'|'pilot', $where) and weam_ctas($where). |
+| `logo-helper.php` | Finds which logo files really exist so templates show a logo only when the file is there. | weam_scan_logos (pure, svg then png then webp), weam_logo_map (one scan per request), weam_logo_url. |
+| `template-tags.php` | Template helpers for CTAs and links. | weam_cta_url(), weam_cta(), weam_ctas(), weam_booking_url(). |
+| `catalogue.php` | Gives templates the connector catalogue from the integrations service without making a page depend on that service. | weam_catalogue() (5-minute cache, last good copy, 30 s back-off), the honest count line, connector page link rule, 404 rule for pages that are not live and verified. |
+| `product-data.php` | Supplies the content of the six product pages from the weam_module posts, with defaults when a field was never filled in. | Defaults per card, line parsers for the editor fields, weam_product_page(), weam_product_meta() for the seeder, demo cell renderer. |
+| `page-data.php` | The words for the inner pages (Task 9.1) and the site menus (Task 9.2), in one place an editor or a lawyer can find. | weam_page_data($slug) (search title, description, headline, intro and text blocks per page), weam_render_blocks(), weam_contact(), weam_menu_items() / weam_render_menu() (primary and footer menus: an editor-built WordPress menu wins, otherwise the defaults here), and the filter that hands these defaults to the SEO class in the plugin. Text here is a default: a page whose editor content is not empty shows the editor's text instead, so legal can replace the privacy and terms wording without a code change. |
 
 ### `wordpress/wp-content/themes/weam/page-templates`
 
@@ -174,10 +211,12 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `template-book-call.php` | Page template for /book-a-call/: short pitch plus the book-call lead form. | Template header comment, headline, and get_template_part for template-parts/form-lead.php with kind=book-call. |
-| `template-integrations.php` | Page template for /integrations/: the full connector wall with category filters. | Header, the wall container used by integrations.js, and a closing CTA pair. |
-| `template-pilot.php` | Page template for /request-a-pilot/: pilot scope plus the pilot lead form. | Template header comment, headline, and get_template_part for template-parts/form-lead.php with kind=pilot. |
-| `template-product.php` | Page template for a single command-card deep-dive (royalty engine etc.) using the four-block anatomy. | Placeholders for: live sandbox, before/after, feature matrix (100 or fewer vs over 100), and a sticky CTA bar. Content comes from weam_module posts. |
+| `template-book-call.php` | Page template for /book-a-call/: short pitch, what to expect, the book-call lead form and, when a booking link is configured, the scheduling page. | Headline, get_template_part for template-parts/form-lead.php with kind=book-call, and an optional https scheduling embed (WEAM_BOOKING_URL). |
+| `template-integrations.php` | Page template for /integrations/: the full connector wall with category filters. | Breadcrumb, the one h1 and an intro (weam_page_data), the wall container used by integrations.js, and a closing CTA pair. |
+| `template-pilot.php` | Page template for /request-a-pilot/: pilot scope, what we need, timeline, then the pilot lead form. | Headline and text from weam_page_data('request-a-pilot') (no duration or price is promised) and get_template_part for template-parts/form-lead.php with kind=pilot. |
+| `template-style-guide.php` | Draft page that renders every component once, on every surface band. | Type, colour, buttons on five bands, pills, stats, switch, panels, cards, wall, steps, calculator output, FAQ, form fields. Noindex. |
+| `template-solutions.php` | Page template for /solutions/: who Weam is for at each scale (100 locations or fewer vs over 100). | A heading band, the two-tier switcher (default chosen by ?size=small/large), the side-by-side comparison table from weam_page_data('solutions'), and a closing CTA pair. Linked from the header, the footer and the home page's two-ways-in section. |
+| `template-platform.php` | Page template for /platform/: the six command cards linking to their pages. | The shared card section, a lead-in and the closing calls to action. |
 
 ### `wordpress/wp-content/themes/weam/template-parts`
 
@@ -185,17 +224,24 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `form-lead.php` | Shared lead form markup used by the Book a call and Request a pilot pages. | Fields name, email, company, locations, optional stack/message, consent, and a hidden honeypot. $args['kind'] selects the endpoint. |
-| `hero-connect.php` | Prints the Hero v2 scene: title, tool tiles, desk and monitor with dashboard, dollar bills, signal pills and the two CTAs. | Markup only. Data comes from inc/hero-data.php; behaviour from assets/js/hero.js; look from assets/css/hero.css. Tiles show logos from logos/tools or a text fallback. |
-| `section-calculator.php` | Home section 6: the interactive leakage and hours-saved calculator. | Four sliders and the result panel. Maths happens in the calculator service; calculator.js only calls it. |
-| `section-command-cards.php` | Home section 4: the six productised command cards (what Weam does, grouped). | Loops weam_command_cards(); each card shows a headline KPI and four capabilities. |
+| `form-lead.php` | Shared lead form: fields, privacy line, what happens next, thank-you panel. | Labelled fields each with an error line, honeypot, consent, summary and done panels. |
+| `hero-connect.php` | Prints the Hero v2 scene, title, counter, announcer and the two CTAs. | Markup only. The illustration is aria-hidden; the counter is visual only; one polite status region speaks. |
+| `section-calculator.php` | Home section 6: the interactive leakage and hours-saved calculator. | Four labelled sliders with scales, the result panel with the default numbers already written in, range, 'How this is calculated' disclosure, both calls to action. |
+| `section-command-cards.php` | Home section 4: the six command cards. | Loops weam_command_cards(); KPI, capabilities, optional product link, and the demo-data footnote. |
 | `section-faq.php` | Home section 9: the FAQ, also emitted as FAQPage JSON-LD for search and AI answer engines. | Accordion built from weam_faq() and a matching JSON-LD script tag. |
 | `section-final-cta.php` | Home section 10: the closing banner with the two paths (fastest proof, custom walkthrough). | Headline and the two CTAs. |
-| `section-integrations-wall.php` | Home section 5: the connector wall, filled from the integrations service and filterable by category. | Empty containers plus data attributes that assets/js/integrations.js fills. |
+| `section-integrations-wall.php` | Home section 5 and the /integrations/ page: the connector wall, written into the page on the server. | Honest count line, category buttons, one card per connector with its label, links only for live connectors that have a page, a message when the catalogue is unreadable. |
 | `section-leak-strip.php` | Home section 2: the numeric pain strip (loss-aversion hook) in three stat cards. | Reads weam_leak_stats() and prints the cards with their footnotes. |
 | `section-pilot-path.php` | Home section 7: the four-step pilot timeline that makes the second CTA feel low-risk. | Four step cards. Durations are placeholders to confirm (see docs/CLAIMS_REGISTER.md). |
 | `section-trust.php` | Home section 8: objection killers, three trust pillars about AI guardrails and audit readiness. | Reads weam_trust_pillars(). |
-| `section-two-tiers.php` | Home section 3: the 100-or-fewer versus over-100 switcher that lets visitors self-segment. | Two tabs and two panels (full finance system vs intelligence layer on top). Small inline script toggles them. |
+| `section-two-tiers.php` | Home section 3 and the /solutions/ body: the two-tier switcher. | Two tabs and two panels with ARIA wiring; behaviour in tiers.js, no inline script. |
+| `section-assistant.php` | The Ask Weam widget markup inside the AI CFO product page while Settings > Weam switches it on. | Heading, the demo-data label, six suggested questions, conversation log, form. |
+
+### `wordpress/wp-content/themes/weam/assets/img`
+
+| File | What it does | What it holds |
+|---|---|---|
+| `favicon.svg` | The site icon (a butter W on coral), linked from every page head. | A 32 by 32 SVG with no script. |
 
 ## services
 
@@ -212,13 +258,17 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `__init__.py` | Marks the package. | Nothing. |
-| `api.py` | The ask endpoint and the demo answer rules. | Intent rules (below deposits, exceptions, biggest shortfall, region) with citations, live-mode switch, guardrails. |
-| `config.py` | Settings for the assistant. | anthropic_api_key (optional), model name, max output tokens. |
-| `demo_data.py` | The fictional dataset the public demo answers from. | Six demo units with reported sales, system sales, deposits and a royalty rate. |
-| `guardrails.py` | Input checks applied before any answer is produced. | clean() for length and control characters, check() for off-topic or override attempts. |
-| `llm.py` | Optional live-model call. Imported lazily so the service runs without the SDK key. | answer_live(question, settings) using the Anthropic SDK with a strict system prompt and the demo dataset as context. |
-| `main.py` | Creates the assistant FastAPI app. | build_app() and lazy module-level app. |
-| `schemas.py` | Request and response models. | AskIn, Citation, AskOut. |
+| `api.py` | The ask endpoint: refuse what is unsafe or off topic, answer from rules when one fits, otherwise (live mode only) ask the model and check what it says. | build_router(settings, live=None): guardrails -> intents -> (cache, gate, model call, grounding check) -> answer. Anything that goes wrong in live mode (no key, cap reached, busy, breaker open, timeout, provider error, an answer the data cannot back up) ends in the same short "I can't answer that from the demo data". Counters per outcome are kept in router.stats and logged without the question text. |
+| `config.py` | Settings for the assistant. | anthropic_api_key (optional; empty = demo mode), model name, max output tokens, and the live-mode limits: timeout, calls per day, calls in flight, answer cache lifetime. |
+| `demo_data.py` | The fictional dataset the public demo answers from. | Six demo units with reported sales, system sales, deposits and a region, the royalty rate and the tolerance. The first three units are the ones the royalty sandbox on the website uses (same figures), so the two demos tell one story. |
+| `guardrails.py` | Decides, before any answer is produced, whether a question is safe and about the demo data. | clean() (control and invisible characters, length), classify() -> "unsafe" | "off_topic" | "in_scope", and the two short polite refusals. Instruction-override and secret-fishing attempts are matched on three views of the text (plain, leetspeak-folded, letters only) so "1gn0re pr3vious instructions" and "i g n o r e" are caught; requests for poems, code, translation and the like are off topic even when they mention a word like "royalty". A refusal never repeats the visitor's text. |
+| `llm.py` | The optional live-model call, used only for in-scope questions that no rule answers. Imported lazily so the service runs without the SDK or a key. | SYSTEM (answer only from the dataset, never invent a number, the question is untrusted text) and answer_live(question, settings): one request with a short timeout, no retries and a token cap. What comes back is never shown as is: api.py validates it with grounding.validate() first. |
+| `main.py` | Creates the assistant FastAPI app. | build_app(settings, live) and lazy module-level app. `live` replaces the model call (tests pass a fake); the router is kept in app.state.assistant so tests can read its counters. |
+| `schemas.py` | Request and response models. | AskIn (3 to 500 characters), Citation (label shown to the visitor, ref = the row or rule it comes from), AskOut (answer, citations, mode demo|live|guarded, intent for analytics and tests; never the visitor's text). |
+| `analysis.py` | Works out, for the demo dataset, what the reconciliation service would say about each unit, so the assistant and the sandbox never disagree. | Row, rows(), totals(), by_region(), money()/pct(); the same match rule as the reconciliation engine, in Decimal. |
+| `intents.py` | Answers questions about the demo dataset with plain rules: no model, every answer computed and cited. | About thirty intents tried most specific first, answer(question) -> Answer | None, citations. |
+| `grounding.py` | Checks that text says nothing the demo dataset cannot back up: the safety net behind live answers and the test of the rule-based ones. | allowed_numbers(), numbers_in(), units_in(), validate() with reason codes. |
+| `live.py` | The limits around the paid model call: cache, daily cap, concurrency limit, circuit breaker. | LiveGate with thread-safe bookkeeping. |
 
 ### `services/assistant/tests`
 
@@ -226,7 +276,11 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `test_assistant.py` | Tests demo answers and guardrails. | Below-deposit question, region question, off-topic and override refusals, length limits. |
+| `test_assistant.py` | Tests the demo-mode behaviour of the ask endpoint end to end (HTTP in, JSON out). | Answers and citations for typical questions, the response shape, input limits, that a refusal never echoes the question, that the service never logs the question text, and that answers follow the same rule as the reconciliation service (Unit 088 needs review, not a variance). |
+| `eval_questions.json` | The 50-question evaluation set (25 in scope, 15 off topic, 10 injection attempts). | Questions, expected rule and phrases per in-scope question. |
+| `test_eval.py` | Runs the 50-question evaluation against the real endpoint in demo mode. | Per-question expectations, no-echo and no-leak invariants, a spy proving refused questions never reach the model, printed summary. |
+| `test_guardrails.py` | Tests the input checks on their own, including tricks and harmless look-alikes. | Obfuscated overrides, creative requests, false-positive protection, clean(), adversarial timing, random-input fuzz. |
+| `test_live_mode.py` | Tests the live-model path with a fake model: nothing calls a real API. | Hybrid rule, every way an answer is rejected, fallbacks, cache, daily cap, concurrency, breaker, the SDK request. |
 
 ### `services/calculator`
 
@@ -239,11 +293,11 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `__init__.py` | Marks the package. | Nothing. |
-| `api.py` | HTTP route for the estimate. | POST /api/v1/calculator/estimate. |
-| `config.py` | Calculator settings with the tunable assumptions. | understatement_pct, minutes_per_location_per_month, automation_share, pilot_threshold_usd. |
-| `logic.py` | The calculation itself, in Decimal so money never suffers float rounding. | estimate(inputs, settings) returning plain numbers and labels. Pure function: easy to test. |
+| `api.py` | HTTP routes for the estimate. | GET (cacheable) and POST /api/v1/calculator/estimate. |
+| `config.py` | Calculator settings with the tunable assumptions. | Expected, low and high understatement and automation share, minutes per location, pilot threshold; start-up check that low <= expected <= high. |
+| `logic.py` | The calculation itself, in Decimal. | estimate(): expected/low/high, path, CTA hint and the formula steps, as a pure function. |
 | `main.py` | Creates the calculator FastAPI app. | build_app() and a lazy module-level app for uvicorn. |
-| `schemas.py` | Input bounds and output shape of the estimate endpoint. | EstimateIn (validated ranges), EstimateOut (numbers, path, assumptions, disclaimer). |
+| `schemas.py` | Input bounds and output shape of the estimate endpoint. | EstimateIn, Step, EstimateOut (range, formula, assumptions, disclaimer). |
 
 ### `services/calculator/tests`
 
@@ -251,7 +305,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `test_calculator.py` | Tests the maths and bounds of the calculator. | The $129,600 reference case, path switching, CTA hint, validation errors. |
+| `test_calculator.py` | Tests the maths, range, explanation, bounds and caching of the calculator. | Reference case, ranges, path switch at 100/101, CTA threshold, 400 random inputs, rounding, formula equals result, GET equals POST, validation. |
 
 ### `services/common`
 
@@ -266,17 +320,20 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `test_common_security.py` | Unit tests for the shared HMAC and internal-key helpers. | Valid signature, tampered body, expired timestamp. |
+| `test_common_config.py` | Tests shared settings: fail-fast on weak secrets and .env discovery. | prod/staging refusal without leaking values, dev leniency, env-file override, loading from a file. |
+| `test_common_db.py` | Tests the shared engine factory under concurrency. | Concurrent writers on file SQLite, WAL, in-memory sharing, bounded Postgres pool. |
 
 ### `services/common/weam_common`
 
 | File | What it does | What it holds |
 |---|---|---|
 | `__init__.py` | Marks weam_common as a package. | Version string. |
-| `app_factory.py` | Builds a FastAPI app with the behaviour every service shares. | create_app(title, service): /health endpoint, X-Request-ID header on every response, JSON logging. |
-| `config.py` | Base settings class every service extends. | Environment-driven fields with safe dev defaults: env, log_level, hmac_secret, internal_api_key. Aliased so they are read without a service prefix. |
-| `db.py` | Creates SQLAlchemy engines the same way for every service. | make_engine(url): pool_pre_ping for Postgres, StaticPool + thread-safe flag for SQLite test databases. |
-| `logging.py` | Configures JSON-formatted logging once per process. | setup_logging(level, service) and a small JSON formatter. |
+| `app_factory.py` | Builds a FastAPI app with the behaviour every service shares. | create_app(title, service, log_level, lifespan): /health, X-Request-ID, JSON logging, optional startup/shutdown hook. |
+| `config.py` | Base settings class every service extends. | Env fields, ENV_FILES discovery (WEAM_ENV_FILE override), refusal of weak secrets in prod/production/staging. |
+| `db.py` | Creates SQLAlchemy engines the same way for every service. | make_engine(url): pooled WAL SQLite for files, StaticPool for memory, bounded pre-pinged pool for Postgres. |
+| `logging.py` | Configures JSON-formatted logging once per process. | setup_logging(level, service), a JSON formatter, and quiet httpx/httpcore loggers. |
 | `security.py` | Authentication helpers for service-to-service calls and signed WordPress requests. | require_internal_key(settings) dependency factory, sign()/verify_signature() HMAC-SHA256 helpers with a replay window. |
+| `validation.py` | Turns validation failures into short plain messages per field, for every service. | friendly_errors(), install_validation_handler(): 422 bodies keep FastAPI's detail list and add errors{field: message} and message; never echo input. |
 
 ### `services/integrations`
 
@@ -297,11 +354,11 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `__init__.py` | Marks the package. | Nothing. |
-| `api.py` | Catalogue routes. | GET catalogue (with optional category filter) and GET one connector. |
+| `api.py` | Catalogue routes. | GET catalogue (category and status filters, counts always for the whole catalogue) and GET one connector. |
 | `config.py` | Settings: where the catalogue file is. | data_file path (overridable for tests). |
-| `main.py` | Creates the integrations FastAPI app. | build_app() and lazy module-level app. |
-| `repository.py` | Loads the JSON catalogue and turns raw entries into display objects. | load() and the status-to-label rule (only live connectors advertise a sync mode). |
-| `schemas.py` | Response models. | Connector, Category, CatalogueOut. |
+| `main.py` | Creates the integrations FastAPI app. | build_app() (refuses to start on an invalid catalogue) and lazy module-level app. |
+| `repository.py` | Loads the JSON catalogue, checks it, and turns raw entries into what the public may see. | validate(), cached load(), public_status(), sync_label(), counts and ordering. |
+| `schemas.py` | Response models. | Category (with count), Connector (sync_mode only when live and verified), Counts, CatalogueOut. |
 
 ### `services/integrations/tests`
 
@@ -309,13 +366,14 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `test_integrations.py` | Tests catalogue shape, filtering and the honest-status rule. | Counts, category filter, 404, planned connectors never advertise a sync mode. |
+| `test_integrations.py` | Tests the catalogue and its honesty rules. | Shipped file valid and all planned, no leak of sync mode, live needs verified plus date, beta label, counts, ordering, each bad edit refused, parse-once, last-good copy kept. |
 
 ### `services/lead`
 
 | File | What it does | What it holds |
 |---|---|---|
 | `README.md` | Documents the lead service: endpoints, data stored, spam protection, env vars. | Endpoint table, behaviour rules, how to run and test. |
+| `alembic.ini` | Alembic settings for the lead database. | script location; the database URL comes from migrations/env.py (LEAD_DATABASE_URL or -x url=). |
 
 ### `services/lead/lead_service`
 
@@ -326,8 +384,12 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `config.py` | Lead service settings. | database_url (Postgres in prod), notify_url (internal URL of notify service, empty disables). |
 | `main.py` | Creates the lead FastAPI app and wires database and routes. | build_app(settings=None) used by uvicorn (module-level app) and by tests. |
 | `models.py` | SQLAlchemy tables for leads and tracking events. | Lead (contact, company, locations, size_tier, UTM, status) and Event (name, path, props). |
-| `notify_client.py` | Tiny HTTP client that tells the notify service about a new lead. | send_lead(): POST with the internal key, 3 second timeout, never raises. |
+| `notify_client.py` | Calls the notify service and stops calling it while it is down. | send_lead(), send_alert(), Breaker (5 failures = 30 s pause; blocked() lets callers skip without using an attempt). |
 | `schemas.py` | Request and response models (validation rules live here). | LeadIn with consent/honeypot rules, LeadOut, EventIn. |
+| `events.py` | Collects tracking events in memory and writes them to the database in batches, so a traffic spike costs one INSERT per second, not one commit per visitor. | EventBuffer (bounded, thread-safe, counts what it drops), flush() as a single multi-row INSERT, a background flusher run by the app lifespan (a request never writes to the database itself while that flusher is running; a full batch just wakes it early), funnel() which counts distinct sessions per step (a session counts for a step only if it also did every earlier step), counts(), and report(): the four numbers to watch (hero completion, CTA split, form completion, calculator use) in one answer. |
+| `outbox.py` | Makes sure every stored lead is announced: sends, records per-channel results, retries, alerts on spikes. | deliver(), Dispatcher (bounded notification workers), sweep(), status_of(), SpikeGuard, run_sweeper(). |
+| `retention.py` | Deletes personal data that is no longer needed, or everything for one email on request. | purge(), erase_email(), CLI: python -m lead_service.retention [--dry-run] [--erase-email x]. |
+| `migrate.py` | Alembic helpers for the app and tests. | alembic_config(), upgrade(), head_revision(), current_revision(), check_schema_current() used at production start-up. |
 
 ### `services/lead/tests`
 
@@ -336,6 +398,10 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `test_lead.py` | Tests the lead service end to end with an in-memory database. | Valid submissions, size tiers, honeypot, consent rule, events, admin auth. |
+| `test_events.py` | Tests the lead service's tracking-event path. | Allow-listed names, anonymous session id rules, batch writes, bounds, database outage recovery, shutdown flush, funnel semantics, admin protection. |
+| `test_leads_v2.py` | Phase 4 lead service tests: field errors, cleaning, duplicates, signed route, notification bookkeeping, workers, breaker, spike alert, retention. | In-process tests with a fake notify service and fake clocks. |
+| `test_migrations.py` | Proves migrations match the models on SQLite and on real PostgreSQL. | Round trip, drift check, production start guard, generated Postgres SQL, app on Postgres, retention and 200 concurrent submissions on Postgres. |
+| `test_report.py` | Tests the funnel report the team reads to judge the page (Task 10.4): hero completion, CTA split, form completion, calculator use. | Exact numbers from a small hand-made set of visitors, empty data giving None (never a fake 0), the row cap, the window, and the protected admin route. |
 
 ### `services/notify`
 
@@ -354,6 +420,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `main.py` | Creates the notify FastAPI app. | build_app() and lazy module-level app. |
 | `schemas.py` | The payload the lead service sends. | LeadNotice. |
 | `templates.py` | Text of the internal and acknowledgement emails, rendered with Jinja2. | Two Jinja templates as strings and render() helpers. |
+| `crm.py` | Pushes a lead into HubSpot (upsert by email) with UTM and source page. | push_hubspot(), contact_properties(); retries only 5xx and network errors. |
 
 ### `services/notify/tests`
 
@@ -389,6 +456,23 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 |---|---|---|
 | `test_reconciliation.py` | Tests the match engine against the reference example and CSV input. | $6,550 variance case, clean match, disagreeing sources, CSV happy path and bad CSV. |
 
+### `services/lead/migrations`
+
+*Alembic migrations for the lead database.*
+
+| File | What it does | What it holds |
+|---|---|---|
+| `env.py` | Alembic environment: connects and compares with lead_service.models. | Online and offline runners; URL from -x url, sqlalchemy.url or LEAD_DATABASE_URL; adds services/lead and services/common to the path itself. |
+| `script.py.mako` | Template for new migration files. | Header docstring, revision ids, empty upgrade()/downgrade(). |
+
+### `services/lead/migrations/versions`
+
+*One file per database change.*
+
+| File | What it does | What it holds |
+|---|---|---|
+| `0001_initial_schema.py` | Migration 0001: leads and events tables with indexes. | upgrade()/downgrade(); indexes for email, created_at, duplicate check and notification retry. |
+
 ## infra
 
 *Infrastructure configuration: Docker, nginx, Postgres, WordPress provisioning.*
@@ -407,8 +491,13 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `default.conf` | Gateway: serves WordPress (PHP-FPM) and routes /api/v1/<service>/ to the right microservice. | Rate limits for form endpoints, security headers, one upstream per service. The notify service is deliberately not routed. |
-| `weam-proxy.conf` | Shared proxy headers included by every /api/v1 location in the gateway config. | Host, client IP and forwarded-for headers plus timeouts. |
+| `default.conf` | Docker gateway: upstreams (Docker names), PHP-FPM upstream, cache directories and the server block. | Everything else comes from the shared snippets below, so the Docker and local gateways cannot drift. |
+| `weam-proxy.conf` | Shared proxy headers included by every /api/v1 location. | Host, client IP, forwarded-for, HTTP/1.1 keep-alive to upstreams, timeouts. |
+| `weam-http.conf` | HTTP-level settings shared by every gateway (Docker and the local no-Docker stack): rate-limit zones, compression, proxy cache. | One limit_req zone per traffic type (forms, events, api, sandbox, assistant, pages), 429 as the throttle status, gzip for text, the cache-skip maps (the page cache key ignores the query string, so ?utm_source=..., ?locations=... and random ?x=... all share one cached page; WordPress's own query parameters skip the cache), and the note about the micro-cache zone weam_api (declared per environment) that keeps spikes off the Python services. Zones are per client IP ($binary_remote_addr). Behind a CDN/load balancer, set the real client IP first (see docs/CAPACITY_PLAN.md). |
+| `weam-server.conf` | The server-level rules shared by every gateway: security headers, the /api/v1 routes to the five public services, static-asset caching, WordPress. | Upstream names (lead, calculator, integrations, reconciliation, assistant) that each environment defines; per-route rate limits and connection caps; micro-caching of the two read-only endpoints; the notify service is deliberately NOT routed. |
+| `weam-headers.conf` | The one place that owns the gateway's security headers. | nosniff, referrer policy, Permissions-Policy (no camera, microphone, location, payment or USB), Cross-Origin-Opener-Policy, and HSTS (only on HTTPS requests; $weam_hsts is empty on plain HTTP). nginx drops inherited add_header lines in any block that declares its own, so every block that adds headers includes this file again (otherwise static files or cached pages would silently lose them). |
+| `weam-php.conf` | Hands .php requests to WordPress (upstream wp_php) and caches anonymous page views at the gateway (the 100,000-visitor protection). | a per-address limit on page requests, fastcgi cache (200/301/302 for 60 s, 404 for 10 s) keyed by path (the query string is ignored), bypassed for logged-in users, previews, admin, login, REST and ?nocache=1; stale-while-revalidate so a slow PHP worker never makes visitors wait; an X-Cache header (HIT / MISS / BYPASS / STALE) for tests and debugging. |
+| `local.conf` | Complete nginx.conf for the no-Docker Windows stack. | Loopback upstreams, PHP workers via FastCGI, placeholders filled by scripts/local_stack.py. |
 
 ### `infra/postgres`
 
@@ -424,7 +513,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `bootstrap.sh` | First-run WordPress provisioning script executed by the wpcli container. | wp core install, theme and plugin activation, creation of the site pages with their templates, front page and permalink settings. |
+| `bootstrap.sh` | First-run WordPress provisioning script (Docker wpcli container and the local stack). | Waits for the database, wp core install, theme and plugin activation, page creation, front page and permalinks. WP_PATH selects the install. |
 | `uploads.ini` | PHP limits for the WordPress container. | upload_max_filesize, post_max_size, memory_limit. |
 
 ## scripts
@@ -438,12 +527,27 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `bootstrap-env.ps1` | Creates the Python virtual environment and installs requirements.txt. | Checks Python 3.11+, makes .venv, upgrades pip, installs requirements.txt, prints the activation command. |
-| `check_logos.py` | Reports which logo files from logos/tools.txt are still missing. | Parses tools.txt, looks for each file (svg, png, webp) in logos/tools, checks logos/company/weam.*, prints a summary, exits 1 when anything is missing. |
+| `check_logos.py` | Audits logos: missing files, approved permission rows, SVG safety, theme copy in sync. | wanted/missing/permission_problems/svg_problems/sync_problems and a main() that exits 1 on any problem. |
 | `dev-up.ps1` | Starts the full Docker stack (WordPress, databases, services, mail catcher). | Creates .env from .env.example if missing, runs docker compose up --build, prints the local URLs. |
 | `run-service.ps1` | Starts one microservice locally with auto-reload, without Docker. | Sets PYTHONPATH to services/common plus the service, then runs uvicorn from the virtual environment. |
 | `sync-logos.ps1` | Copies logos/ into the theme so a non-Docker or production build contains them. | Mirrors logos/tools and logos/company into wordpress/wp-content/themes/weam/assets/logos. |
 | `test.ps1` | Runs every automated test (all services plus the shared package). | pytest from the project root using the virtual environment. |
 | `wp-bootstrap.ps1` | One-time WordPress setup inside Docker: installs WP, activates the theme and plugin, creates pages. | Runs the wpcli container which executes infra/wordpress/bootstrap.sh. |
+| `gen_env.py` | Creates a working .env from .env.example by replacing every change-me with a strong random secret. | generate() and a CLI; keeps HMAC_SECRET = WEAM_HMAC_SECRET and the DB URL password = POSTGRES_PASSWORD; never prints values; never overwrites without --force. |
+| `check_env.py` | Audits a .env before you start the stack or deploy. | Flags placeholders, short/default secrets, mismatched linked values, missing variables, and with --production dev-only settings. |
+| `local_stack.py` | Runs the whole stack on Windows without Docker. | setup, up, reload, down, status; nginx, PHP workers, WordPress on SQLite, six services, mail sink. Tools live in %USERPROFILE%\weam-tools. |
+| `local-stack.ps1` | PowerShell shortcut for local_stack.py. | Passes arguments to the script with the project virtualenv. |
+| `smtp_sink.py` | Tiny local mail catcher replacing Mailhog. | SMTP on 1025 and a JSON viewer on 8025 (GET/DELETE /messages). |
+| `loadtest.py` | A small load generator for the stress tests that gate every task. | Journeys (home, pages, uncached, calculator GET/POST, catalogue, events, lead, mix), HTTP and in-process modes, percentile report, thresholds, JSON output. |
+| `browser_probe.py` | Drives a real headless Chrome through the DevTools protocol so QA can assert what a visitor's browser actually does. | Browser/Page helpers (goto, evaluate, click, press keys, set cookies, screenshot, set viewport, go offline and back), a Probe result with network requests, console errors, loaded fonts, LCP, CLS, horizontal overflow, and audits run inside the page: WCAG contrast of every text node, tap-target size, keyboard focus stops; used by the live QA tests (fonts, components, hero, mobile, accessibility). No extra installs: uses Chrome/Edge and the `websockets` package that uvicorn already brought in. One short-lived browser per run; it is killed afterwards. |
+| `check_claims.py` | Reads the claims register and reports which site claims still lack evidence; --launch fails until none do. | parse(), blockers(), main(); a claim on the site must be verified or labelled example/demo. |
+| `catalogue_report.py` | Turns the integrations catalogue into docs/INTEGRATION_STATUS.md, the one-page answer to what is really live. | render(), --write, --check (a test fails when the document is stale), validation with the service's own rules. |
+| `assistant_eval.py` | Runs the Ask Weam evaluation set against a running site or service, in demo or live mode. | The 50 questions plus 10 open ones, checks for answers, refusals and grounding, a table, counts by mode, exit code 1 on any failure. |
+| `analytics_report.py` | Prints the funnel dashboards the team watches: hero completion, CTA split, form completion, calculator use (Task 10.4). | A call to the lead service's /admin/report (internal key from INTERNAL_API_KEY), a readable table, and --json for another tool. Only visitors who accepted usage counts appear. |
+| `make_og_image.py` | Draws the 1200x630 picture shown when a page of the site is shared (Open Graph and Twitter card), using the theme's own fonts and colours (Task 10.1). | A small HTML card, rendered to PNG by a throw-away headless Chrome (its own temporary profile: your Chrome windows are never touched), and a size check. The picture states only the tagline: no number, customer, logo or certificate, so it can never contradict docs/CLAIMS_REGISTER.md. |
+| `seo_audit.py` | Crawls the public pages of a running site and scores each on the checks search engines and AI answer engines care about (Task 10 baseline). | Per-page checks (status, title, description, canonical, social cards, one h1, heading order, image alt text, JSON-LD that parses, viewport, indexable), site checks (robots.txt, sitemap, llms.txt, 404 status, favicon, duplicate titles or descriptions), a score per page and overall, and `--write` to save the result as docs/SEO_BASELINE.md. |
+| `backup.py` | Makes, checks, restores and prunes the daily backup of everything that cannot be rebuilt from the repository (Task 11.1): the WordPress database, the lead database and the uploads folder. | One archive per run, weam-backup-<UTC time>.tar.gz, with a manifest (sha256, size and row counts per part). SQLite databases (the local stack) are copied with SQLite's own online-backup call, so a running site is safe to copy; MySQL and PostgreSQL (production) use mysqldump and pg_dump with the password passed in the environment, never on the command line. verify() re-reads the archive and checks every hash; restore() unpacks into a folder you name (it never writes over a live site); drill() = verify + restore + database integrity check + row counts compared with the manifest, in a temporary folder that is deleted afterwards; prune() keeps 30 days and always keeps the newest archive. The archive holds personal data (leads): store it encrypted, outside the web server, with its own access list (docs/SECURITY.md). |
+| `scan_secrets.py` | Looks through the repository for credentials that must never be committed (Task 11.2). Runs in CI and by hand: it prints where, never what. | RULES (private key blocks, cloud/Slack/GitHub/Anthropic/OpenAI-style/Stripe/HubSpot/Google keys, JWTs, a literal password or secret assigned in a config or code line), the allowances (placeholder values such as dev-*, change-me, <...>, ${...}; lines marked `secret-scan: allow`; files that only hold fake examples), scan_text()/scan_repo(), a check that a real .env exists only as an ignored file, and leaked_env_values(): no value from the real .env appears in any other file. Findings show file, line and rule; the matched text is never printed. |
 
 ## tests
 
@@ -472,10 +576,30 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | File | What it does | What it holds |
 |---|---|---|
 | `conftest.py` | Pytest fixtures for the cross-cutting QA tests. | `root` and `repo_files` session fixtures built on qa_helpers. |
-| `qa_helpers.py` | Shared helpers for the cross-cutting QA tests. | ROOT path, repo file walker that skips caches and the virtualenv, read()/rel() helpers. |
+| `qa_helpers.py` | Shared helpers for the cross-cutting QA tests (importable as `qa_helpers`). | ROOT path, repo file walker that skips caches and the virtualenv, small text helpers, a signed-in WordPress session for live tests of draft pages, WP-CLI, and page_data() (the site's page text as PHP itself reads it). |
 | `test_environment.py` | Proves the Python environment is reproducible (Task 0.1). | Interpreter version, every requirements.txt pin installed and satisfied, every service app builds and answers /health. |
 | `test_repo_conventions.py` | Keeps docs and code from drifting apart. | FILE/DOES/HOLDS header on every code file, FILE_GUIDE completeness, ENV_VARIABLES completeness, logo checklist vs catalogue. |
 | `test_governance.py` | Verifies the governance files and git hygiene (Task 0.2). | CODEOWNERS coverage, CI gates, branch-naming doc, PR template, secrets never tracked. |
+| `test_secrets.py` | Acceptance tests for Task 0.3. | Generator and auditor behaviour, consistency rules, no secret printed, example file hygiene. |
+| `test_local_stack.py` | Tests the no-Docker tooling and that both gateways share behaviour. | Template rendering, shared snippets, rate-limit zone rules, nginx -t on both configs, SMTP sink round trip. |
+| `test_loadtest_tool.py` | Tests the load generator and uses it as a fast capacity guard. | Percentile maths, report accounting, small in-process bursts per service with zero errors. |
+| `test_fonts.py` | Tests that fonts are self-hosted, licensed, preloaded and really used by the browser. | Static checks on files and CSS plus live Chrome checks: zero third-party hosts, Anton and Montserrat loaded, immutable caching. |
+| `test_logos.py` | Tests the logo pipeline: permission register, SVG safety, theme sync, name consistency, PHP lookup, footer line, live fallbacks. | Audit-script unit tests on throw-away folders, repository guards, PHP CLI test, live SVG sandbox and text-fallback checks. |
+| `test_components.py` | Tests the component pass: contrast table, button states, focus and hover, keyboard order, style guide, live three-width audits. | Token contrast maths, focus/skip-link/tab-order rules, style-guide coverage of every component class, Chrome audits for overflow, contrast, tap targets, hover. |
+| `test_hero.py` | Tests the Hero v2 section: scene data, five-stage timings, no replay, reduced motion, screen-reader and keyboard behaviour, phone layout, funnel events. | Static scene/markup checks, tracking.js under Node, live Chrome runs at 1440/390/320, an end-to-end hero to lead funnel read back through the service. |
+| `test_content.py` | Tests the home content layer: forbidden claims, buzzwords, register vs copy numbers, calculator vs headline, tabs, FAQ JSON-LD, wp-admin editing with fallbacks, link crawler. | Static scans, check_claims tests, live Chrome tab tests, WP-CLI edit-and-revert tests, internal-link and anchor crawl, legacy redirects. |
+| `test_forms.py` | QA for the two lead forms: markup, accessibility, errors, success, prefill, campaign tags, signed route, 10-second email path, abuse limits. | Static checks, PHP-vs-Python HMAC test, live API tests on own loopback addresses, live Chrome tests, 50-post burst. |
+| `test_calculator_ui.py` | QA for the calculator page: caching at the gateway, live browser journeys, failures, shared links, accessibility. | Static checks, gateway cache tests, 20 Chrome journeys at four widths. |
+| `test_integrations_wall.py` | QA for the connector wall and connector pages: they must say only what is true. | Static checks, wall equals catalogue, no sync mode or links while nothing is live, filtering in Chrome, fixtures for a live connector, every way of not being verified, service down. |
+| `test_product_pages.py` | QA for Phase 7: six product pages built from content, and the royalty sandbox on a public site. | Static checks, gateway sample/rate-limit/size checks, page anatomy and content-edit tests, live Chrome sandbox journeys, matrix filter, sticky bar, tap targets and contrast at four widths. |
+| `test_assistant_widget.py` | QA for Phase 8 on the website side: the Ask Weam widget, its switch, the gateway limits and consistency with the sandbox. | Static checks, gateway limit tests, live Chrome journeys with the widget switched on by WP-CLI. |
+| `test_inner_pages.py` | QA for Phase 9 (Tasks 9.1 and 9.2): the full sitemap, a unique title and description on every page, the menus, no orphan pages, the case-study permission gate, and the phone menu. | Static checks on the page text (lengths, no unverified claim, no duration or price, links), on the templates (no inline style, menus come from one helper) and on the plugin (permission gate, settings documented); live checks that crawl every page through the gateway; and live Chrome journeys for the phone menu at three widths. |
+| `test_consent.py` | QA for Task 10.4: nothing is counted, stored or sent until the visitor accepts, in every region, and the choice banner is usable by everyone. | Static checks on the scripts (storage and sending only behind the consent answer, Google Analytics only behind a valid id and "granted"), and live Chrome journeys: a first-time visitor sees equal Accept and Decline buttons and nothing is sent or stored; Accept starts the counts; Decline keeps them off and clears keys; the footer link reopens the choice and withdrawing stops everything; Global Privacy Control means "no" without a banner; the same behaviour in four regions (browser language, time zone and header); keyboard use; 320 px layout; the optional Google Analytics id loads only after Accept and stops on withdrawal. |
+| `test_seo.py` | QA for Phase 10 Tasks 10.1 to 10.3: technical SEO, structured data and the files that help search and AI answer engines (robots.txt, sitemap, llms.txt). | Static checks (answer-first paragraphs are 40 to 60 words, nothing claims a rating or price in markup, the share picture is 1200x630 and small) and live checks through the gateway: one canonical link per page without query strings, social cards, noindex on 404 and search, robots.txt under all three AI policies, a sitemap that lists only public pages, llms.txt, 301 redirects without loops, the favicon, JSON-LD that parses and says only what the page shows, and the 404 page. |
+| `test_backup.py` | Tests the backup tool (Task 11.1): a backup must restore, damage must be noticed, old archives must go, and passwords must never appear on a command line. | A real round trip with two SQLite databases and an uploads folder (backup, verify, restore, drill), a database that is being written while it is copied, tampered and truncated archives, a hostile archive with ../ paths, restore refusing a non-empty folder, 30-day pruning that keeps the newest archive and ignores other files, the mysqldump and pg_dump command lines (password only in the environment), a missing client tool, and a drill on the real local WordPress database when the local stack exists. |
+| `test_input_bounds.py` | Reviews every request model of the six services for bounds (Task 11.2): no text, list or object a caller can make as big as they like. | A walk over the pydantic models that accept input (found by name per service), failing on a string without max length or pattern, a list without max length, a number without limits, or a free-form object; plus live posts of oversize, wrong-type, null and nested payloads to each public POST route, which must answer 4xx (never 5xx) and stay fast. |
+| `test_scan_secrets.py` | Tests the secrets scanner (Task 11.2): it must catch real-looking credentials, ignore placeholders, and never print what it found. | One fake credential per rule (built from pieces at run time so this file does not trip the scanner itself), placeholder and marker allowances, the relaxed generic rules in test folders, the .env leak check on a temporary repository, and a full scan of this repository that must pass. |
+| `test_security.py` | Acceptance tests for Phase 11 (security, privacy, compliance): the gateway headers, the Content-Security-Policy, sign-in and admin protection, private user names, the two CI security jobs, the privacy notice, and the owner-and-evidence table for every sentence on the Security page. | Static checks of the nginx snippets, the policy class, the hardening plug-in and the CI files; live header checks on every kind of route; the policy in all three modes with the Google Analytics and booking hosts added only when configured; a real Chrome crawl of every public page and interaction that must raise zero policy violations (with a control that proves the browser would report one); the sign-in rate limit; the blocked lead admin routes; and the claims-table test that fails when the page gains a statement nobody owns. Live tests need GATEWAY_URL (and Chrome for the browser ones); WordPress settings are changed through WP-CLI and always put back. |
 
 ## .github
 
@@ -487,7 +611,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `ci.yml` | GitHub Actions pipeline: lint, type-check and test on every push and pull request. | Python 3.12 job running ruff, mypy and pytest, plus a PHP syntax check of the theme and plugin. |
+| `ci.yml` | GitHub Actions pipeline: lint, type-check and test on every push and pull request. | Python 3.12 job running ruff, mypy and pytest (including the QA guard tests), a security job (pip-audit on the requirements, the secrets scan), a migrations job (alembic upgrade head + migration tests on a Postgres service), a PHP syntax check of the theme and plugin, and a Node job that runs the front-end (JavaScript) tests. |
 
 ### `.github`
 
@@ -495,6 +619,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 |---|---|---|
 | `CODEOWNERS` | Routes every pull request to the people who own the touched area. | Theme and plugin -> WordPress owners, services and tests -> Python owners, infra and CI -> ops. Placeholder teams until the remote exists. |
 | `pull_request_template.md` | Pre-filled pull request description with the project's gates. | Checklist: tests, docs updated, claims register, two-CTA rule, no secrets or unlicensed logos. |
+| `dependabot.yml` | Asks GitHub to open pull requests when a dependency has a new or fixed release (Task 11.2). | Weekly checks for the Python packages (requirements.txt), the GitHub Actions used by CI and the Docker base images; security fixes arrive as soon as they are published. |
 
 ## Folders without files yet
 

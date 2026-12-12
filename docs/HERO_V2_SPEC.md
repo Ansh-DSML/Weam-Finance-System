@@ -43,3 +43,26 @@ Drop `logos/tools/<slug>.svg` (names in `logos/tools.txt`). Until a file exists 
 ## Demo data on the screen
 
 `$2.41M`, `1,284`, `37`, the two feed rows and the question are **demo values** and the screen is labelled `DEMO DATA`. Keep that label.
+
+
+## Acceptance checklist (Phase 2)
+
+Automated = asserted by `tests/qa/test_hero.py` (run with the stack up: `GATEWAY_URL=http://localhost:8080`). Human = needs a person or a device.
+
+- [x] 24 tiles, unique, inside the scene, none covering the monitor, each merging into the screen area (automated)
+- [x] Five stages at 0 / 900 / 1800 / 2700 ms, +-250 ms (automated, real Chrome)
+- [x] No replay: button disabled on click, hidden after the run, forced clicks ignored, reload resets (automated)
+- [x] `prefers-reduced-motion`: no bills drawn, tile animations about 0 ms, end state still reached (automated)
+- [x] Screen reader: illustration `aria-hidden`, counter not live, one polite status that speaks twice (start, end), real `<button>`, one `h1` (automated)
+- [x] Keyboard only: Tab to the button, Enter, focus lands on *Book a call* when the row swaps (automated)
+- [x] No sideways scroll at 320, 390, 720, 768, 1024, 1280, 1440 px; subtitle stays large text; contrast of all non-illustration text passes AA (automated)
+- [x] 390x844: both CTAs visible without scrolling after the sequence (automated)
+- [x] Events: `hero_view`, `connect_click`, `hero_complete`, `cta_click`, `lead_submitted` carry one anonymous session id and are counted by the funnel report (automated, end to end)
+- [ ] Side-by-side comparison with the Hero v2 board at 1440 / 1280 / 1024, tile padding with real logos (HUMAN: design, needs the logos from Task 1.2)
+- [ ] One real iPhone and one mid-range Android (HUMAN)
+- [ ] Manual screen-reader pass with NVDA or VoiceOver (HUMAN; the automated checks cover the markup, not the spoken result)
+- [ ] Lighthouse mobile performance >= 85 on `/` (Task 12.2)
+
+## Funnel and events
+
+`hero_view` (hero at least half visible, once) -> `connect_click` -> `hero_complete` -> `cta_click` -> `lead_submitted`. Each event carries `sid`, a random 24-character id kept in `sessionStorage` for the tab (not a cookie, not an identity). A session counts at a step only if it also did every earlier step (`GET /api/v1/leads/admin/funnel?days=7`, internal key). Event names are an allow-list in `services/lead/lead_service/schemas.py`. Gate analytics behind the consent decision when Task 10.3 lands.

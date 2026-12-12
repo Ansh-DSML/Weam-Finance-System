@@ -1,11 +1,14 @@
 """
 FILE: services/reconciliation/reconciliation_service/schemas.py
 DOES: Models for rules, unit-periods and results.
-HOLDS: Rules, UnitPeriod, UnitResult, MatchRequest, MatchResponse, CsvRequest.
+HOLDS: Rules, UnitPeriod (amounts capped at one trillion so the cent arithmetic can never overflow), UnitResult, MatchRequest, MatchResponse, CsvRequest.
+      The number of units and the csv size are limited by the settings, checked in the routes.
 """
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
+
+MAX_AMOUNT = Decimal("1000000000000")        # 10^12: far beyond any unit's monthly sales, small enough that amount x rate still fits 28 digits with cents
 
 
 class Rules(BaseModel):
@@ -14,11 +17,11 @@ class Rules(BaseModel):
 
 
 class UnitPeriod(BaseModel):
-    unit: str
-    period: str = ""
-    reported: Decimal = Field(ge=0)
-    system: Decimal = Field(ge=0)
-    deposits: Decimal = Field(ge=0)
+    unit: str = Field(max_length=80)
+    period: str = Field(default="", max_length=20)
+    reported: Decimal = Field(ge=0, le=MAX_AMOUNT)
+    system: Decimal = Field(ge=0, le=MAX_AMOUNT)
+    deposits: Decimal = Field(ge=0, le=MAX_AMOUNT)
 
 
 class UnitResult(BaseModel):
@@ -36,7 +39,7 @@ class UnitResult(BaseModel):
 
 class MatchRequest(BaseModel):
     rules: Rules
-    units: list[UnitPeriod] = Field(min_length=1, max_length=5000)
+    units: list[UnitPeriod] = Field(min_length=1, max_length=5000)      # the demo limit (max_units, default 500) answers 413 first; this is the hard ceiling
 
 
 class MatchResponse(BaseModel):
@@ -46,4 +49,4 @@ class MatchResponse(BaseModel):
 
 class CsvRequest(BaseModel):
     rules: Rules
-    csv_text: str = Field(max_length=2_000_000)
+    csv_text: str = Field(max_length=2_000_000)                         # the demo limit (max_csv_bytes, default 200 KB) answers 413 first; this is the hard ceiling

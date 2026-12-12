@@ -2,9 +2,11 @@
 FILE: tests/qa/test_ci_portability.py
 DOES: Keeps "green on the developer's Windows laptop" from drifting away from "green on the Linux CI runner".
 HOLDS: find_php() looks at PATH first, then the portable copy, then gives up politely; page_data() skips (never crashes) when PHP is absent; no test file
-      names the laptop-only PHP path itself; the CI python job provides PHP and a PostgreSQL service so those tests run instead of silently skipping.
+      names the laptop-only PHP path itself; the CI python job provides PHP and a PostgreSQL service so those tests run instead of silently skipping, and keeps
+      its own log outside the checkout (a stray file in the repo fails the file-guide test).
       Born from the first GitHub Actions run, where six tests crashed because they hard-coded ~/weam-tools/php/php.exe.
 """
+import re
 from pathlib import Path
 
 import pytest
@@ -55,3 +57,12 @@ def test_the_ci_python_job_provides_php_and_postgres_so_those_tests_run():
     assert "postgres" in job.get("services", {}), "the migration tests need a PostgreSQL service in the python job"
     assert str(job.get("env", {}).get("POSTGRES_TEST_URL", "")).startswith("postgresql+psycopg://"), \
         "without POSTGRES_TEST_URL the tests try the laptop-only embedded server on the runner"
+
+
+def test_the_ci_python_job_keeps_its_log_outside_the_checkout():
+    """The second CI run failed because `tee pytest.log` put a file in the repo and test_every_file_is_documented_in_file_guide rightly objected."""
+    steps = yaml.safe_load(read(".github/workflows/ci.yml"))["jobs"]["python"]["steps"]
+    targets = [m for s in steps for m in re.findall(r"\btee\s+(?:-a\s+)?(\S+)", str(s.get("run", "")))]
+    assert targets, "the python job is expected to keep a log for the failure annotations"
+    for target in targets:
+        assert "RUNNER_TEMP" in target, f"CI writes {target} inside the checkout; use $RUNNER_TEMP"

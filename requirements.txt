@@ -32,4 +32,4 @@ pytest>=9.2,<10.0
 pytest-cov>=7.1,<8.0
 ruff>=0.17,<1.0
 mypy>=2.4,<3.0
-pixeltable-pgserver>=0.7,<1.0   # a real PostgreSQL 16 from a wheel (no Docker): migration tests and `local_stack.py up --postgres`
+pixeltable-pgserver>=0.7.2,<1.0   # a real PostgreSQL 16 from a wheel (no Docker): migration tests and `local_stack.py up --postgres`

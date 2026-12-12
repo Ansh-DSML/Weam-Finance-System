@@ -1,5 +1,5 @@
 {
-  "_comment": "status must be 'planned' until a connector is really live and verified. The site only shows a sync mode for live connectors. See docs/CLAIMS_REGISTER.md.",
+  "_comment": "status is 'planned' until a connector is really working. 'beta' = working with pilot customers, not yet proven in production. 'live' needs verified:true, verified_on (the day a production sync was observed) AND evidence (where it can be checked); until then the site shows 'On request'. Only a live and verified connector ever shows a sync mode. Rules are enforced by integrations_service/repository.py validate(); see docs/INTEGRATION_STATUS.md and docs/CLAIMS_REGISTER.md row 8.",
   "categories": [
     {
       "key": "accounting_erp",

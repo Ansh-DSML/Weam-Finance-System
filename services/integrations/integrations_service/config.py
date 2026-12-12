@@ -7,13 +7,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import SettingsConfigDict
-from weam_common.config import CommonSettings
+from weam_common.config import ENV_FILES, CommonSettings
 
 DEFAULT_FILE = Path(__file__).resolve().parent.parent / "data" / "integrations.json"
 
 
 class Settings(CommonSettings):
-    model_config = SettingsConfigDict(env_prefix="INTEGRATIONS_", env_file=".env", extra="ignore", populate_by_name=True)
+    model_config = SettingsConfigDict(env_prefix="INTEGRATIONS_", env_file=ENV_FILES, extra="ignore", populate_by_name=True)
 
     data_file: str = str(DEFAULT_FILE)
 

@@ -114,7 +114,7 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
   <p class="pp__kpi"><span class="card__kpi">$6,550 variance caught</span> <span class="pp__kpi-note">Example from demo data, not a customer result.</span></p>
   <div class="pp__block" data-sg="pp"><div class="ba">
     <div class="ba__col ba__col--before"><h3>Before</h3><ul><li>A spreadsheet of checklists</li></ul></div>
-    <div class="ba__col ba__col--after"><h3>With Weam</h3><ul><li>One list of open items</li></ul></div>
+    <div class="ba__col ba__col--after"><h3>With FinanceOS</h3><ul><li>One list of open items</li></ul></div>
   </div></div>
   <div class="sandbox__rules"><div class="field"><label for="sg-rate">Royalty rate (%)</label><input id="sg-rate" type="number" value="6"></div><button type="button" class="sandbox__reset">Reset the example</button></div>
   <div class="sandbox__scroll" tabindex="0" role="region" aria-label="Example results"><table class="sandbox__table" data-sg="sandbox"><thead><tr><th scope="col">Unit</th><th scope="col">Reported</th><th scope="col">Status</th></tr></thead>

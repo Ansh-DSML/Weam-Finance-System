@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
 function weam_default_product_pages(): array {
     return [
         'royalty-and-fee-engine' => [
-            'lede' => 'Agreement rules turn every franchisee\'s reported sales into the royalty they owe. Weam checks that figure against the job system and the bank, so a shortfall shows up in the period it happens.',
+            'lede' => 'Agreement rules turn every franchisee\'s reported sales into the royalty they owe. FinanceOS checks that figure against the job system and the bank, so a shortfall shows up in the period it happens.',
             'sandbox' => 'royalty',
             'before_after' => [
                 ['Royalty rules live in contracts and spreadsheets', 'Agreement rules run as code: percent of gross, minimums, ramps, escalators'],
@@ -31,7 +31,7 @@ function weam_default_product_pages(): array {
             ],
         ],
         'books-ledger-and-payables' => [
-            'lede' => 'A double-entry ledger for multi-entity franchise groups, with bills captured by AI and every entry traceable to its source. Weam drafts; your team approves.',
+            'lede' => 'A double-entry ledger for multi-entity franchise groups, with bills captured by AI and every entry traceable to its source. FinanceOS drafts; your team approves.',
             'before_after' => [
                 ['Month-end close lives in a spreadsheet of checklists', 'A close checklist for each entity, with every open item in one list'],
                 ['Duplicate and mistyped vendor bills reach the approver', 'Bills are captured, coded and checked for duplicates before approval'],
@@ -83,7 +83,7 @@ function weam_default_product_pages(): array {
             ],
         ],
         'unbilled-work-and-job-margin' => [
-            'lede' => 'Work that is finished but never invoiced is revenue that never arrives. Weam finds it, shows how long it has waited, and drafts the invoice for your team to approve.',
+            'lede' => 'Work that is finished but never invoiced is revenue that never arrives. FinanceOS finds it, shows how long it has waited, and drafts the invoice for your team to approve.',
             'before_after' => [
                 ['Finished jobs wait for someone to invoice them', 'Completed-not-invoiced jobs are flagged with their age and amount'],
                 ['Job margin is known after the quarter closes', 'Estimate against actual cost is visible while the job runs'],
@@ -110,7 +110,7 @@ function weam_default_product_pages(): array {
             ],
         ],
         'brand-fund-vault' => [
-            'lede' => 'Brand fund money has rules: it stays separate, admin costs are capped, and local marketing has minimums. Weam keeps the fund in its own sub-ledger and checks the rules as money moves.',
+            'lede' => 'Brand fund money has rules: it stays separate, admin costs are capped, and local marketing has minimums. FinanceOS keeps the fund in its own sub-ledger and checks the rules as money moves.',
             'before_after' => [
                 ['Brand fund money sits next to operating cash in the books', 'The fund has its own sub-ledger'],
                 ['Admin caps and minimum spends are checked at year end', 'Admin-cap alerts and local marketing minimums are checked as spending happens'],
@@ -154,7 +154,7 @@ function weam_default_product_pages(): array {
             'demo_title' => 'Three questions, answered',
             'demo_note' => 'A hand-written demo conversation, not live output.',
             'demo' => [
-                ['You ask', 'Weam answers', 'Sources cited'],
+                ['You ask', 'FinanceOS answers', 'Sources cited'],
                 ['Which units paid royalties below their minimum last month?', 'Three units. Unit 064 has the largest gap.', 'Three royalty statements, three bank deposits'],
                 ['What happens to cash if we cut the tech fee by 10%?', 'A draft scenario shows cash falling in the later weeks. Open it to review the assumptions.', 'Fee schedule, cash forecast'],
                 ['Why did Unit 112\'s margin move?', 'Labour cost rose after two new hires; the job mix did not change.', 'Payroll ledger, job costing report'],
@@ -238,7 +238,7 @@ function weam_product_page(WP_Post $p): array {
     ];
 }
 
-/** The Ask Weam switch (Settings > Weam). Off unless someone turns it on: it stays off in production until the live-mode evaluation (Task 8.3) is signed off. */
+/** The Ask FinanceOS switch (Settings > Weam). Off unless someone turns it on: it stays off in production until the live-mode evaluation (Task 8.3) is signed off. */
 function weam_assistant_on(): bool {
     return class_exists('Weam_Settings') && !empty(Weam_Settings::get('enable_assistant'));
 }

@@ -3,7 +3,7 @@
  * FILE: wordpress/wp-content/themes/weam/inc/enqueue.php
  * DOES: Registers and loads theme stylesheets, scripts and fonts, and passes runtime config
  *       (API base, logo base and the list of logo files that exist) to JavaScript.
- * HOLDS: removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Anton file used by the
+ * HOLDS: removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Libre Baskerville file used by the
  *       hero title, per-page JS, and the page config as a JSON data block (#weam-config, read by config.js into window.WEAM). Also drops WordPress's own inline styles and speculation rules, which the Content-Security-Policy would block.
  */
 defined('ABSPATH') || exit;
@@ -28,6 +28,7 @@ function weam_asset_ver(string $rel): string {
 add_action('wp_enqueue_scripts', function () {
     $uri = get_template_directory_uri() . '/assets';
 
+    wp_enqueue_script('weam-theme', "$uri/js/theme.js", [], weam_asset_ver('js/theme.js'), true);          // header hairline, scroll reveals, footer drawing; the page is complete without it
     wp_enqueue_script('weam-config', "$uri/js/config.js", [], weam_asset_ver('js/config.js'), true);      // reads #weam-config: first, so window.WEAM exists for every other script
 
     wp_enqueue_style('weam-tokens', "$uri/css/tokens.css", [], weam_asset_ver('css/tokens.css'));   // holds the self-hosted @font-face rules
@@ -37,9 +38,14 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_style('weam-hero', "$uri/css/hero.css", ['weam-base'], weam_asset_ver('css/hero.css'));
         wp_enqueue_style('weam-style-guide', "$uri/css/style-guide.css", ['weam-base'], weam_asset_ver('css/style-guide.css'));
     }
+    if (is_page_template('page-templates/template-tier.php')) {
+        wp_enqueue_style('weam-tier', "$uri/css/tier.css", ['weam-sections'], weam_asset_ver('css/tier.css'));
+        wp_enqueue_script('weam-tier', "$uri/js/tier.js", [], weam_asset_ver('js/tier.js'), true);
+    }
     if (is_front_page()) {
         wp_enqueue_style('weam-hero', "$uri/css/hero.css", ['weam-base'], weam_asset_ver('css/hero.css'));
         wp_enqueue_script('weam-hero', "$uri/js/hero.js", ['weam-config'], weam_asset_ver('js/hero.js'), true);
+        wp_enqueue_script('weam-faq', "$uri/js/faq.js", [], weam_asset_ver('js/faq.js'), true);
         wp_enqueue_script('weam-calculator', "$uri/js/calculator.js", ['weam-config'], weam_asset_ver('js/calculator.js'), true);
     }
     if (is_front_page() || is_page_template('page-templates/template-solutions.php')) {
@@ -62,11 +68,11 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('weam-integrations', "$uri/js/integrations.js", ['weam-config'], weam_asset_ver('js/integrations.js'), true);
 });
 
-/** Preload the display font that paints the hero title (LCP) so it never waits for the stylesheet to be parsed. */
+/** Preload the serif that paints the hero title (LCP) so it never waits for the stylesheet to be parsed. */
 add_action('wp_head', function () {
     printf(
-        '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
-        esc_url(get_template_directory_uri() . '/assets/fonts/anton-400.woff2')
+        '<link rel="preload" href="%s" as="font" type="font/ttf" crossorigin>' . "\n",
+        esc_url(get_template_directory_uri() . '/assets/fonts/librebaskerville-400.ttf')
     );
 }, 1);
 

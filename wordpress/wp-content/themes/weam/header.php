@@ -2,7 +2,7 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/header.php
  * DOES: Prints the document head and the site header (wordmark, nav, the two CTAs, and a Menu button on phones).
- * HOLDS: A skip-to-content link (first tab stop), on the front page the header gets the --hero modifier so only the wordmark and the two CTAs show.
+ * HOLDS: A skip-to-content link (first tab stop), the same sticky bar on every page (wordmark, nav, the two CTAs; a hairline appears once the page scrolls, see theme.js).
  *       The nav comes from weam_render_menu('primary') (an editor-built menu or the defaults); on phones a details element (no script) shows the same links.
  */
 defined('ABSPATH') || exit;
@@ -17,10 +17,11 @@ $logo = weam_logo_url('company', 'weam');
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header<?php echo is_front_page() ? ' site-header--hero' : ''; ?>">
+<header class="site-header">
   <div class="site-header__in">
-    <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Weam home">
-      <?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="Weam"><?php else : ?>weam<?php endif; ?>
+    <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="weam.ai FinanceOS home">
+      <?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="Weam" width="73" height="34"><?php else : ?>Weam<?php endif; ?>
+      <span class="brand__os">FinanceOS</span>
     </a>
     <nav class="nav" aria-label="Primary"><?php weam_render_menu('primary'); ?></nav>
     <div class="site-header__cta">

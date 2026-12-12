@@ -1,37 +1,52 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/css/tokens.css
- * DOES: Defines every design token (colours, fonts, radii, spacing) as CSS custom properties.
- * HOLDS: Self-hosted @font-face rules (Anton 400, Montserrat 400-800, font-display:swap), the Hero v2
- *       coral/butter/white palette, font stacks, radius and shadow tokens. Loaded first.
+ * DOES: Defines every design token (colours, fonts, spacing, motion) as CSS custom properties.
+ * HOLDS: Self-hosted @font-face rules (Libre Baskerville for headings, DM Sans for text; both SIL OFL, font-display:swap), the editorial
+ *       ivory / near-black / Weam-purple (#6637EC, the weam.ai brand colour) palette, the type and spacing scale, and legacy aliases for the old coral/butter/wine names so the
+ *       draft style guide and a few templates keep rendering. Loaded first.
  */
 /* Self-hosted fonts (SIL Open Font License, see assets/fonts/OFL-*.txt). No request ever goes to Google. */
-@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/anton-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/montserrat-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/montserrat-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/montserrat-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/montserrat-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/montserrat-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/dmsans-400.ttf') format('truetype')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/dmsans-500.ttf') format('truetype')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/dmsans-600.ttf') format('truetype')}
+@font-face{font-family:'Libre Baskerville';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/librebaskerville-400.ttf') format('truetype')}
+@font-face{font-family:'Libre Baskerville';font-style:italic;font-weight:400;font-display:swap;src:url('../fonts/librebaskerville-400-italic.ttf') format('truetype')}
 :root{
-  /* palette (from Hero v2 board) */
-  --coral:#EE3D50;      /* page background of hero, accent blocks */
-  --coral-deep:#C21F37; /* text on butter / white buttons (contrast 4.7:1 on butter) */
-  --coral-mid:#C92A40;  /* secondary pill */
-  --butter:#F8EDA0;     /* primary button, headings on coral */
-  --butter-deep:#E3D27E;
-  --white:#FFFFFF;
-  --wine:#2A0A12;       /* body text, screen background */
-  --blush:#FFE9EB;      /* soft section background */
-  --flag:#FF9FAB;       /* exception highlight on dark screen */
-  /* hover shades: each keeps the text contrast of the resting state (checked by tests/qa/test_components.py) */
-  --butter-light:#FFF6BF; --coral-dark:#A3162D; --wine-soft:#4A1624;
+  /* palette: warm paper, deep near-black ink, one Weam-purple accent */
+  --ivory:#FFFFFF;       /* page: clean white, so every tinted band reads as a band */
+  --limestone:#ECE6FB;   /* alternate band: a Weam-purple wash, clearly different from the page */
+  --card:#FFFFFF;        /* cards and fields */
+  --ink:#110C1D;         /* text, dark bands */
+  --accent:#6637EC;       /* Weam purple, the accent: buttons, links, labels (5.8:1 on ivory) */
+  --accent-deep:#4D22BD;  /* hover */
+  --gray:#463F57;        /* secondary text (9.6:1 on white, 7.6:1 on the wash) */
+    --line:#C9C1DA; --line-strong:#7E7494; --line-dark:#41385A;
+  --night:#0B0714;       /* dark band, screens */
+  --on-dark:#F2EEFB; --on-dark-soft:#CFC6E6;
+  --lilac:#CDBDFF;       /* accent on dark */
+  --flag:#F0A58F;        /* exception highlight on dark */
+  --alert:#9A3B22;       /* error text on light (6.6:1) */
+  /* legacy names, so older templates and the draft style guide keep working */
+  --coral:var(--accent); --coral-deep:var(--accent); --coral-dark:var(--accent-deep); --coral-mid:var(--accent);
+  --butter:var(--limestone); --butter-light:var(--limestone); --butter-deep:var(--line);
+  --white:var(--card); --wine:var(--ink); --wine-soft:var(--gray); --blush:var(--limestone);
   /* type */
-  --font-display:'Anton',Impact,'Arial Narrow',sans-serif;
-  --font-body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Libre Baskerville',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:var(--serif); --font-body:var(--sans);
   --font-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
-  /* shape */
-  --r-pill:999px; --r-card:20px; --r-tile:18px;
-  --shadow-card:0 12px 30px rgba(110,8,28,.28);
-  --shadow-lift:0 24px 60px rgba(110,8,28,.38);
-  /* layout */
-  --wrap:1200px; --gutter:clamp(20px,4vw,48px);
+  --fs-display:clamp(42px,min(5.6vw,10vh),84px);
+  --fs-h2:clamp(30px,2.9vw,42px); --fs-h2-lg:clamp(32px,3.4vw,50px);
+  --fs-h3:clamp(20px,1.7vw,24px); --fs-statement:clamp(22px,2.3vw,34px);
+  --fs-lede:clamp(17px,1.4vw,20px); --fs-sm:15px; --fs-xs:14px; --fs-micro:13px;
+  /* shape: square edges, hairlines, soft long shadows */
+  --r-pill:0; --r-card:0; --r-tile:0;
+  --shadow-sm:0 18px 36px -24px rgba(26,38,34,.5); --shadow-md:0 30px 56px -36px rgba(26,38,34,.5); --shadow-lg:0 40px 80px -40px rgba(10,18,15,.7);
+  --shadow-card:var(--shadow-md); --shadow-lift:var(--shadow-lg);
+  /* layout and motion */
+  --wrap:1240px; --gutter:clamp(20px,4vw,56px);
+  --space-lg:clamp(80px,9vw,128px); --space-md:clamp(60px,7vw,96px); --space-head:clamp(28px,3.2vw,44px);
+  --header-h:88px;
+  --ease:cubic-bezier(.22,1,.36,1); --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-hover:.3s; --dur-ui:.5s; --dur-reveal:.9s;
 }

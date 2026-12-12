@@ -44,6 +44,8 @@
     label.textContent = 'Connecting...';
     say('Connecting your tools.');
     document.dispatchEvent(new CustomEvent('weam:connect-click'));
+    var r = stage.getBoundingClientRect();            // bring the whole scene on screen so the visitor sees what they started
+    if (r.bottom > window.innerHeight || r.top < 80) window.scrollBy({ top: r.bottom - window.innerHeight + 24, behavior: 'smooth' });
     var n = 0;
     setStage(1);
     at(900, function () {

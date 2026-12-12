@@ -20,20 +20,14 @@ $cat = weam_catalogue();
             foreach ($cat['categories'] as $c) { if ($c['key'] === $item['category']) { $label = (string) $c['label']; } }
         }
     } ?>
+<?php
+$hf = [];
+if ($mode) { $hf[] = ['How it syncs', $mode]; }
+if ($facts['setup_time'] !== '') { $hf[] = ['Typical setup', $facts['setup_time']]; }
+if ($facts['verified_on']) { $hf[] = ['Verified in production', wp_date('F j, Y', strtotime($facts['verified_on'] . ' 12:00:00 UTC'))]; }
+get_template_part('template-parts/page-hero', null, ['crumbs' => [['Home', home_url('/')], ['Integrations', home_url('/integrations/')], [get_the_title(), '']], 'eyebrow' => $label,
+    'h1' => get_the_title() . ' integration', 'lede' => has_excerpt() ? get_the_excerpt() : '', 'facts' => $hf, 'class' => 'int']); ?>
 <section class="sec sec--white int"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><a href="<?php echo esc_url(home_url('/integrations/')); ?>">Integrations</a></li>
-    <li aria-current="page"><?php echo esc_html(get_the_title()); ?></li>
-  </ol></nav>
-  <?php if ($label) : ?><div class="sec__eyebrow"><?php echo esc_html($label); ?></div><?php endif; ?>
-  <h1><?php echo esc_html(get_the_title()); ?> integration</h1>
-  <?php if (has_excerpt()) : ?><p class="sec__lead"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
-  <dl class="int__facts">
-    <?php if ($mode) : ?><dt>How it syncs</dt><dd><?php echo esc_html($mode); ?></dd><?php endif; ?>
-    <?php if ($facts['setup_time'] !== '') : ?><dt>Typical setup</dt><dd><?php echo esc_html($facts['setup_time']); ?></dd><?php endif; ?>
-    <?php if ($facts['verified_on']) : ?><dt>Verified in production</dt><dd><time datetime="<?php echo esc_attr($facts['verified_on']); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime($facts['verified_on'] . ' 12:00:00 UTC'))); ?></time></dd><?php endif; ?>
-  </dl>
   <?php if ($facts['syncs']) : ?>
     <h2>What it syncs</h2>
     <ul class="int__list"><?php foreach ($facts['syncs'] as $s) : ?><li><?php echo esc_html($s); ?></li><?php endforeach; ?></ul>

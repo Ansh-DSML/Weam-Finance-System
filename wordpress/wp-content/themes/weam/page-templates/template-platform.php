@@ -7,12 +7,15 @@
 /* Template Name: Platform */
 defined('ABSPATH') || exit;
 $d = weam_page_data('platform');
-get_header(); ?>
-<section class="sec sec--white pp"><div class="wrap">
-  <h1><?php echo esc_html(get_the_title()); ?></h1>
-  <p class="sec__lead">Six jobs, one platform. Open a card to see it working on example data.</p>
-  <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
-</div></section>
-<?php get_template_part('template-parts/section-command-cards'); ?>
-<section class="sec sec--butter"><div class="wrap pp__cta"><h2>Not sure where to start?</h2><p><?php weam_ctas('platform'); ?></p></div></section>
-<?php get_footer();
+$cards = array_map(fn($c) => [$c['title'], $c['kpi'], '#card-' . $c['slug']], weam_command_cards());
+get_header();
+get_template_part('template-parts/page-hero', null, [
+    'crumbs' => [['Home', home_url('/')], ['Platform', '']], 'eyebrow' => 'The platform', 'h1' => 'Six jobs. One platform.',
+    'lede' => 'Open any card to see it working on example data.', 'answer' => (string) ($d['answer'] ?? ''),
+    'aside' => ['title' => 'The six cards', 'items' => $cards], 'class' => 'pp',
+]);
+get_template_part('template-parts/section-command-cards');
+get_template_part('template-parts/section-flow');
+get_template_part('template-parts/section-trust');
+get_template_part('template-parts/section-close', null, ['h2' => 'Not sure where to start?', 'lede' => 'Pick the fastest proof, or walk us through your franchise agreement and stack.', 'where' => 'platform']);
+get_footer();

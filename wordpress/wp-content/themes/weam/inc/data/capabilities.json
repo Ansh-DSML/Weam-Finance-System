@@ -1,0 +1,3118 @@
+{
+"modules": [
+{
+"n": 1,
+"slug": "m1",
+"title": "Live Data Collection and Connectivity",
+"short": "Live data",
+"group": "Collect and reconcile",
+"intro": "Everything else depends on numbers arriving as events happen, not as month-end files. Every feed shows how fresh it is, and broken connections are flagged before they corrupt a report.",
+"features": [
+{
+"id": "1.1",
+"name": "Event-driven ingestion",
+"desc": "Captures jobs, invoices, payments and deposits the moment they occur via webhooks and APIs instead of waiting for period-end files.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.2",
+"name": "Bank-feed ingestion",
+"desc": "Read-only transaction feeds from franchisee and franchisor bank accounts through an aggregator, with consent records.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.3",
+"name": "Card and payment-processor feeds",
+"desc": "Transaction-level and settlement data from card processors, payment links and pay-by-text, the independent source for sales verification.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.4",
+"name": "CRM, field-service and job-system connectors",
+"desc": "Pulls jobs, estimates, appointments and customer records from systems such as Salesforce, ServiceTitan, Jobber, Zoho, Dynamics 365, i360, ClientTether, Dispatch, AxisCare, WellSky and Rosemark.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.5",
+"name": "Accounting and ERP connectors",
+"desc": "QuickBooks Online and Desktop, Xero, Sage and Sage Intacct, NetSuite, Dynamics NAV, Business Central and 365, plus Qvinci-fed data.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.6",
+"name": "Franchise-management platform connectors",
+"desc": "Reads from and writes to platforms such as FranConnect so existing franchisee records, fees and communications stay in sync.",
+"t1": "Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.7",
+"name": "Payroll, HRIS and PEO connectors",
+"desc": "Paychex, ADP, Workday, UKG and Inova, isolved, Gusto, Paylocity, Viventium, Ceridian and Dayforce, and PEOs such as FrankCrum.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.8",
+"name": "Marketing and advertising connectors",
+"desc": "Google Ads, Meta, call-tracking and lead vendors, and spend-approval tools, to tie spend to leads and revenue.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.9",
+"name": "Document intake with AI extraction",
+"desc": "Reads emailed or uploaded PDFs: CPA-prepared annual statements, tax returns, supplier invoices, receipts and agreements, then turns them into structured data.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.10",
+"name": "Spreadsheet, email and SFTP fallback",
+"desc": "For franchisees with no API: templated upload, auto-parsing, validation and rejection notes, so nobody is left out of the data flow.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.11",
+"name": "Legacy and closed-system adapters",
+"desc": "File-drop, scheduled-export and screen-level adapters for mainframe or proprietary systems (for example AS/400-style platforms), used only through channels the brand's contracts permit.",
+"t1": "—",
+"t2": "Overlay"
+},
+{
+"id": "1.12",
+"name": "Contractual data-access registry",
+"desc": "Records which franchise-agreement right permits which data access (for example read access into franchisee software), with scoped credentials and consent logs.",
+"t1": "Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.13",
+"name": "Source-of-truth rules",
+"desc": "Defines which system wins when two disagree and logs every override.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.14",
+"name": "Data lineage",
+"desc": "Every figure on every report traces back to the originating record, system and timestamp.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.15",
+"name": "Freshness and feed-health monitor",
+"desc": "Shows how current each feed is, flags broken connections, schema changes, duplicates and gaps before they corrupt reports.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.16",
+"name": "Canonical finance data model",
+"desc": "One consistent structure for franchisee, location, customer, job, invoice, payment, fee and fund across all sources.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.17",
+"name": "Identity resolution",
+"desc": "Matches the same customer, job or payment across CRM, invoice, bank and processor records.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.18",
+"name": "Historical backfill",
+"desc": "Loads 24 to 36 months of history to set baselines for seasonality, peer comparison and anomaly detection.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.19",
+"name": "Connection onboarding wizard",
+"desc": "Guided franchisee-side setup: sign-in authorization, consent capture, test pull and troubleshooting.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "1.20",
+"name": "Multi-entity and multi-brand mapping",
+"desc": "Maps franchisees, owners, entities and brands into one hierarchy, including multi-unit owners and corporate-owned units.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "1.21",
+"name": "Multi-currency and cross-border data",
+"desc": "Handles US and Canadian entities, FX rates and currency-specific reporting.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {
+"t1": "Finance and operations run on the platform, so most data is captured natively. Connectors cover franchisees who keep their own tools.",
+"t2": "FinanceOS connects to the systems already in place. You are never asked to replace them."
+}
+},
+{
+"n": 2,
+"slug": "m2",
+"title": "Royalty and Fee Engine (Automated Royalty Reconciliation)",
+"short": "Royalty engine",
+"group": "Collect and reconcile",
+"intro": "Royalty is calculated from source data as events occur, compared with what the franchisee reported and what reached the bank. Every difference becomes a tracked exception. The engine is configured from your franchise agreement, not hard-coded.",
+"features": [
+{
+"id": "2.1",
+"name": "Configurable fee-schedule engine",
+"desc": "Percent of gross, greater-of minimums, revenue tiers, age-based ramps and waivers, flat monthly fees, per-user fees, per-location fees, and population-based fees with CPI escalators.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.2",
+"name": "Reserved and not-yet-imposed fees",
+"desc": "Models fees the agreement reserves but the brand has not activated (royalty, technology fee, contact-center fee) so leadership can see the impact before switching them on.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.3",
+"name": "Gross Sales definition rules engine",
+"desc": "Encodes the agreement's definition: inclusions, exclusions, sales tax, refunds, discounts, gift cards, amounts unpaid after a set number of days, core versus related business.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.4",
+"name": "Reporting-cadence engine",
+"desc": "Daily, weekly, semi-monthly, monthly and lag-based schedules (for example a fixed number of weeks after contract date), with due dates and grace periods.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.5",
+"name": "Automated royalty calculation",
+"desc": "Computes each unit's royalty directly from system-of-record events, not from a number typed by the franchisee.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.6",
+"name": "Reported-versus-calculated comparison",
+"desc": "Compares the franchisee's self-reported Gross Sales with the system-calculated figure for every period.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.7",
+"name": "Three-way reconciliation",
+"desc": "Reported figure versus recorded jobs and invoices versus money actually received (bank and processor deposits), with differences classified by cause.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.8",
+"name": "Continuous reconciliation",
+"desc": "Runs on every event, not at month-end, so a discrepancy is flagged the same day the data shows it.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.9",
+"name": "Variance thresholds and tolerances",
+"desc": "Configurable per brand and per period, for example the 2 percent understatement trigger, rolling windows and minimum-dollar floors.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.10",
+"name": "Missed-revenue detection",
+"desc": "Finds deposits with no matching invoice, completed jobs never invoiced, invoices voided after payment, refunds that look engineered, and off-system or cash jobs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.11",
+"name": "Out-of-territory and out-of-system sales detection",
+"desc": "Compares job and customer locations against assigned territories and flags sales that bypass the required system.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.12",
+"name": "Gross Sales reconstruction",
+"desc": "When data is missing, estimates sales from bank deposits, processor totals, sales-tax filings and job counts, with the method documented for audit.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.13",
+"name": "Missing-report imputation",
+"desc": "Applies the agreement's rule (for example highest prior period plus assumed growth) when a report is not filed, with approval before billing.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.14",
+"name": "Late-fee, interest and failure-to-report engine",
+"desc": "Calculates flat fees, percentage fees, daily penalties and interest rates per agreement, including cure periods and default triggers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.15",
+"name": "Statement and invoice generation",
+"desc": "Itemised royalty statements with supporting evidence per line.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.16",
+"name": "ACH and EFT draft management",
+"desc": "Creates draft files, schedules pulls, tracks authorizations, handles returns and re-presentment rules.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.17",
+"name": "Payment matching and cash application",
+"desc": "Automatically matches remittances to statements and flags short, late and unapplied payments.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.18",
+"name": "True-up and adjustment handling",
+"desc": "Annual true-ups against CPA-reviewed statements, overpayment credits, retroactive corrections, refunds and chargebacks.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.19",
+"name": "Multi-fee waterfall",
+"desc": "Royalty, brand fund, technology fee, call-center fee, local advertising minimum and product purchases combined in one statement and one draft.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.20",
+"name": "Franchisee dispute and query workflow",
+"desc": "Threaded questions, evidence attachments, resolution status and a full history for each disputed line.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.21",
+"name": "Continuous audit and risk scoring",
+"desc": "Ranks every unit by leakage risk, selects who to audit and explains the reasons, replacing ad hoc audit selection.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.22",
+"name": "Audit workpaper and evidence-pack generator",
+"desc": "One-click file with sources, recalculations, variances, narrative, shortfall, interest and audit-cost recovery per agreement.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.23",
+"name": "Remote technology-compliance audit support",
+"desc": "Reports on whether franchisees use the required systems correctly, supporting remote system audits where the agreement allows them.",
+"t1": "—",
+"t2": "Overlay"
+},
+{
+"id": "2.24",
+"name": "Royalty receipts forecast",
+"desc": "Projects expected royalty and fee receipts by day and week for cash planning.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.25",
+"name": "Royalty revenue recognition support",
+"desc": "Supports recognising sales-based royalties as underlying sales occur, configured to the brand's accounting policy and confirmed with its auditor.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.26",
+"name": "Franchisee royalty portal",
+"desc": "Franchisees see statements, the next draft amount, variance explanations and supporting records.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "2.27",
+"name": "Peer-deviation and seasonality anomaly detection",
+"desc": "Flags units whose reported sales diverge from their own history, seasonality or comparable peers.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 3,
+"slug": "m3",
+"title": "Advertising and Brand Fund Accounting",
+"short": "Brand fund",
+"group": "Collect and reconcile",
+"intro": "Make the fund continuously visible and audit-ready: contributions, spend by category, caps, commitments and the evidence behind each figure.",
+"features": [
+{
+"id": "3.1",
+"name": "Contribution calculation and collection tracking",
+"desc": "Calculates fund contributions (fixed percentages, ranges, greater-of rules, ramps) and tracks collection.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.2",
+"name": "Fund sub-ledger and segregation view",
+"desc": "Separate ledger and cash view for the fund, with alerts if fund money is commingled with operating cash.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.3",
+"name": "Spend by category",
+"desc": "Media, production, public relations, website, SEO, subscriptions, administration and salaries, tracked as they are paid.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.4",
+"name": "Administration-cap monitor",
+"desc": "Tracks franchisor administrative charges against any cap in the agreement (for example a percentage of contributions).",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.5",
+"name": "Unspent-balance and carryover tracking",
+"desc": "Shows balances rolling into the next year and alerts when a large share of contributions sits unspent.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.6",
+"name": "Commitments and funding forecast",
+"desc": "Compares future media commitments with balance and expected contributions over the next 12 months.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.7",
+"name": "Franchisor advance and credit-line exposure tracker",
+"desc": "Tracks any parent advance or line of credit to the fund, utilization, headroom and cap-increase triggers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.8",
+"name": "Annual statement auto-generation",
+"desc": "Builds the annual statement of fund activity ahead of the agreement deadline, formatted for audit.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.9",
+"name": "Franchisee statement-request portal",
+"desc": "Request, approval windows and fulfilment tracked with deadlines, so no franchisee is denied a statement by process failure.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.10",
+"name": "Accrual and fees-in-advance cut-off checks",
+"desc": "Detects cash-versus-accrual mismatches and advance-received fees that cause restatements.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.11",
+"name": "Local marketing minimum verification",
+"desc": "Verifies each franchisee meets the local advertising requirement through receipts, platform spend and expense tools, and flags shortfalls.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.12",
+"name": "Parent pass-through reconciliation",
+"desc": "Reconciles fees collected versus amounts remitted to a parent or marketing entity, including cross-border pass-throughs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.13",
+"name": "Spend-to-results attribution",
+"desc": "Links fund spend to leads, jobs and revenue by market.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.14",
+"name": "Regional and co-op fund accounts",
+"desc": "Supports multiple funds per brand: national, regional, co-op, technology.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.15",
+"name": "Fund dispute evidence pack",
+"desc": "Assembles collections, spend, approvals and supporting records for franchisee accounting demands or legal review.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "3.16",
+"name": "Plan-versus-actual variance alerts",
+"desc": "Flags overspend, underspend and unusual vendors.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 4,
+"slug": "m4",
+"title": "Franchisee Financial Reporting, Standardisation and Benchmarking",
+"short": "Franchisee reporting",
+"group": "Report and monitor",
+"intro": "Replaces hand-assembled, late and inconsistent franchisee P&Ls with automated collection, a standard chart of accounts and live peer comparison.",
+"features": [
+{
+"id": "4.1",
+"name": "Automated P&L, balance sheet and cash-flow collection",
+"desc": "Pulls statements directly from each franchisee's accounting system instead of waiting for emailed files.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "4.2",
+"name": "Chart-of-accounts mapping engine",
+"desc": "Maps any franchisee's chart of accounts to the brand standard, with AI-suggested mappings a person confirms.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "4.3",
+"name": "Standard chart-of-accounts library",
+"desc": "Franchise-ready templates for home services, home care, remodeling, cleaning and similar verticals.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.4",
+"name": "Standardised P&L with per-job profitability",
+"desc": "Same layout for every unit, including job-level profit where the brand requires it.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.5",
+"name": "Submission-completeness tracker",
+"desc": "Shows who has and has not reported, aging, automated reminders, escalation, and non-reporting fee triggers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.6",
+"name": "Validation rules",
+"desc": "Balance-sheet balance, retained-earnings roll-forward, negative cash, missing months, unusual categories and cash-versus-accrual flags.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.7",
+"name": "Annual CPA and review-statement intake",
+"desc": "Extracts figures from CPA-prepared annual statements and checks them against monthly data.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.8",
+"name": "Tax return and compliance certification collection",
+"desc": "Collects tax returns and annual sales-tax and payroll-tax certifications with deadline tracking.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.9",
+"name": "System-wide and cohort roll-ups",
+"desc": "By region, market, opening-year cohort, size band, multi-unit owner and service mix.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.10",
+"name": "Item 19 data-pack builder",
+"desc": "Builds the financial performance representation: averages, medians, quartiles, highs and lows, with cohort rules, exclusions, reconciliation to source and an audit trail.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.11",
+"name": "Reporting-coverage monitor",
+"desc": "Tracks how many eligible units produced validated financials, so gaps are visible before disclosure.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.12",
+"name": "Benchmarking engine",
+"desc": "Percentile rank against peers matched on age, size, region and service mix, plus gap to top decile.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.13",
+"name": "Franchisee scorecards and coaching briefs",
+"desc": "One-page monthly summaries and talking points for field operations and franchise business coaches.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.14",
+"name": "Franchisee-facing dashboards",
+"desc": "Each owner sees their own performance against peers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.15",
+"name": "Cost-structure analysis",
+"desc": "Labor, materials, marketing, occupancy and vehicle costs compared with top performers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.16",
+"name": "Close-lag monitor",
+"desc": "Measures days from month-end to usable data per unit and system-wide.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.17",
+"name": "Unit-economics and ramp model",
+"desc": "Break-even, ramp curves and payback by cohort.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.18",
+"name": "Role-based access for coaches and consultants",
+"desc": "Controls who sees which franchisee's financials and logs every view.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.19",
+"name": "Versioning of restated statements",
+"desc": "Keeps prior versions when a franchisee restates, with what changed and why.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.20",
+"name": "Estimated financials from bank and processor data",
+"desc": "When statements are missing, produces a labelled estimate so reporting is not blank.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "4.21",
+"name": "Multi-ledger consolidation across heterogeneous franchisees",
+"desc": "Consolidates units on different accounting systems into one view without forcing a platform change.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 5,
+"slug": "m5",
+"title": "Franchisee Health and Risk Monitoring",
+"short": "Health and risk",
+"group": "Report and monitor",
+"intro": "Financial and operational signals together, so deteriorating units are flagged early and finance gets a prioritised list instead of a surprise.",
+"features": [
+{
+"id": "5.1",
+"name": "Composite health score",
+"desc": "Blends revenue trend, margin, payment behavior, lead conversion, reviews and staffing.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.2",
+"name": "Early-warning rules",
+"desc": "Combination triggers, for example falling revenue plus rising cost plus shrinking job margin.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.3",
+"name": "Payment-behavior signals",
+"desc": "Returned drafts, late payments, shrinking royalties against history and partial payments.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.4",
+"name": "Liquidity and working-capital view",
+"desc": "Cash trends from bank feeds, payroll funding stress and supplier-payment delays.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.5",
+"name": "Explain-why decomposition",
+"desc": "Splits a decline into volume, price, mix and cost drivers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.6",
+"name": "Watchlist and intervention workflow",
+"desc": "Owner, action, due date, status and outcome for every flagged franchisee.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.7",
+"name": "Default and termination risk model",
+"desc": "Probability scores learned from the brand's own history, with the contributing factors shown.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.8",
+"name": "Multi-unit owner exposure view",
+"desc": "Aggregates risk, receivables and performance across all units of one owner.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.9",
+"name": "Transfer, resale and reacquisition analysis",
+"desc": "Values a unit against revenue multiples, models buyouts and conversion to company-owned, including integration cost.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.10",
+"name": "Territory performance and white space",
+"desc": "Revenue per household or population, saturation and unserved areas.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.11",
+"name": "License and insurance expiry tracker",
+"desc": "Tracks franchisee licenses, certifications and insurance with expiry alerts because lapses become financial exposure.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "5.12",
+"name": "Operational signal blending",
+"desc": "Reviews, response time, reschedule rate, lead-to-booking rate and staff turnover feed the risk view.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 6,
+"slug": "m6",
+"title": "Receivables, Collections and Credit",
+"short": "Collections",
+"group": "Cash and revenue",
+"intro": "Covers the franchisor's receivables (royalties, products, fees) and the franchisee's customer receivables.",
+"features": [
+{
+"id": "6.1",
+"name": "Franchisor receivables ledger",
+"desc": "Royalties, product purchases, technology fees, training fees and other amounts owed by franchisees.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.2",
+"name": "Aging and dunning automation",
+"desc": "Tiered reminders and interest calculated per agreement, with human approval for sensitive notices.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.3",
+"name": "Payment plans and promise-to-pay tracking",
+"desc": "Records agreed plans and alerts when they are missed.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.4",
+"name": "Returned-draft workflow",
+"desc": "Handles failed ACH pulls, re-presentment, fees and escalation.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.5",
+"name": "Credit-loss allowance",
+"desc": "Aging-based allowance with individual review of balances beyond a set age.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.6",
+"name": "Bad-debt and collections forecast",
+"desc": "Predicts what will not be collected and when cash will arrive.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.7",
+"name": "Default notice and cure-period tracker",
+"desc": "Tracks days past due against default triggers and prepares notices for legal review.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.8",
+"name": "Franchisee customer invoicing and reminders",
+"desc": "Invoices, automatic reminders, payment links and pay-by-text for the franchisee's own customers.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "6.9",
+"name": "Cash application and unapplied cash",
+"desc": "Matches receipts to invoices and surfaces unmatched money.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.10",
+"name": "Collections dashboards",
+"desc": "By franchisee, region, aging bucket and cause.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.11",
+"name": "Write-off approvals",
+"desc": "Approval chain and audit trail for adjustments and write-offs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "6.12",
+"name": "Customer portal and statements",
+"desc": "Customers see invoices, pay online and download statements.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "6.13",
+"name": "Chargeback and dispute handling",
+"desc": "Tracks card disputes with evidence and deadlines.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "6.14",
+"name": "Consumer financing connections",
+"desc": "Hooks to third-party financing offers for larger projects, through partners.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 7,
+"slug": "m7",
+"title": "Unbilled Work, Work-in-Progress and Revenue Recognition",
+"short": "Unbilled work",
+"group": "Cash and revenue",
+"intro": "Finished work that has not been invoiced, deposits held, and revenue timing, tracked in dollars and in days.",
+"features": [
+{
+"id": "7.1",
+"name": "Unbilled-work detection",
+"desc": "Finds completed or in-progress jobs with no invoice, signed contracts never invoiced and stale estimates, with a dollar estimate of leakage.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.2",
+"name": "Work-in-progress schedule",
+"desc": "Cost to date, billed to date, percent complete and over/under billing by job.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.3",
+"name": "Milestone and progress-billing automation",
+"desc": "Raises invoices automatically when job milestones are reached.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.4",
+"name": "Change-order tracking",
+"desc": "Compares approved scope with billed amounts so extra work is not given away.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.5",
+"name": "Deposit and customer-liability tracking",
+"desc": "Deposits for jobs not started, held as liabilities until earned.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.6",
+"name": "Booked, installed and collected funnel",
+"desc": "Shows the gap between contract signed, work done and cash collected.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.7",
+"name": "Royalty-timing impact view",
+"desc": "Shows royalties owed on booked-but-not-collected sales and the franchisee's resulting cash exposure.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.8",
+"name": "Estimate-to-invoice conversion tracking",
+"desc": "Measures how many estimates become invoices and how long it takes.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.9",
+"name": "Closeout checklist and documentation gate",
+"desc": "Blocks final billing or flags it when sign-off, photos or paperwork are missing.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.10",
+"name": "Franchise-fee revenue recognition",
+"desc": "Schedules initial franchise fees, area development fees, transfer and renewal fees over the agreement term, configured with the brand's CPA.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.11",
+"name": "Contract-liability roll-forward",
+"desc": "Deferred revenue and customer deposits roll-forward with reconciliation to the ledger.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.12",
+"name": "Hours-to-bill reconciliation for care and staffing",
+"desc": "Compares hours worked (electronic visit data), hours billed and hours paid, three ways.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.13",
+"name": "Recurring plan and maintenance revenue",
+"desc": "Schedules, renewals, churn and revenue for recurring service plans.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.14",
+"name": "Accrual suggestions",
+"desc": "Suggests month-end accruals for unbilled work for the accountant to approve.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "7.15",
+"name": "Aging of unbilled work",
+"desc": "Shows how long work has gone unbilled, by franchisee and job type.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 8,
+"slug": "m8",
+"title": "Job Costing and Margin Protection",
+"short": "Job costing",
+"group": "Cash and revenue",
+"intro": "Deeper than a project P&L: estimate against actual, margin by crew and service line. It works alongside any job-costing standard a brand already runs.",
+"features": [
+{
+"id": "8.1",
+"name": "Estimate versus actual cost",
+"desc": "Compares each job's budget with labor, materials, subcontractor and vehicle cost.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.2",
+"name": "Burdened labor rates",
+"desc": "Includes payroll tax, benefits and overhead in job costs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.3",
+"name": "Variance flags with thresholds",
+"desc": "Alerts when cost exceeds estimate by a set margin or percentage.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.4",
+"name": "Scope-change detection",
+"desc": "Flags work added without a change order.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.5",
+"name": "Milestone-delay flags",
+"desc": "Alerts when milestones slip and billing is delayed.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.6",
+"name": "Closeout workflow and owner assignment",
+"desc": "Assigns incomplete closeout items to a named owner.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.7",
+"name": "Corrective-action tracking",
+"desc": "Tracks every flagged issue through resolution.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.8",
+"name": "Margin by service line, crew, salesperson and market",
+"desc": "Shows where profit is made and lost.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.9",
+"name": "Discount and pricing-leakage analysis",
+"desc": "Measures discounts, good-better-best uptake and price realisation.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.10",
+"name": "Warranty and rework cost tracking",
+"desc": "Attributes rework and warranty cost back to jobs and crews.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.11",
+"name": "Supplier price-change impact",
+"desc": "Shows margin effects of supplier price changes.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.12",
+"name": "Estimate-accuracy scoring",
+"desc": "Scores estimators on how close estimates are to actuals.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "8.13",
+"name": "Fleet cost per vehicle and job",
+"desc": "Fuel, maintenance and lease cost allocated to work done.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 9,
+"slug": "m9",
+"title": "Accounts Payable, Spend and Procurement",
+"short": "Payables and spend",
+"group": "Spend, tax and books",
+"intro": "Controls and approvals first, then automation: AI coding, matching and payment runs, with a named approver on anything that moves money.",
+"features": [
+{
+"id": "9.1",
+"name": "Bill capture by email and scan",
+"desc": "Extracts vendor, amount, due date and line items automatically.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.2",
+"name": "AI coding suggestions",
+"desc": "Suggests accounts, locations and classes, learning from corrections.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.3",
+"name": "Approval workflows",
+"desc": "Thresholds, delegated approvers and mobile approval.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.4",
+"name": "Duplicate and fraud detection",
+"desc": "Catches duplicate invoices, changed bank details and unusual vendor behavior.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.5",
+"name": "Two-way and three-way match",
+"desc": "Matches bills to purchase orders and receipts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.6",
+"name": "Vendor management",
+"desc": "W-9, certificates of insurance, onboarding and 1099 status.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.7",
+"name": "Payments: ACH, check and virtual card",
+"desc": "Scheduled by cash forecast through licensed payment partners.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.8",
+"name": "Expense reports, receipts and mileage",
+"desc": "Receipt capture and mileage tracking.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "9.9",
+"name": "Corporate card reconciliation",
+"desc": "Matches card transactions to receipts and approvals.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.10",
+"name": "Approved-supplier compliance",
+"desc": "Tracks franchisee purchases against required suppliers and programs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.11",
+"name": "Rebate and volume-discount tracking",
+"desc": "Tracks supplier rebates owed to the brand and franchisees.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.12",
+"name": "Contractor management and 1099 e-filing",
+"desc": "Tracks contractors and prepares year-end filings through a partner.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.13",
+"name": "Franchisor-paid-on-behalf tracking",
+"desc": "Costs paid by the franchisor and recharged to franchisees.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.14",
+"name": "Local marketing spend approvals",
+"desc": "Approval workflow tied to the local advertising requirement.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "9.15",
+"name": "SaaS and subscription spend tracker",
+"desc": "Tracks technology costs by system and renewal date.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 10,
+"slug": "m10",
+"title": "Tax Readiness and Optimisation (with CPA Review)",
+"short": "Tax readiness",
+"group": "Spend, tax and books",
+"intro": "Tax readiness and optimisation, reviewed by your CPA. Outcomes depend on each entity's facts, and nothing here promises a reduction.",
+"features": [
+{
+"id": "10.1",
+"name": "Sales-tax calculation and nexus tracking",
+"desc": "Automatic rates, economic nexus tracking, filing reminders and liability tracking.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.2",
+"name": "Collected-versus-remitted reconciliation",
+"desc": "Reconciles sales tax collected to amounts remitted, by jurisdiction.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.3",
+"name": "Taxability matrix for fees and royalties",
+"desc": "Tracks which states tax royalties, fees and services.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.4",
+"name": "Payroll-tax reconciliation",
+"desc": "Payroll register versus general ledger versus filings.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.5",
+"name": "Deduction finder",
+"desc": "Flags missed or misclassified deductions for CPA review.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.6",
+"name": "Fixed assets and depreciation",
+"desc": "Vehicle and equipment schedules, with depreciation method modelling.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.7",
+"name": "Tax-credit screening",
+"desc": "Screens for credits such as hiring, fuel and energy-related credits; the CPA confirms eligibility.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.8",
+"name": "W-9 and 1099 compliance",
+"desc": "Collects forms and prepares filings.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.9",
+"name": "Estimated-tax planning",
+"desc": "Projects quarterly estimates from live results.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.10",
+"name": "Multi-state exposure view",
+"desc": "Shows where entities operate and where filings are due.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.11",
+"name": "Cross-border royalty and withholding tracker",
+"desc": "Tracks US and Canada pass-throughs, FX and withholding for the tax advisor.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.12",
+"name": "Year-end tax pack for the CPA",
+"desc": "Trial balance, adjustments, schedules and supporting documents.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.13",
+"name": "Penalty and interest-avoidance alerts",
+"desc": "Missed filings, late deposits and unreconciled liabilities.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.14",
+"name": "Audit-defense document vault",
+"desc": "Keeps supporting records organised and retrievable.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.15",
+"name": "Franchisee tax-certification tracker",
+"desc": "Collects annual sales-use and withholding certifications.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "10.16",
+"name": "Franchisor tax-provision support",
+"desc": "Consolidated provision inputs across entities.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 11,
+"slug": "m11",
+"title": "Reporting, Business Intelligence and Analytics",
+"short": "Reporting and BI",
+"group": "Insight and planning",
+"intro": "More than dashboards. Every report links to the exceptions and actions behind the numbers.",
+"features": [
+{
+"id": "11.1",
+"name": "Persona dashboards",
+"desc": "Views for CFO, VP Finance, Controller, FP&A, Franchise Finance, COO and President.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.2",
+"name": "Automated month-end close pack and board pack",
+"desc": "Assembles statements, variances and commentary without manual consolidation.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.3",
+"name": "AI variance commentary",
+"desc": "Explains what changed and why, with links to the source.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.4",
+"name": "Natural-language questions with sources",
+"desc": "Ask in plain English and get answers with citations to the underlying records.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.5",
+"name": "Drill-down to transaction",
+"desc": "From system total to franchisee to invoice to payment.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.6",
+"name": "Custom report builder with formulas",
+"desc": "Build reports with custom formulas and saved views.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.7",
+"name": "Scheduled distribution",
+"desc": "Email, Slack and Teams delivery on a schedule or trigger.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.8",
+"name": "Excel, Sheets and BI exports",
+"desc": "Live sync with spreadsheets and connectors to Power BI and Tableau.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.9",
+"name": "Franchisee-level and system-level P&L views",
+"desc": "Compare any unit to peers or to the system.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.10",
+"name": "Trend and seasonality analysis",
+"desc": "Adjusts for seasonality before flagging a change.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.11",
+"name": "Cohort analysis",
+"desc": "Opening-year, size and market cohorts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.12",
+"name": "Cross-location heatmaps",
+"desc": "Visual comparison of margin, collections, royalty accuracy and growth.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.13",
+"name": "Data-warehouse sync",
+"desc": "Optional feed to Snowflake, BigQuery, Redshift or Azure Synapse for brands that already run one.",
+"t1": "—",
+"t2": "Overlay"
+},
+{
+"id": "11.14",
+"name": "Daily “what needs attention” brief",
+"desc": "Ranked list of exceptions, deteriorating units and overdue actions.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.15",
+"name": "Embedded in the brand's franchisee intranet",
+"desc": "Single sign-on so franchisees see finance inside the portal they already use.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "11.16",
+"name": "Report library",
+"desc": "Prebuilt reports listed in Appendix C.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "11.17",
+"name": "KPI library",
+"desc": "Prebuilt KPIs listed in Appendix B.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 12,
+"slug": "m12",
+"title": "Forecasting, Budgeting and Planning",
+"short": "Forecasting",
+"group": "Insight and planning",
+"intro": "Forward-looking views for the franchisor and for each franchisee.",
+"features": [
+{
+"id": "12.1",
+"name": "13-week cash-flow forecast",
+"desc": "Rolling forecast from live receivables, payables and royalty receipts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.2",
+"name": "Royalty and fee revenue forecast",
+"desc": "By unit, cohort, new openings and closures.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.3",
+"name": "Budgeting and saved scenarios",
+"desc": "Create budgets and save scenarios as budgets.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.4",
+"name": "What-if modelling",
+"desc": "Fee changes, price changes, hiring, openings, closures and technology cost changes.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.5",
+"name": "Advertising-fund forecasting",
+"desc": "Future contributions, commitments and funding gaps.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.6",
+"name": "Unit-level forecasts and ramp curves",
+"desc": "Expected performance by age and market.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.7",
+"name": "Rolling forecast and reforecast triggers",
+"desc": "Prompts a reforecast when actuals drift from plan.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.8",
+"name": "Franchisor liquidity monitor",
+"desc": "Runway, covenant headroom and dependence on related-party funding.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.9",
+"name": "Acquisition and reacquisition modelling",
+"desc": "Buyout pricing, integration cost and post-deal revenue recognition.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.10",
+"name": "Technology build-versus-run planning",
+"desc": "Tracks the cost of finance-system change programs.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.11",
+"name": "Range forecasts",
+"desc": "Shows best, expected and worst cases rather than a single number.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "12.12",
+"name": "Plan-versus-actual tracking",
+"desc": "Targets by unit, region and brand with variance alerts.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 13,
+"slug": "m13",
+"title": "Core Accounting and General Ledger",
+"short": "General ledger",
+"group": "Spend, tax and books",
+"intro": "The ledger. Where the tiers differ most: a full accounting system at 100 locations or fewer, and a read from your own ERP above that.",
+"features": [
+{
+"id": "13.1",
+"name": "General ledger, journals and chart of accounts",
+"desc": "Double-entry ledger, manual and recurring journals, accounting periods and period lock.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "13.2",
+"name": "Multi-entity and multi-location accounting",
+"desc": "Entities, locations, classes and departments with unlimited tracking dimensions.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.3",
+"name": "Intercompany and eliminations",
+"desc": "Intercompany transactions and automatic eliminations on consolidation.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.4",
+"name": "Consolidated financial statements",
+"desc": "P&L, balance sheet and cash flow by entity and consolidated.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.5",
+"name": "Bank reconciliation with AI matching",
+"desc": "Automatic matching and anomaly flags during reconciliation.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.6",
+"name": "Fixed-asset management",
+"desc": "Asset register, depreciation and disposal.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.7",
+"name": "Multi-currency",
+"desc": "Foreign-currency transactions, revaluation and reporting.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.8",
+"name": "Cash and accrual basis",
+"desc": "Reports on either basis from the same data.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.9",
+"name": "Period-close checklist",
+"desc": "Task list with owners, status and sign-off.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.10",
+"name": "Auditor support",
+"desc": "Prepared-by-client lists, trial balance exports and workpapers supporting FDD financial statement audits.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.11",
+"name": "Unlimited accountant and auditor seats",
+"desc": "External accountants and auditors get scoped access.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.12",
+"name": "Opening-balance migration",
+"desc": "Imports from QuickBooks Online and Desktop, Xero, Sage and spreadsheets with a balance check.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "13.13",
+"name": "Recurring allocations",
+"desc": "Shared costs allocated by rule across locations or entities.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.14",
+"name": "Custom fields and dimensions",
+"desc": "Unlimited custom fields and tags on any transaction.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.15",
+"name": "Attachments",
+"desc": "Documents attached to every transaction.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "13.16",
+"name": "Budgeting in the ledger",
+"desc": "Budgets by account, location and class.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {
+"t1": "The full accounting system, including everything QuickBooks offers.",
+"t2": "Your ERP or accounting system stays the system of record. FinanceOS reads from it and writes back only where you approve."
+}
+},
+{
+"n": 14,
+"slug": "m14",
+"title": "Sales, Invoicing and Customer Hub",
+"short": "Invoicing and customers",
+"group": "Customers and people",
+"intro": "The sales and customer side of the books: estimates, invoices, payments, reminders and the customer hub.",
+"features": [
+{
+"id": "14.1",
+"name": "Estimates and proposals",
+"desc": "Branded quotes, options, e-signature and conversion to invoices.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.2",
+"name": "Invoices and online payments",
+"desc": "Card, ACH, payment links and pay-by-text through licensed payment partners.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.3",
+"name": "Recurring and auto-generated invoices",
+"desc": "Schedules, reminders and invoices created from jobs or notes.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.4",
+"name": "Invoices on autopilot",
+"desc": "AI drafts invoices from job notes, photos, PDFs and emails, for approval.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.5",
+"name": "Batch invoicing",
+"desc": "Create and send many invoices at once.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.6",
+"name": "Contracts and e-signature",
+"desc": "Contract upload, templates and signature.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.7",
+"name": "Customer records, notes, tasks and activity feed",
+"desc": "A single customer timeline.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.8",
+"name": "Appointment scheduling and contact forms",
+"desc": "Online booking and web forms that create leads.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.9",
+"name": "Lead management and follow-up",
+"desc": "Sources leads, scores them and prompts follow-up.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.10",
+"name": "Referrals, feedback and testimonials",
+"desc": "Requests and collects reviews and referrals.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.11",
+"name": "Price books and service catalog",
+"desc": "Standard pricing and good-better-best options.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.12",
+"name": "Customer portal",
+"desc": "Customers view quotes and invoices and pay.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "14.13",
+"name": "Field-service scheduling and dispatch (optional)",
+"desc": "Calendar, dispatch, route planning and technician mobile app for brands without one.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "14.14",
+"name": "Email and SMS marketing (optional)",
+"desc": "Campaigns and automation to customers.",
+"t1": "Native",
+"t2": "—"
+}
+],
+"tier_note": {
+"t1": "Delivered natively, at parity with the sales and customer side of QuickBooks.",
+"t2": "Read from your existing CRM and field-service tools."
+}
+},
+{
+"n": 15,
+"slug": "m15",
+"title": "Payroll, Time and Workforce Finance",
+"short": "Payroll and time",
+"group": "Customers and people",
+"intro": "Payroll processing runs through licensed partners. FinanceOS adds reconciliation and cost visibility.",
+"features": [
+{
+"id": "15.1",
+"name": "Time entry and timesheets",
+"desc": "Mobile time entry linked to jobs and customers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.2",
+"name": "Payroll through a licensed partner",
+"desc": "Pay runs, tax deposits and filings via a payroll partner integrated with the ledger.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.3",
+"name": "Labor-cost allocation to jobs",
+"desc": "Allocates payroll cost to jobs, crews and locations.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.4",
+"name": "Payroll-to-ledger reconciliation",
+"desc": "Matches payroll registers to the general ledger and bank.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.5",
+"name": "Overtime and anomaly detection",
+"desc": "Flags unusual overtime, duplicate pay and ghost-employee patterns.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.6",
+"name": "Commission and incentive calculation",
+"desc": "Sales commission plans calculated from invoiced or collected revenue.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.7",
+"name": "PEO and payroll-provider connectors",
+"desc": "Reads from outsourced payroll and PEO providers.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "15.8",
+"name": "Contractor-classification risk flags",
+"desc": "Highlights workers who may be misclassified.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.9",
+"name": "Benefits and workforce cost tracking",
+"desc": "Health plan, insurance and burden by location.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "15.10",
+"name": "HR documents and onboarding (via partner)",
+"desc": "I-9, policy acknowledgment and onboarding workflows through an HR partner.",
+"t1": "Native",
+"t2": "—"
+}
+],
+"tier_note": {}
+},
+{
+"n": 16,
+"slug": "m16",
+"title": "Inventory and Supplies",
+"short": "Inventory",
+"group": "Customers and people",
+"intro": "For brands whose franchisees buy product, equipment or uniforms, and for locations that hold stock.",
+"features": [
+{
+"id": "16.1",
+"name": "Inventory tracking",
+"desc": "Quantities, costs and locations.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "16.2",
+"name": "Purchase orders and receipts",
+"desc": "Create orders, receive goods and match to bills.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "16.3",
+"name": "Sales orders and shipping labels",
+"desc": "Fulfil orders and print labels.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "16.4",
+"name": "Franchisor product-purchase program",
+"desc": "Tracks supplies, equipment and uniforms bought from the franchisor, with billing into the fee waterfall.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "16.5",
+"name": "Cost of goods sold",
+"desc": "Average and FIFO costing posted to the ledger.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "16.6",
+"name": "Low-stock and reorder alerts",
+"desc": "Automatic reorder prompts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "16.7",
+"name": "Inventory on autopilot",
+"desc": "AI proposes orders from usage and lead times.",
+"t1": "Native",
+"t2": "—"
+}
+],
+"tier_note": {}
+},
+{
+"n": 17,
+"slug": "m17",
+"title": "Controls, Audit Trail and Compliance",
+"short": "Controls and audit",
+"group": "Control and automation",
+"intro": "Controls for small finance teams and demanding auditors: audit trail, approvals, period close and evidence packs.",
+"features": [
+{
+"id": "17.1",
+"name": "Immutable audit log",
+"desc": "Every change, view and approval recorded with user and time.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.2",
+"name": "Segregation of duties",
+"desc": "Prevents one person from creating and approving the same transaction.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.3",
+"name": "Approval matrix",
+"desc": "Thresholds, roles and delegation for payments, write-offs and adjustments.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.4",
+"name": "Role-based access",
+"desc": "Separate views for franchisor, franchisee, coach, auditor and vendor.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.5",
+"name": "Period lock and change control",
+"desc": "Closed periods cannot change without approval.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.6",
+"name": "Fraud and anomaly detection",
+"desc": "Duplicate payments, vendor changes, unusual journals and round-number patterns.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.7",
+"name": "Restatement-risk checks",
+"desc": "Cut-off, cash-versus-accrual and advance-fee checks before statements are issued.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.8",
+"name": "Evidence retention",
+"desc": "Documents retained to policy and legal hold.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.9",
+"name": "Security-control alignment",
+"desc": "Controls designed in line with common security frameworks; formal certification is a separate engagement.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.10",
+"name": "Card-data scope minimisation",
+"desc": "Keeps card numbers out of our systems by using payment partners.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.11",
+"name": "Consent and privacy registry",
+"desc": "Tracks franchisee consent for data access and masks sensitive fields.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.12",
+"name": "FDD support extracts",
+"desc": "Pulls data for Items 6, 11, 19 and 21 with traceability.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.13",
+"name": "Litigation-hold exports",
+"desc": "Preserves and exports records on request.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "17.14",
+"name": "Reconciliation completeness checks",
+"desc": "Shows which accounts are unreconciled and why.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 18,
+"slug": "m18",
+"title": "Workflow Automation and Accountability",
+"short": "Workflows",
+"group": "Control and automation",
+"intro": "Turns every finding into an owned, tracked action. This is the difference between a dashboard and a system that does the work.",
+"features": [
+{
+"id": "18.1",
+"name": "Exception queue",
+"desc": "All discrepancies, risks and overdue items in one prioritised list.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.2",
+"name": "Owner assignment and SLAs",
+"desc": "Every exception has an owner, due date and escalation path.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.3",
+"name": "Escalation rules",
+"desc": "Auto-escalate by age, amount or franchisee tier.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.4",
+"name": "Approvals",
+"desc": "Route notices, write-offs and fee waivers for approval.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.5",
+"name": "Notifications",
+"desc": "Email, Slack, Microsoft Teams and SMS.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.6",
+"name": "Recurring task templates",
+"desc": "Month-end, quarter-end and year-end checklists.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.7",
+"name": "AI-drafted communications",
+"desc": "Drafts franchisee notices and reminders for human review before sending.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.8",
+"name": "Case management",
+"desc": "Disputes, audits and collections tracked as cases with full history.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.9",
+"name": "No-code automation builder",
+"desc": "Finance teams create their own rules and triggers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.10",
+"name": "Webhooks and API triggers",
+"desc": "Connect actions to other systems.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "18.11",
+"name": "Resolution tracking and closure evidence",
+"desc": "Shows how each exception was resolved and by whom.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 19,
+"slug": "m19",
+"title": "AI Assistant and Agents",
+"short": "AI assistant",
+"group": "Control and automation",
+"intro": "AI does the repetitive work, shows its sources and asks for approval before anything is sent or posted.",
+"features": [
+{
+"id": "19.1",
+"name": "Ask-anything finance Q&A",
+"desc": "Plain-English questions across all connected data with cited sources.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.2",
+"name": "Variance and anomaly explanation",
+"desc": "Explains why a number changed and what to check.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.3",
+"name": "Franchisee briefing",
+"desc": "Generates a summary of one franchisee's finances, risks and open items for a coach or CFO.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.4",
+"name": "Document extraction",
+"desc": "Reads statements, tax returns, invoices and agreements.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.5",
+"name": "Chart-of-accounts mapping assistant",
+"desc": "Suggests mappings and learns from corrections.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.6",
+"name": "Agreement-to-rules assistant",
+"desc": "Reads the franchise agreement and drafts the fee and reporting rules for review.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.7",
+"name": "Forecasting assistant",
+"desc": "Builds and explains forecasts and scenarios.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.8",
+"name": "Agentic actions with approval",
+"desc": "Prepares journal entries, notices or reports and waits for approval.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.9",
+"name": "Guardrails and review",
+"desc": "Human approval on money movement and external communication; all actions logged.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "19.10",
+"name": "Model governance",
+"desc": "Which data models can see, retention, and no use of client data for training.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 20,
+"slug": "m20",
+"title": "Franchisee Portal and Experience",
+"short": "Franchisee portal",
+"group": "Platform and portal",
+"intro": "Franchisees are users of the finance system too, and adoption decides data quality.",
+"features": [
+{
+"id": "20.1",
+"name": "Franchisee dashboard",
+"desc": "Own results, benchmarks, open items and upcoming drafts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.2",
+"name": "Statements and drafts preview",
+"desc": "Fee statements and the next scheduled draft.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.3",
+"name": "Dispute and query center",
+"desc": "Raise and track questions on any fee.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.4",
+"name": "Benchmark view",
+"desc": "Own performance against peers.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.5",
+"name": "Document center",
+"desc": "Statements, tax documents, agreements.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.6",
+"name": "Mobile access",
+"desc": "Approve, upload and view on a phone.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.7",
+"name": "Multi-user franchisee accounts",
+"desc": "Owner, manager and bookkeeper roles.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.8",
+"name": "White-label branding",
+"desc": "Looks like the brand's own portal.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.9",
+"name": "Single sign-on",
+"desc": "Uses the brand's existing intranet login.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.10",
+"name": "Onboarding and training kit",
+"desc": "Guides, short videos and checklists for new franchisees.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "20.11",
+"name": "In-app support",
+"desc": "Chat and ticketing to the brand's support team.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 21,
+"slug": "m21",
+"title": "Acquisition, Migration and Company-Owned Unit Onboarding",
+"short": "Onboarding",
+"group": "Platform and portal",
+"intro": "For absorbing acquired entities, new corporate stores or reacquired franchises into the finance stack.",
+"features": [
+{
+"id": "21.1",
+"name": "Acquisition onboarding kit",
+"desc": "Standard steps and templates to bring a new entity into the brand's reporting.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.2",
+"name": "Chart-of-accounts mapping for acquired entities",
+"desc": "Maps the acquired chart to the brand standard.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.3",
+"name": "Opening-balance reconciliation",
+"desc": "Checks migrated balances line by line.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.4",
+"name": "Parallel-run comparison",
+"desc": "Compares old and new systems for a period before cutover.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.5",
+"name": "Cutover planning",
+"desc": "Checklist, rollback plan and sign-off.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.6",
+"name": "Legacy decommission planning",
+"desc": "Plans retirement of old platforms and data archiving.",
+"t1": "—",
+"t2": "Overlay"
+},
+{
+"id": "21.7",
+"name": "Reacquisition accounting support",
+"desc": "Purchase-price allocation inputs and post-deal integration reporting.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.8",
+"name": "Franchise-to-corporate conversion",
+"desc": "Moves a unit from franchisee reporting to company-owned reporting.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.9",
+"name": "ERP migration support",
+"desc": "Supports moves such as QuickBooks to NetSuite without disrupting reporting.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "21.10",
+"name": "Integrated reporting during migration",
+"desc": "Shows consolidated results while some entities are on old systems and some on new.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 22,
+"slug": "m22",
+"title": "Platform, Security, Scale and Administration",
+"short": "Platform and security",
+"group": "Platform and portal",
+"intro": "What sits underneath: security, scale, administration and backups, with higher-volume event handling for larger networks.",
+"features": [
+{
+"id": "22.1",
+"name": "Brand isolation",
+"desc": "Each brand's data separated, including multi-brand groups.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.2",
+"name": "Single sign-on and multi-factor authentication",
+"desc": "SAML SSO and MFA.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.3",
+"name": "Encryption and key management",
+"desc": "Encrypted in transit and at rest.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.4",
+"name": "Data residency",
+"desc": "US and Canada options.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.5",
+"name": "Backups and disaster recovery",
+"desc": "Scheduled backups and recovery objectives.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.6",
+"name": "API, webhooks and sandbox",
+"desc": "Documented APIs and a test environment.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.7",
+"name": "Versioned rules configuration",
+"desc": "Changes to fee and reporting rules are versioned and reversible.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.8",
+"name": "Observability",
+"desc": "Monitoring of feeds, jobs and errors with alerts.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.9",
+"name": "High-volume event streaming",
+"desc": "Built for large unit counts and many source systems.",
+"t1": "—",
+"t2": "Overlay"
+},
+{
+"id": "22.10",
+"name": "Admin console",
+"desc": "Users, roles, connectors, rules and audit views.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "22.11",
+"name": "Service levels and support tiers",
+"desc": "Defined response and resolution targets.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+},
+{
+"n": 23,
+"slug": "m23",
+"title": "Implementation and Services",
+"short": "Implementation",
+"group": "Platform and portal",
+"intro": "Delivered in phases. Timelines depend on how many source systems and how much contract interpretation is involved.",
+"features": [
+{
+"id": "23.1",
+"name": "Discovery and data audit",
+"desc": "Maps systems, data rights, fee types and current manual work, and validates which pains are real.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.2",
+"name": "Agreement-to-rules translation",
+"desc": "Converts the franchise agreement into configured fee and reporting rules.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.3",
+"name": "Connector build and testing",
+"desc": "Builds connectors for each source, including custom ones.",
+"t1": "Native + Overlay",
+"t2": "Overlay"
+},
+{
+"id": "23.4",
+"name": "Pilot group",
+"desc": "A small set of franchisees run live first.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.5",
+"name": "Phased rollout",
+"desc": "Waves by region or size, with measurement between waves.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.6",
+"name": "Franchisee communications and training",
+"desc": "Kits, webinars and office hours.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.7",
+"name": "Change management",
+"desc": "Stakeholder alignment across finance, operations and legal.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.8",
+"name": "Migration from current accounting system",
+"desc": "Moves history and balances into the new system.",
+"t1": "Native",
+"t2": "—"
+},
+{
+"id": "23.9",
+"name": "Hypercare",
+"desc": "Intensive support after each go-live.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.10",
+"name": "Ongoing tuning and monitoring",
+"desc": "Threshold tuning, new rules and new connectors.",
+"t1": "Native",
+"t2": "Overlay"
+},
+{
+"id": "23.11",
+"name": "Quarterly business reviews",
+"desc": "Results versus goals: recovered revenue, hours saved and exception trends.",
+"t1": "Native",
+"t2": "Overlay"
+}
+],
+"tier_note": {}
+}
+],
+"qb": [
+{
+"group": "Books and banking",
+"rows": [
+{
+"feature": "Automated bookkeeping and bank feeds",
+"modules": "1, 13",
+"delivery": "Native",
+"note": "Bank connection through an aggregator."
+},
+{
+"feature": "AI reconciliation and anomaly detection",
+"modules": "13, 17",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Multiple currencies",
+"modules": "13",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Class and location tracking",
+"modules": "13",
+"delivery": "Native",
+"note": "Unlimited."
+},
+{
+"feature": "Custom fields",
+"modules": "13",
+"delivery": "Native",
+"note": "Unlimited."
+},
+{
+"feature": "Fixed asset management",
+"modules": "13, 10",
+"delivery": "Native",
+"note": "Confirm detail before quoting."
+},
+{
+"feature": "Invite your accountant",
+"modules": "13",
+"delivery": "Native",
+"note": "No seat limit on auditor seats."
+},
+{
+"feature": "Continuous books quality checks",
+"modules": "17",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "User management and permissions",
+"modules": "17",
+"delivery": "Native",
+"note": "Custom roles."
+},
+{
+"feature": "Backup and restore",
+"modules": "22",
+"delivery": "Native",
+"note": ""
+}
+]
+},
+{
+"group": "Bills, spend and tax",
+"rows": [
+{
+"feature": "Smart expense organisation and automated categorisation",
+"modules": "9, 19",
+"delivery": "Native",
+"note": "AI suggests, a person validates."
+},
+{
+"feature": "Auto-match transactions and auto-generated bills",
+"modules": "9",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Receipt capture and mileage tracking",
+"modules": "9",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Purchase notifications with receipt reply",
+"modules": "9",
+"delivery": "Native",
+"note": "Mobile prompts."
+},
+{
+"feature": "Manage contractors and vendor setup",
+"modules": "9",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Pay bills, free ACH, Bill Pay AI",
+"modules": "9",
+"delivery": "Via licensed partner",
+"note": "Payment movement requires a licensed partner."
+},
+{
+"feature": "1099 e-filing and approval workflows",
+"modules": "9",
+"delivery": "Via licensed partner",
+"note": "E-filing through an approved partner."
+},
+{
+"feature": "Business tax deduction finder",
+"modules": "10",
+"delivery": "Native",
+"note": "CPA review required."
+},
+{
+"feature": "Sales tax: automatic, liability, nexus, alerts",
+"modules": "10",
+"delivery": "Native",
+"note": "Filing through a partner or your CPA."
+}
+]
+},
+{
+"group": "Sales, invoicing and customers",
+"rows": [
+{
+"feature": "Estimates, invoices and payments",
+"modules": "14",
+"delivery": "Native / via partner",
+"note": "Payments through a licensed partner."
+},
+{
+"feature": "Recurring invoices and automatic reminders",
+"modules": "14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Invoices on autopilot",
+"modules": "14",
+"delivery": "Native",
+"note": "AI drafts, a person approves."
+},
+{
+"feature": "Payments AI",
+"modules": "6, 14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Customer hub: notes, tasks, activity feed",
+"modules": "14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Contract upload, e-signature and proposals",
+"modules": "14",
+"delivery": "Native / via partner",
+"note": ""
+},
+{
+"feature": "Referrals, feedback and testimonials",
+"modules": "14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Appointment scheduling and contact forms",
+"modules": "14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Customer AI and lead management",
+"modules": "14",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Batch invoices and expenses, workflow automation",
+"modules": "14, 18",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Email and SMS marketing automation",
+"modules": "14",
+"delivery": "Native / optional",
+"note": ""
+}
+]
+},
+{
+"group": "Projects, stock and people",
+"rows": [
+{
+"feature": "Time entry",
+"modules": "15",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Project management and project profit and loss",
+"modules": "8",
+"delivery": "Native",
+"note": "Job costing is deeper than a basic project P&L."
+},
+{
+"feature": "Construction financials and enhanced project financials",
+"modules": "7, 8",
+"delivery": "Native",
+"note": "WIP and progress billing included."
+},
+{
+"feature": "Inventory: tracking, purchase orders, receipts",
+"modules": "16",
+"delivery": "Native",
+"note": "Shipping labels via a carrier partner."
+},
+{
+"feature": "Workforce: payroll, HR and time",
+"modules": "15",
+"delivery": "Via licensed partner",
+"note": "Payroll processing requires a licensed provider."
+}
+]
+},
+{
+"group": "Reporting, planning and AI",
+"rows": [
+{
+"feature": "Budgeting and forecasting",
+"modules": "12",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Management reports and a custom report builder",
+"modules": "11",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Custom formulas in reports",
+"modules": "11",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "KPI tracking and dashboards",
+"modules": "11",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Data sync with Excel",
+"modules": "11",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Finance AI chat",
+"modules": "19",
+"delivery": "Native",
+"note": ""
+},
+{
+"feature": "Advanced app integrations",
+"modules": "1",
+"delivery": "Native",
+"note": "Connectors are built per need, not matched to a count."
+},
+{
+"feature": "Mobile app",
+"modules": "14, 20",
+"delivery": "Native",
+"note": ""
+}
+]
+}
+],
+"qb_not": "Business checking, a lending marketplace and a business credit card are not replicated. Regulated banking and lending need licensed institutions, so these are partner referrals only.",
+"alerts": [
+{
+"group": "Royalty and fee",
+"items": [
+"Reported Gross Sales below system-calculated sales beyond tolerance",
+"Deposits with no matching invoice or job",
+"Completed jobs with no invoice",
+"Invoices voided or refunded after payment",
+"Refund rate above peer or own-history norm",
+"Sales reported in a round-number pattern",
+"Sales that move against seasonality or peers",
+"Cash, check or off-system sales indicated by deposits",
+"Missing or late royalty report",
+"Report filed but not reconciled to the bank",
+"Out-of-territory job or customer detected",
+"Fee schedule mismatch (wrong rate, tier or minimum applied)",
+"Returned or failed ACH draft",
+"Partial or short payment",
+"True-up overdue after year-end statements"
+]
+},
+{
+"group": "Advertising and brand fund",
+"items": [
+"Fund balance unspent above threshold",
+"Administration share approaching cap",
+"Fund commitments exceed projected balance",
+"Franchisor advance approaching its cap",
+"Fund cash commingled with operating cash",
+"Statement or request deadline approaching",
+"Franchisee below local advertising minimum",
+"Collected versus remitted pass-through mismatch",
+"Advance-received fee not deferred"
+]
+},
+{
+"group": "Franchisee reporting",
+"items": [
+"Monthly financials not submitted",
+"Balance sheet does not balance",
+"Retained earnings roll-forward break",
+"Negative cash or unusual account balance",
+"Chart-of-accounts mapping unconfirmed",
+"Annual statement missing or inconsistent with monthly data",
+"Tax certification missing",
+"Reporting coverage below target for Item 19"
+]
+},
+{
+"group": "Health and risk",
+"items": [
+"Revenue down while expenses up",
+"Job margin shrinking",
+"Payment behavior deteriorating",
+"Liquidity falling or payroll funding stress",
+"Lead conversion dropping",
+"License or insurance expiring",
+"Multi-unit owner exposure above limit"
+]
+},
+{
+"group": "Receivables and unbilled work",
+"items": [
+"Receivable past due beyond default trigger",
+"Promise-to-pay missed",
+"Unbilled work older than threshold",
+"Estimate accepted with no invoice or start",
+"Change order approved but not billed",
+"Deposit held beyond expected start date",
+"Job closed without required documentation",
+"Hours worked, billed and paid do not match"
+]
+},
+{
+"group": "Spend, tax and controls",
+"items": [
+"Duplicate invoice or payment",
+"Vendor bank details changed",
+"Approval bypass or threshold splitting",
+"Sales tax collected not matching remitted",
+"Nexus threshold crossed",
+"Payroll register not matching ledger or bank",
+"Unreconciled accounts at close",
+"Feed stale, broken or schema changed"
+]
+}
+],
+"kpis": [
+{
+"group": "Royalty and fee integrity",
+"items": [
+"Royalty collected versus calculated (percent)",
+"Variance between reported and recorded sales",
+"Variance between recorded sales and deposits",
+"Days from period end to reconciled royalty",
+"Late and failed draft rate",
+"Audit recovery per audit",
+"Estimated leakage rate",
+"Share of units reconciled continuously"
+]
+},
+{
+"group": "Advertising fund",
+"items": [
+"Contribution collected versus billed",
+"Spend by category and administration share",
+"Unspent balance and carryover",
+"Commitments versus balance (months of cover)",
+"Parent advance balance and cap headroom",
+"Cost per lead and cost per job by market",
+"Local advertising compliance rate"
+]
+},
+{
+"group": "Franchisee performance",
+"items": [
+"Gross sales, same-store growth",
+"Average ticket and average job size",
+"Gross margin and net margin",
+"Labor percent of revenue",
+"Materials percent of revenue",
+"Marketing percent of revenue",
+"Revenue per technician or per salesperson",
+"Lead-to-booking and booking-to-sale rates",
+"Reschedule rate",
+"Percentile rank versus peers",
+"Gap to top decile"
+]
+},
+{
+"group": "Reporting quality",
+"items": [
+"Percent of units reporting on time",
+"Percent of reported statements validated",
+"Close lag in days",
+"Mapping coverage to standard chart of accounts",
+"Item 19 coverage rate"
+]
+},
+{
+"group": "Receivables and cash",
+"items": [
+"Days sales outstanding (franchisor and franchisee)",
+"Aging by bucket",
+"Allowance versus actual write-offs",
+"Promise-to-pay kept rate",
+"13-week cash position",
+"Royalty receipts versus forecast"
+]
+},
+{
+"group": "Unbilled work and WIP",
+"items": [
+"Unbilled work in dollars and days",
+"Over and under billing",
+"Booked-to-installed-to-collected lag",
+"Estimate-to-invoice conversion",
+"Change-order capture rate",
+"Deposits held versus work not started"
+]
+},
+{
+"group": "Job costing",
+"items": [
+"Estimate versus actual variance",
+"Margin by service line, crew, salesperson",
+"Rework and warranty cost percent",
+"Discount percent of revenue",
+"Fleet cost per job"
+]
+},
+{
+"group": "Spend, tax and controls",
+"items": [
+"Bills paid on time and early-pay savings",
+"Duplicate payments prevented",
+"Approved-supplier spend share",
+"Rebates earned versus expected",
+"Sales tax accuracy",
+"Exceptions open, aged and closed within service level",
+"Manual hours saved per close"
+]
+}
+],
+"reports": [
+"Royalty reconciliation by unit and period",
+"Three-way reconciliation exceptions",
+"Audit workpaper pack",
+"Franchisee fee statement",
+"Missed-revenue and unbilled-work report",
+"Advertising fund annual statement",
+"Advertising fund forecast and commitments",
+"Fund dispute evidence pack",
+"Item 19 data pack and reconciliation",
+"Standardised franchisee P&L and balance sheet",
+"System-wide roll-up by region, cohort and owner",
+"Benchmark scorecard (franchisee and coach versions)",
+"Reporting-completeness and aging report",
+"Franchisee health watchlist and drivers",
+"Franchisor receivables aging and collections",
+"Allowance for credit losses schedule",
+"WIP schedule and over/under billing",
+"Deferred revenue and contract-liability roll-forward",
+"Franchise-fee revenue recognition schedule",
+"Job-cost variance and margin report",
+"AP aging and payment run",
+"Sales-tax liability and nexus report",
+"Year-end tax pack for the CPA",
+"13-week cash-flow forecast",
+"Month-end close pack and board pack",
+"Feed freshness and data-quality report",
+"Exception queue by owner and age",
+"FDD support extracts (Items 6, 11, 19, 21)"
+],
+"connectors": [
+{
+"category": "Accounting and ERP",
+"systems": "QuickBooks Online, QuickBooks Desktop, Xero, Sage, Sage Intacct, NetSuite, Microsoft Dynamics NAV and Business Central, Dynamics 365, Qvinci"
+},
+{
+"category": "CRM and franchise sales",
+"systems": "Salesforce (Sales, Marketing and Field Service), Microsoft Dynamics 365, Zoho, HubSpot, ClientTether, i360 (improveit 360), FranConnect"
+},
+{
+"category": "Field service and job management",
+"systems": "ServiceTitan, Jobber, Housecall Pro, FieldEdge, Successware, WorkWave, Dispatch, iPoint Solutions, proprietary systems where permitted"
+},
+{
+"category": "Home care and staffing",
+"systems": "AxisCare, WellSky Personal Care (ClearCare), The Rosemark System, AlayaCare, Smartcare"
+},
+{
+"category": "Payroll, HRIS and PEO",
+"systems": "Paychex, ADP, Workday, UKG and Inova, isolved, Gusto, Paylocity, Viventium, Ceridian and Dayforce, JustWorks, FrankCrum"
+},
+{
+"category": "Banking and payments",
+"systems": "Bank-feed aggregators, card processors, ACH and EFT originators, payment links, pay-by-text, merchant account reports"
+},
+{
+"category": "Marketing and attribution",
+"systems": "Google Ads, Meta Ads, Google Tag Manager data, Podium, Birdeye, call-tracking, lead vendors, Concur expense and invoice"
+},
+{
+"category": "Communications",
+"systems": "RingCentral, Genesys, Microsoft Teams, Slack, email and SMS"
+},
+{
+"category": "BI and data",
+"systems": "Power BI, Tableau, Snowflake, BigQuery, Redshift, Azure Synapse, Excel and Google Sheets"
+},
+{
+"category": "Integration platforms",
+"systems": "Celigo, MuleSoft, Workato, Zapier, Make, Boomi, Tray.io (used alongside, not replaced)"
+},
+{
+"category": "Documents and signature",
+"systems": "DocuSign, sDocs, SharePoint, Google Drive"
+},
+{
+"category": "Franchise quality and satisfaction",
+"systems": "Activated Insights (Home Care Pulse), review platforms, inspection tools"
+},
+{
+"category": "Legacy systems",
+"systems": "IBM AS/400 interfaces (exports or screen-level adapters), File drops, SFTP"
+}
+],
+"limits": [
+{
+"topic": "\"No discrepancy\"",
+"text": "We cannot promise that discrepancies will not occur. We can promise that they are detected as the data arrives and that each one becomes an owned, tracked exception."
+},
+{
+"topic": "Tax outcomes",
+"text": "Outcomes depend on each entity's facts, and tax advice belongs with a CPA or tax advisor. We improve accuracy, find missed deductions and credits for review, and prevent penalties."
+},
+{
+"topic": "\"Live\" collection",
+"text": "Freshness varies by source. Card processors and event feeds are near real time; bank aggregators can lag hours to a day; legacy and closed systems may export in batches. The platform shows freshness per source."
+},
+{
+"topic": "Data-access rights",
+"text": "Every brand differs. Some agreements give the franchisor read access to franchisee software or bank contact rights; some bar connecting outside tools to the core system; some collect no financials at all. We map the rights before any promise is made."
+},
+{
+"topic": "Regulated functions",
+"text": "Payment processing, ACH movement, banking, lending, payroll processing, tax filing and e-signature use licensed partners. We orchestrate and reconcile; we are not the licensed party."
+},
+{
+"topic": "Replacing the system of record",
+"text": "Supplying the whole accounting system moves audit, tax and liability responsibility onto the platform and the brand. It needs migration, parallel running and auditor comfort, so an overlay-first path (keep QuickBooks, add our layer, migrate later) is also offered."
+},
+{
+"topic": "Accounting policy",
+"text": "Revenue recognition, allowances and fund accounting are configured with each brand's CPA and auditor, who are included in design reviews."
+}
+]
+}

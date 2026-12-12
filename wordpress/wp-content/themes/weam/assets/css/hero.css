@@ -5,24 +5,26 @@
  * HOLDS: The stage state classes .a/.b/.c/.d/.e that hero.js toggles, plus responsive scaling
  *       via --k and --fall custom properties.
  */
-.hero{position:relative;overflow:hidden;background:var(--coral);color:var(--wine);padding-bottom:56px}
-.hero__head{text-align:center;padding:20px var(--gutter) 0;position:relative;z-index:5}
-.hero h1{margin:0 auto;max-width:1240px;font-size:clamp(40px,6vw,80px);line-height:1.02;color:var(--butter)}
-.hero h1 em{color:var(--white);font-style:normal}
-/* 19px+ bold = large text, the only way white on coral (3.9:1) is legal. Never let this clamp go below 19px. */
-.hero__sub{margin:18px auto 0;max-width:700px;font-size:clamp(19px,1.6vw,20px);line-height:1.5;font-weight:700;color:var(--white)}
+.hero{position:relative;overflow:hidden;background:var(--ivory);color:var(--ink);padding:clamp(24px,3.4vw,52px) 0 0}
+.hero__head{position:relative;z-index:5;max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+.hero__eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 16px;font-size:var(--fs-xs);color:var(--gray)}
+.hero__eyebrow::before{content:'';width:36px;height:1px;background:var(--accent)}
+.hero h1{max-width:17em;font-size:clamp(36px,4.5vw,66px);line-height:1.04;letter-spacing:-.045em;color:var(--ink)}
+.hero h1 em{color:var(--accent);font-style:italic}
+/* 17px+ in ink-grey on ivory is 5.5:1; the lede never drops below the body size. */
+.hero__sub{margin:18px 0 0;max-width:34em;font-size:var(--fs-lede);line-height:1.65;font-weight:400;color:var(--gray)}
 
-/* stage = scaled 1440x500 canvas; hero.js sets --k (0..1) from the width, which scales the scene (a transform never moves anything else) */
+/* stage = scaled 1440x500 canvas on a limestone band; hero.js sets --k (0..1) from the width, which scales the scene (a transform never moves anything else) */
 /* The stage height is the same arithmetic as hero.js (k = width/1440 from 720 px up, width/700 below, never above 1) written as padding, which is a share of the WIDTH: the box has its final height
-   on the first paint, so nothing below it jumps when the script runs (that jump was a layout shift of 0.1 at 720 px). */
-.hero__stage{position:relative;height:0;padding-bottom:min(500px,34.7222%);margin-top:16px}
-.hero__scene{position:absolute;left:50%;top:0;width:1440px;height:570px;margin-left:-720px;transform:scale(var(--k,1));transform-origin:50% 0}
+   on the first paint, so nothing below it jumps when the script runs. */
+.hero__stage{position:relative;height:0;padding-bottom:min(500px,34.7222%);margin-top:clamp(16px,2.4vw,32px);background:var(--limestone);border-block:1px solid var(--line);overflow:hidden}
+.hero__scene{position:absolute;left:50%;top:40px;width:1440px;height:570px;margin-left:-720px;transform:scale(var(--k,1));transform-origin:50% 0}
 
 /* tiles */
 .tile{position:absolute;z-index:1;border-radius:var(--r-tile);transform:rotate(var(--r))}
-.tile__in{width:100%;height:100%;border-radius:var(--r-tile);background:var(--white);box-shadow:var(--shadow-card);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px;animation:fl 5s ease-in-out var(--fd) infinite}
+.tile__in{width:100%;height:100%;border-radius:var(--r-tile);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px;animation:fl 5s ease-in-out var(--fd) infinite}
 .tile__in img{width:100%;height:100%;object-fit:contain;padding:8px}
-.tile__label{font:600 10px/12px var(--font-body);color:#5B675F;text-align:center;overflow-wrap:anywhere}
+.tile__label{font:500 10px/12px var(--sans);color:var(--gray);text-align:center;overflow-wrap:anywhere}
 .a .tile{animation:tin .7s cubic-bezier(.2,.8,.2,1) var(--d) both}
 .b .tile{animation:shk .09s linear var(--sd) 9}
 .c .tile{animation:mrg .8s cubic-bezier(.6,0,.9,.4) var(--md) forwards}
@@ -32,66 +34,82 @@
 @keyframes shk{0%,100%{transform:rotate(var(--r)) translateX(0)}25%{transform:rotate(calc(var(--r) + 5deg)) translateX(-12px)}75%{transform:rotate(calc(var(--r) - 5deg)) translateX(12px)}}
 @keyframes mrg{from{opacity:1;transform:rotate(var(--r))}to{opacity:0;transform:translate(var(--mx),var(--my)) rotate(0deg) scale(.12)}}
 
-/* desk + monitor */
-.desk{position:absolute;left:170px;top:452px;width:1100px;height:16px;border-radius:8px;background:var(--butter);box-shadow:0 16px 30px rgba(110,8,28,.35);z-index:0}
-.stand{position:absolute;left:675px;top:396px;width:90px;height:56px;background:linear-gradient(90deg,var(--butter-deep),var(--butter),var(--butter-deep));z-index:2}
-.foot{position:absolute;left:600px;top:442px;width:240px;height:12px;border-radius:8px;background:var(--butter-deep);z-index:2}
-.monitor{position:absolute;left:400px;top:10px;width:640px;height:390px;border-radius:24px;background:var(--white);box-shadow:var(--shadow-lift);z-index:3;padding:20px}
-.screen{position:relative;width:600px;height:350px;border-radius:10px;background:var(--wine);overflow:hidden;transition:box-shadow .9s}
-.d .screen{box-shadow:0 0 140px rgba(248,237,160,.55)}
-.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.07) 0 28%,transparent 28%);pointer-events:none;z-index:2}
-.dash{position:absolute;inset:0;color:#F2EDDF;opacity:0;transition:opacity .7s .4s}
+/* the dashboard card the tools merge into: a dark ledger screen, no desk, no props */
+.monitor{position:absolute;left:400px;top:10px;width:640px;height:390px;background:var(--card);border:1px solid var(--line-strong);box-shadow:var(--shadow-lg);z-index:3;padding:20px}
+.screen{position:relative;width:598px;height:348px;background:var(--night);overflow:hidden;transition:box-shadow .9s}
+.d .screen{box-shadow:0 0 120px rgba(199,182,250,.35)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.05) 0 28%,transparent 28%);pointer-events:none;z-index:2}
+.dash{position:absolute;inset:0;color:var(--on-dark);opacity:0;transition:opacity .7s .4s}
 .d .dash{opacity:1}
-.dash__bar{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 14px;border-bottom:1px solid rgba(242,237,223,.12);font:500 11px var(--font-body);letter-spacing:.06em}
-.dash__bar b{color:var(--butter);font-weight:500}.dash__bar i{color:#E2B5BB;font-style:normal}
+.dash__bar{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 14px;border-bottom:1px solid rgba(233,230,240,.14);font:500 11px var(--sans);letter-spacing:.06em}
+.dash__bar b{color:var(--lilac);font-weight:500}.dash__bar i{color:var(--on-dark-soft);font-style:normal}
 .dash__body{display:flex;gap:12px;padding:12px}
-.dash__nav{width:118px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:16px;color:#F5D9DC}
-.dash__nav div{padding:6px 8px}.dash__nav .on{border-radius:8px;background:var(--butter);color:var(--wine);font-weight:700}
+.dash__nav{width:118px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:16px;color:var(--on-dark-soft)}
+.dash__nav div{padding:6px 8px}.dash__nav .on{background:var(--ivory);color:var(--ink);font-weight:500}
 .dash__main{flex:1;min-width:0}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{background:rgba(242,237,223,.07);border-radius:10px;padding:8px 10px}
-.kpi--flag{background:rgba(238,61,80,.40)}
-.kpi b{display:block;font:400 24px/1 var(--font-display)}.kpi--flag b{color:var(--flag)}
-.kpi span{display:block;margin-top:4px;font:400 8px var(--font-body);color:#E2B5BB;letter-spacing:.04em}
+.kpi{background:rgba(233,230,240,.07);padding:8px 10px}
+.kpi--flag{background:rgba(240,165,143,.18)}
+.kpi b{display:block;font:400 22px/1 var(--serif);letter-spacing:-.03em}.kpi--flag b{color:var(--flag)}
+.kpi span{display:block;margin-top:4px;font:400 8px var(--sans);color:var(--on-dark-soft);letter-spacing:.04em}
 .dash svg{display:block;margin-top:8px;width:100%}
 .feed{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:10px}
-.feed div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:rgba(242,237,223,.06)}
-.feed .flag{background:rgba(238,61,80,.35)}
-.feed .ok{color:var(--butter)}.feed .bad{color:var(--flag)}
-.ask{margin-top:8px;display:flex;align-items:center;gap:8px;border-radius:999px;background:rgba(242,237,223,.08);padding:7px 12px;font-size:10px;color:#E6E1D1}
-.ask i{color:var(--butter);font-style:normal}
+.feed div{display:flex;justify-content:space-between;padding:5px 8px;background:rgba(233,230,240,.06)}
+.feed .flag{background:rgba(240,165,143,.16)}
+.feed .ok{color:var(--lilac)}.feed .bad{color:var(--flag)}
+.ask{margin-top:8px;display:flex;align-items:center;gap:8px;border:1px solid rgba(233,230,240,.2);padding:7px 12px;font-size:10px;color:var(--on-dark)}
+.ask i{color:var(--lilac);font-style:normal}
 
-/* bills */
-.hero__rain{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
-.bill{position:absolute;top:0;opacity:0;border-radius:6px;background:linear-gradient(135deg,#8fc58a,#5f9a5d);border:2px solid #3f7a45;box-shadow:inset 0 0 0 4px rgba(255,255,255,.2)}
-.bill::before{content:"$";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 22px var(--font-body);color:#2f6b34}
-.d .fall{animation:bf var(--bd) linear var(--bl) both}
-@keyframes bf{0%{opacity:0;transform:translateY(-120px) rotateZ(var(--r)) rotateX(0)}6%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,1060px)) rotateZ(calc(var(--r) + 200deg)) rotateX(540deg)}}
-.land{position:absolute;z-index:4;opacity:0}
-.land .bill{position:relative;opacity:1;width:92px;height:42px}
-.d .land{animation:fin .5s ease var(--bl) both}
-@keyframes fin{to{opacity:1}}
-.deskpad{position:absolute;z-index:4;background:var(--white);border:1px solid #F2E58C}
-
-/* pills (appear on stage e) */
-.pills{position:absolute;top:120px;display:flex;flex-direction:column;gap:14px;z-index:5}
-.pills--l{left:30px}.pills--r{right:30px;align-items:flex-end}
-.pills .row{display:flex;gap:10px}
-.pill{opacity:0;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:var(--r-pill);font:400 20px var(--font-display);letter-spacing:.04em;text-transform:uppercase}
-.pill::before{content:"\2022";font-size:16px}
-.pill--butter{background:var(--butter);color:var(--coral-deep)}
-.pill--outline{border:2px solid var(--wine);color:var(--wine)}
-.pill--white{background:var(--white);color:var(--coral-deep)}
-.pill--mid{background:var(--coral-mid);color:var(--white)}
-.pill--wine{background:var(--wine);color:var(--butter)}
+/* signals (appear on stage e): two aligned columns that flank the screen, each chip tied to it by a hairline */
+.pills{position:absolute;top:70px;width:370px;display:flex;flex-direction:column;gap:14px;z-index:5}
+.pills--l{left:8px;align-items:flex-end}
+.pills--r{left:1062px;align-items:flex-start}
+.pills__cap{opacity:0;font:500 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--gray);margin-bottom:2px}
+.e .pills__cap{opacity:1;transition:opacity .5s .05s}
+.pills .row{position:relative;display:flex;gap:8px}
+.pills--l .row{justify-content:flex-end;padding-right:30px}
+.pills--r .row{justify-content:flex-start;padding-left:30px}
+.pills .row::after{content:"";position:absolute;top:50%;width:0;height:1px;background:var(--accent);transition:width .5s ease .6s}
+.pills--l .row::after{right:0}.pills--r .row::after{left:0}
+.e .pills .row::after{width:22px}
+.pill{white-space:nowrap;opacity:0;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--ink);font:500 15px var(--sans);letter-spacing:.01em;background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:sig 1.8s ease-in-out infinite}
+@keyframes sig{0%,100%{box-shadow:0 0 0 0 rgba(102,55,236,.45)}50%{box-shadow:0 0 0 6px rgba(102,55,236,0)}}
+.pill--butter,.pill--white{background:#fff;color:var(--ink)}
+.pill--outline{background:var(--limestone);color:var(--ink)}
+.pill--mid{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill--mid::before{background:#fff;animation:none}
+.pill--wine{background:var(--ink);color:#fff}
+.pill--wine::before{background:var(--flag)}
 .e .pill{animation:pop .6s cubic-bezier(.2,1.4,.4,1) var(--pd) both}
-@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.e .pill::before{animation:sig 1.8s ease-in-out var(--pd) infinite}
+.e .pill--mid::before{animation:none}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
 
-/* CTA row (below the stage so buttons stay full-size on small screens) */
-.hero__cta{position:relative;z-index:6;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px;margin-top:18px;min-height:58px}
+/* falling dollars: start when the screen lights up (.d), cross the whole hero, then vanish */
+.hero__rain{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.bill{position:absolute;top:0;opacity:0;border-radius:6px;background:linear-gradient(135deg,#9bd39a,#4f9a56);border:2px solid #2f7a3d;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25),0 6px 14px rgba(17,12,29,.18)}
+.bill::before{content:"$";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 22px var(--sans);color:#1f5a2c}
+.d .fall{animation:bf var(--bd) linear var(--bl) both}
+@keyframes bf{0%{opacity:0;transform:translateY(-120px) rotateZ(var(--r)) rotateX(0)}6%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,900px)) rotateZ(calc(var(--r) + 200deg)) rotateX(540deg)}}
+
+/* CTA row sits under the stage so the buttons stay full-size on small screens */
+.hero__cta{position:relative;z-index:6;display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:14px 24px;max-width:var(--wrap);margin:0 auto;padding:clamp(18px,2.2vw,28px) var(--gutter) 0;min-height:56px}
 .hero__cta[hidden]{display:none}
-.hero__count{font:700 14px var(--font-body);color:var(--wine)}
-.hero .btn{height:58px;padding:0 32px;font-size:18px}
+.hero__count{font:500 var(--fs-xs) var(--sans);color:var(--gray)}
 
-@media(max-width:719px){.pills{display:none}.hero__stage{margin-top:8px;padding-bottom:min(500px,71.4286%)}.hero__rain .bill{zoom:.6}}
-@media (prefers-reduced-motion:reduce){.b .tile{animation:none}.fall{display:none}}
+/* "Built in the order money moves": the four stages, linked, like the order a building goes up */
+.hero__order{max-width:var(--wrap);margin:0 auto;padding:clamp(40px,5vw,72px) var(--gutter) clamp(48px,6vw,88px)}
+.hero__order-title{margin:0 0 22px;font:400 var(--fs-h3)/1.3 var(--serif);letter-spacing:-.02em}
+.hero__order ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--line-strong)}
+.hero__order li{padding:20px clamp(12px,1.6vw,24px) 4px 0;border-right:1px solid var(--line);margin-right:clamp(12px,1.6vw,24px)}
+.hero__order li:last-child{border-right:0;margin-right:0}
+.hero__order a{display:block;text-decoration:none}
+.hero__order b{display:block;font:400 20px/1.3 var(--serif);letter-spacing:-.02em;color:var(--ink);transition:color var(--dur-hover)}
+.hero__order a:hover b{color:var(--accent)}
+.hero__order span{display:block;margin-top:6px;font-size:var(--fs-xs);color:var(--gray);line-height:1.55}
+@media(max-width:760px){.hero__order ol{grid-template-columns:repeat(2,minmax(0,1fr))}.hero__order li{border-right:0;margin-right:0;padding-bottom:20px}}
+
+@media (prefers-reduced-motion:reduce){.fall{display:none}.pill::before{animation:none}}
+@media(max-width:719px){.pills,.hero__rain .bill:nth-child(n+14){display:none}.hero__rain .bill{zoom:.6}.hero__stage{margin-top:28px;padding-bottom:min(500px,71.4286%)}}
+@media (prefers-reduced-motion:reduce){.b .tile{animation:none}}

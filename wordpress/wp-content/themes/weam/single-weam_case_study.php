@@ -6,19 +6,14 @@
  */
 defined('ABSPATH') || exit; get_header(); ?>
 <?php while (have_posts()) : the_post(); $id = get_the_ID(); ?>
-<section class="sec sec--white"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><a href="<?php echo esc_url(get_post_type_archive_link('weam_case_study')); ?>">Case studies</a></li>
-    <li><span aria-current="page"><?php echo esc_html(get_the_title()); ?></span></li>
-  </ol></nav>
-  <?php $who = (string) get_post_meta($id, '_weam_customer', true); if ($who !== '') : ?><div class="cs__who"><?php echo esc_html($who); ?></div><?php endif; ?>
-  <h1 class="page-title"><?php echo esc_html(get_the_title()); ?></h1>
-  <?php $res = (string) get_post_meta($id, '_weam_result', true); if ($res !== '') : ?><p class="sec__lead"><?php echo esc_html($res); ?></p><?php endif; ?>
+<?php $who = (string) get_post_meta($id, '_weam_customer', true); $res = (string) get_post_meta($id, '_weam_result', true);
+get_template_part('template-parts/page-hero', null, ['crumbs' => [['Home', home_url('/')], ['Case studies', (string) get_post_type_archive_link('weam_case_study')], [get_the_title(), '']],
+    'eyebrow' => $who, 'h1' => get_the_title(), 'lede' => $res]); ?>
+<section class="sec sec--white"><div class="wrap narrow-col">
   <?php $q = (string) get_post_meta($id, '_weam_quote', true); if ($q !== '') : $by = (string) get_post_meta($id, '_weam_quote_by', true); ?>
   <blockquote class="cs__quote"><p><?php echo esc_html($q); ?></p><?php if ($by !== '') : ?><footer><?php echo esc_html($by); ?></footer><?php endif; ?></blockquote>
   <?php endif; ?>
   <div class="prose page-block"><?php the_content(); ?></div>
 </div></section>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>See what Weam finds in your numbers</h2><p class="ctas"><?php weam_ctas('case-study'); ?></p></div></section>
+<?php get_template_part('template-parts/section-close', null, ['h2' => 'See what FinanceOS finds in your numbers', 'where' => 'case-study']); ?>
 <?php endwhile; get_footer();

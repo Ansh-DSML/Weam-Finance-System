@@ -53,7 +53,7 @@ $field = function (string $name, string $label, array $attrs = [], string $tag =
       <p class="field__err" id="f-consent-err" hidden></p>
     </div>
     <p class="form__privacy" data-legal="privacy">We use your details to reply to this request. How we handle them is in our <a href="<?php echo esc_url(home_url('/privacy/')); ?>">privacy notice</a>.</p>
-    <button class="btn <?php echo $kind === 'pilot' ? 'btn--pilot' : 'btn--book'; ?>" type="submit"><?php echo $kind === 'pilot' ? 'Request a pilot' : 'Book a call'; ?></button>
+    <button class="btn btn--book" type="submit"><?php echo $kind === 'pilot' ? 'Request a pilot' : 'Book a call'; ?></button>
     <div class="form__msg" data-msg role="status" aria-live="polite"></div>
   </form>
 

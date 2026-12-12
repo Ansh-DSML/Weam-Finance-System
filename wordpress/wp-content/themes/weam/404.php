@@ -5,9 +5,8 @@
  * HOLDS: A plain explanation, links to the main pages, the two CTAs, and the 404 status (set by WordPress; Weam_SEO adds noindex).
  */
 defined('ABSPATH') || exit; get_header(); ?>
+<?php get_template_part('template-parts/page-hero', null, ['eyebrow' => 'Error 404', 'h1' => 'We cannot find that page', 'lede' => 'The address may be old or mistyped. These pages will get you back on track.']); ?>
 <section class="sec sec--white"><div class="wrap">
-  <h1 class="page-title">We cannot find that page</h1>
-  <p class="sec__lead">The address may be old or mistyped. These pages will get you back on track.</p>
   <div class="prose page-block">
     <ul>
       <?php foreach (weam_menu_items('primary') as [$label, $url]) : ?><li><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a></li><?php endforeach; ?>

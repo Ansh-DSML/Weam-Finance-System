@@ -24,7 +24,7 @@ class Weam_Schema {
     /** Home: WebSite. Inner pages and case studies: a trail from Home. /platform/: the product itself. */
     public static function pages(): void {
         if (is_front_page()) {
-            self::emit(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Weam', 'url' => home_url('/'), 'description' => 'Live financial intelligence for multi-location and franchise brands.']);
+            self::emit(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'weam.ai | FinanceOS', 'url' => home_url('/'), 'description' => 'Live financial intelligence for multi-location and franchise brands.']);
             return;
         }
         if (is_post_type_archive('weam_case_study')) {
@@ -38,7 +38,7 @@ class Weam_Schema {
         } elseif ($post->post_type === 'page') {
             self::emit(self::breadcrumbs([['Home', home_url('/')], [get_the_title($post), '']]));
             if ($post->post_name === 'platform') {
-                self::emit(['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Weam', 'url' => get_permalink($post), 'applicationCategory' => 'FinanceApplication',
+                self::emit(['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'FinanceOS', 'url' => get_permalink($post), 'applicationCategory' => 'FinanceApplication',
                             'operatingSystem' => 'Web', 'description' => 'Live financial intelligence for multi-location and franchise brands.', 'provider' => self::provider(),
                             'featureList' => array_values(array_map(static fn ($c): string => get_the_title($c), get_posts(['post_type' => 'weam_module', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'menu_order', 'order' => 'ASC'])))]);
             }
@@ -67,7 +67,7 @@ class Weam_Schema {
         self::emit(self::breadcrumbs([['Home', home_url('/')], ['Platform', home_url('/platform/')], [get_the_title($post), '']]));
         $defaults = (array) apply_filters('weam_seo_defaults', [], $post);
         $summary = trim(wp_strip_all_tags((string) ($defaults['desc'] ?? '')));
-        $app = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Weam ' . get_the_title($post), 'url' => get_permalink($post),
+        $app = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'FinanceOS ' . get_the_title($post), 'url' => get_permalink($post),
                 'applicationCategory' => 'FinanceApplication', 'operatingSystem' => 'Web', 'provider' => self::provider()];
         if ($summary !== '') { $app['description'] = $summary; }
         self::emit($app);
@@ -81,7 +81,7 @@ class Weam_Schema {
         $name  = get_the_title($post);
         $app   = [
             '@context' => 'https://schema.org', '@type' => 'SoftwareApplication',
-            'name' => 'Weam connector for ' . $name, 'url' => get_permalink($post),
+            'name' => 'FinanceOS connector for ' . $name, 'url' => get_permalink($post),
             'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web',
             'provider' => ['@type' => 'Organization', 'name' => 'Weam', 'url' => home_url('/')],
         ];

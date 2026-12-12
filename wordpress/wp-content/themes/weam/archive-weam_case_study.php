@@ -8,13 +8,8 @@
 defined('ABSPATH') || exit;
 $d = weam_page_data('case-studies');
 get_header(); ?>
+<?php get_template_part('template-parts/page-hero', null, ['crumbs' => [['Home', home_url('/')], ['Case studies', '']], 'eyebrow' => 'Case studies', 'h1' => (string) $d['h1'], 'lede' => (string) $d['lede']]); ?>
 <section class="sec sec--white"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><span aria-current="page">Case studies</span></li>
-  </ol></nav>
-  <h1 class="page-title"><?php echo esc_html($d['h1']); ?></h1>
-  <p class="sec__lead"><?php echo esc_html($d['lede']); ?></p>
   <?php if (have_posts()) : ?>
   <div class="cs-list">
     <?php while (have_posts()) : the_post(); $id = get_the_ID(); ?>

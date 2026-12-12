@@ -92,7 +92,7 @@ function weam_hero_landed(): array {
 
 function weam_hero_pills(): array {
  return [
-  'left'  => [[['Live feeds','butter',0.1],['24/7','outline',0.2]], [['Read-only','white',0.3]], [['Audit trail','mid',0.4],['Tax-ready','butter',0.5]]],
-  'right' => [[['AI insights','butter',0.15],['On','outline',0.25]], [['Exceptions flagged','wine',0.35]], [['Auto-collect','mid',0.45],['Reconciled','outline',0.55]]],
+  'left'  => [[['Live feeds','butter',0.1],['24/7','outline',0.2]], [['Read-only','white',0.3],['Bank + card','outline',0.4]], [['Audit trail','mid',0.5],['Tax-ready','butter',0.6]]],
+  'right' => [[['AI insights','butter',0.15],['On','outline',0.25]], [['Exceptions flagged','wine',0.35],['Owner named','outline',0.45]], [['Auto-collect','mid',0.55],['Reconciled','outline',0.65]]],
  ];
 }

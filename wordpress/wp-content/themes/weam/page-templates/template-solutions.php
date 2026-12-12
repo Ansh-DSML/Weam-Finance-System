@@ -8,18 +8,15 @@
 /* Template Name: Solutions by scale */
 defined('ABSPATH') || exit;
 $d = weam_page_data('solutions');
-get_header(); ?>
-<section class="sec sec--white sec--flush"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><span aria-current="page">Solutions by scale</span></li>
-  </ol></nav>
-  <div class="sec__eyebrow">Solutions by scale</div>
-  <h1 class="page-title"><?php echo esc_html($d['h1']); ?></h1>
-  <p class="sec__lead"><?php echo esc_html($d['lede']); ?></p>
-  <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
-</div></section>
-<?php get_template_part('template-parts/section-two-tiers'); ?>
-<section class="sec sec--blush"><div class="wrap"><div class="prose"><?php weam_render_blocks($d['blocks']); ?></div></div></section>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>Not sure which fits?</h2><p class="ctas"><?php weam_ctas('solutions'); ?></p></div></section>
-<?php get_footer();
+get_header();
+get_template_part('template-parts/page-hero', null, [
+    'crumbs' => [['Home', home_url('/')], ['Solutions by scale', '']], 'eyebrow' => 'Solutions by scale', 'h1' => (string) $d['h1'], 'lede' => (string) $d['lede'], 'answer' => (string) ($d['answer'] ?? ''),
+    'aside' => ['title' => 'Two ways in', 'items' => [
+        ['100 locations or fewer', 'Your full finance system, royalty engine included', '#scale'],
+        ['Over 100 locations', 'An intelligence layer on top of the systems you run', '#scale'],
+    ]],
+]);
+get_template_part('template-parts/section-two-tiers'); ?>
+<section class="sec sec--white"><div class="wrap"><div class="sec__eyebrow">Side by side</div><div class="prose prose--wide"><?php weam_render_blocks($d['blocks']); ?></div></div></section>
+<?php get_template_part('template-parts/section-close', null, ['h2' => 'Not sure which fits?', 'lede' => 'Tell us how many locations you run and which systems you use, and we will say which way in makes sense.', 'where' => 'solutions']);
+get_footer();

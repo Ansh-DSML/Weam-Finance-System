@@ -100,7 +100,7 @@ class Weam_SEO {
                   'twitter:card' => 'summary_large_image', 'twitter:title' => $seo['title'], 'twitter:description' => $seo['desc']];
         $image = self::image();
         if ($image !== '') {
-            $cards += ['og:image' => $image, 'og:image:width' => '1200', 'og:image:height' => '630', 'og:image:alt' => 'Weam: live financial intelligence for multi-location brands', 'twitter:image' => $image];
+            $cards += ['og:image' => $image, 'og:image:width' => '1200', 'og:image:height' => '630', 'og:image:alt' => 'FinanceOS by Weam: live financial intelligence for multi-location brands', 'twitter:image' => $image];
         }
         foreach ($cards as $name => $value) {
             if ($value === '') { continue; }
@@ -118,7 +118,7 @@ class Weam_SEO {
         wp_nonce_field('weam_seo_save', 'weam_seo_nonce');
         $defaults = (array) apply_filters('weam_seo_defaults', [], $post);
         echo '<p>Shown in search results. Leave empty to use the default (shown as the placeholder). Each page needs its own.</p>';
-        printf('<p><label for="%1$s"><strong>Title (up to %2$d characters, ending with | Weam)</strong></label><br><input id="%1$s" name="%1$s" class="widefat" maxlength="%2$d" value="%3$s" placeholder="%4$s"></p>',
+        printf('<p><label for="%1$s"><strong>Title (up to %2$d characters, ending with | FinanceOS by Weam)</strong></label><br><input id="%1$s" name="%1$s" class="widefat" maxlength="%2$d" value="%3$s" placeholder="%4$s"></p>',
             esc_attr(self::TITLE), self::MAX_TITLE, esc_attr((string) get_post_meta($post->ID, self::TITLE, true)), esc_attr((string) ($defaults['title'] ?? '')));
         printf('<p><label for="%1$s"><strong>Description (about 150 characters)</strong></label><br><textarea id="%1$s" name="%1$s" rows="3" class="widefat" maxlength="%2$d" placeholder="%4$s">%3$s</textarea></p>',
             esc_attr(self::DESC), self::MAX_DESC, esc_textarea((string) get_post_meta($post->ID, self::DESC, true)), esc_attr((string) ($defaults['desc'] ?? '')));

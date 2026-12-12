@@ -11,15 +11,12 @@ defined('ABSPATH') || exit; get_header(); ?>
     $d = weam_page_data($slug);
     $own = trim(wp_strip_all_tags((string) get_the_content())) !== '';
     $contact = weam_contact(); ?>
-<section class="sec sec--white"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><span aria-current="page"><?php echo esc_html(get_the_title()); ?></span></li>
-  </ol></nav>
-  <h1 class="page-title"><?php echo esc_html($d['h1'] ?? get_the_title()); ?></h1>
-  <?php if (!empty($d['lede'])) : ?><p class="sec__lead"><?php echo esc_html($d['lede']); ?></p><?php endif; ?>
-  <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
-  <div class="prose page-block">
+<?php get_template_part('template-parts/page-hero', null, [
+    'crumbs' => [['Home', home_url('/')], [get_the_title(), '']], 'eyebrow' => (string) ($d['eyebrow'] ?? ''), 'h1' => (string) ($d['h1'] ?? get_the_title()),
+    'lede' => (string) ($d['lede'] ?? ''), 'answer' => (string) ($d['answer'] ?? ''),
+]); ?>
+<section class="sec sec--white"><div class="wrap pagebody">
+  <div class="prose">
     <?php if ($own) { the_content(); } else { weam_render_blocks($d['blocks'] ?? []); } ?>
     <?php if ($slug === 'about' || $slug === 'security') :
         $has_contact = $contact['email'] !== '' || ($slug === 'about' && $contact['address'] !== ''); ?>
@@ -31,8 +28,15 @@ defined('ABSPATH') || exit; get_header(); ?>
     <?php endif; ?>
     <?php if (!empty($d['updated'])) : ?><p class="prose__updated">Last updated <time datetime="<?php echo esc_attr($d['updated']); ?>"><?php echo esc_html(date_i18n('j F Y', strtotime($d['updated'] . ' 12:00 UTC'))); ?></time></p><?php endif; ?>
   </div>
+  <aside class="rail" aria-label="Related pages">
+    <p class="rail__title">Related</p>
+    <ul>
+      <?php foreach ([['about', 'About and contact'], ['security', 'Security and audit'], ['privacy', 'Privacy notice'], ['terms', 'Terms of use']] as [$rs, $rl]) : if ($rs === $slug) { continue; } ?>
+      <li><a href="<?php echo esc_url(home_url('/' . $rs . '/')); ?>"><?php echo esc_html($rl); ?></a></li>
+      <?php endforeach; ?>
+    </ul>
+    <p class="rail__note">FinanceOS is built by Weam (weam.ai).</p>
+    <p class="rail__cta"><?php weam_cta('book', 'rail-' . $slug); ?></p>
+  </aside>
 </div></section>
-<?php if (!empty($d['cta'])) : ?>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>See it on your numbers</h2><p class="ctas"><?php weam_ctas('page-' . $slug); ?></p></div></section>
-<?php endif; ?>
 <?php endwhile; get_footer();

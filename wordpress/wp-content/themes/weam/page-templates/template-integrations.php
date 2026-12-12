@@ -7,16 +7,12 @@
 /* Template Name: Integrations */
 defined('ABSPATH') || exit;
 $d = weam_page_data('integrations');
-get_header(); ?>
-<section class="sec sec--white sec--flush"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><span aria-current="page">Integrations</span></li>
-  </ol></nav>
-  <h1 class="page-title"><?php echo esc_html($d['h1']); ?></h1>
-  <p class="sec__lead"><?php echo esc_html($d['lede']); ?></p>
-  <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
-</div></section>
-<?php get_template_part('template-parts/section-integrations-wall'); ?>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>Do not see your tool?</h2><p class="ctas"><?php weam_ctas('integrations'); ?></p></div></section>
-<?php get_footer();
+$cat = weam_catalogue();
+$facts = [['Connectors listed', (string) count($cat['items'] ?? [])], ['Categories', (string) count($cat['categories'] ?? [])], ['Access', 'Read-only by default'], ['Status', 'Called live only once seen to sync']];
+get_header();
+get_template_part('template-parts/page-hero', null, [
+    'crumbs' => [['Home', home_url('/')], ['Integrations', '']], 'eyebrow' => 'Integrations', 'h1' => (string) $d['h1'], 'lede' => (string) $d['lede'], 'answer' => (string) ($d['answer'] ?? ''), 'facts' => $facts,
+]);
+get_template_part('template-parts/section-integrations-wall');
+get_template_part('template-parts/section-close', null, ['h2' => 'Do not see your tool?', 'lede' => 'Tell us what you run. If it is not on the list, we will say honestly whether and when we can connect it.', 'where' => 'integrations']);
+get_footer();

@@ -1,22 +1,79 @@
 # FILE: .gitignore
 # DOES: Tells git which files never to commit.
-# HOLDS: Virtualenv, .env, caches, WordPress core and uploads, build output, OS junk.
+# HOLDS: Secrets and environments, Python virtualenv and tool caches, databases and runtime state, backups, WordPress core/uploads/caches,
+#        editor and OS junk (including OneDrive). Rule of thumb: if a file can be regenerated, or holds a secret or a visitor's data, it is ignored.
+
+# ------------------------------------------------------------------------------------------------ secrets and environments
+# Real values live only in .env (made by scripts/gen_env.py). Only the template is committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+secrets/
+
+# ------------------------------------------------------------------------------------------------ python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.hypothesis/
 .coverage
-.env
-*.db
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ------------------------------------------------------------------------------------------------ node (JS is checked with `node --check`, nothing is built)
 node_modules/
-# wordpress core + uploads are not source
+npm-debug.log*
+yarn-error.log*
+
+# ------------------------------------------------------------------------------------------------ databases and runtime state (lead data is personal data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.pid
+*.log
+pgdata/
+
+# ------------------------------------------------------------------------------------------------ backups (scripts/backup.py archives hold personal data)
+backups/
+weam-backup-*.tar.gz
+*.dump
+
+# ------------------------------------------------------------------------------------------------ wordpress: core, uploads and caches are not source
+wordpress/wp-config.php
 wordpress/wp-content/uploads/
 wordpress/wp-content/upgrade/
 wordpress/wp-content/cache/
+wordpress/wp-content/debug.log
 # synced copy of logos (source of truth is ./logos)
 wordpress/wp-content/themes/weam/assets/logos/*
 !wordpress/wp-content/themes/weam/assets/logos/.gitkeep
+
+# ------------------------------------------------------------------------------------------------ editors, assistants and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+.claude/
 .DS_Store
 Thumbs.db
+desktop.ini
+~$*
+*.tmp

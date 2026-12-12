@@ -4,6 +4,6 @@
 #       local URLs.
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
-if (-not (Test-Path .env)) { Copy-Item .env.example .env; Write-Host "Created .env - edit the change-me values." -ForegroundColor Yellow }
+if (-not (Test-Path .env)) { & "$root\.venv\Scripts\python.exe" scripts\gen_env.py }   # strong random secrets, nothing to edit
 docker compose up -d --build
 Write-Host "`nSite:     http://localhost:8080`nMail:     http://localhost:8025`nFirst run: .\scripts\wp-bootstrap.ps1" -ForegroundColor Green

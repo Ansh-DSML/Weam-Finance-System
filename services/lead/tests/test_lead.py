@@ -46,3 +46,4 @@ def test_admin_requires_key_and_lists(client):
 def test_event_accepted_and_validated(client):
     assert client.post("/api/v1/leads/events", json={"name": "cta_click", "path": "/", "props": {"cta": "book"}}).status_code == 204
     assert client.post("/api/v1/leads/events", json={"name": "BAD NAME", "path": "/"}).status_code == 422
+    assert client.post("/api/v1/leads/events", json={"name": "not_in_the_allow_list", "path": "/"}).status_code == 422

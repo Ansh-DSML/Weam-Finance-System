@@ -1,12 +1,17 @@
 # calculator service
 
-`POST /api/v1/calculator/estimate`
+`GET /api/v1/calculator/estimate?locations=&avg_unit_revenue=&royalty_rate_pct=&close_days=` (used by the page; cacheable, `Cache-Control: public, max-age=600`) and `POST` with the same fields as JSON.
 
 ```
-annual_leakage = locations x avg_unit_revenue x royalty_rate% x understatement%
-hours_per_quarter = locations x 12 min x 3 months / 60 x 0.70 (automation share) x (close_days / 20)
+royalties due     = locations x avg_unit_revenue x royalty_rate%
+annual leakage    = royalties due x understatement%                          expected 2%, low 1%, high 3%
+hours per quarter = locations x 12 min x 3 months / 60 x automation share x (close_days / 20)    expected 70%, low 50%, high 85%
 ```
 
-Defaults (**assumptions, all returned in the response and listed in docs/CLAIMS_REGISTER.md**): understatement 2%, 12 manual reconciliation
-minutes per location per month, 70% automatable. Example: 120 units x $900,000 x 6% x 2% = **$129,600**.
-Path: `locations <= 100` -> `full_system`, otherwise `overlay`. CTA hint: leakage >= $50,000 -> `pilot`, else `book`.
+The answer holds the expected figure, the low and high ends, every assumption used, and `formula`: six readable steps built from the same numbers ("How this is calculated" on the page).
+Example: 120 units x $900,000 x 6% x 2% = **$129,600** (range $64,800 to $194,400), about 50 hours a quarter (36 to 61).
+Path: `locations <= 100` -> `full_system`, otherwise `overlay`. CTA hint: expected leakage >= `CALC_PILOT_THRESHOLD_USD` ($50,000) -> `pilot`, else `book`.
+
+All assumptions are settings (`CALC_*`, see `docs/ENV_VARIABLES.md`); the service refuses to start if low <= expected <= high does not hold. They are assumptions, not measurements:
+the sign-off table, the evidence still needed and the owner of each number are in `docs/CALCULATOR_ASSUMPTIONS.md` and `docs/CLAIMS_REGISTER.md` (rows 22-24).
+Money is computed in `Decimal` and rounded half up. Test: `pytest services/calculator` (properties over 400 random inputs) and `tests/qa/test_calculator_ui.py` (live).

@@ -22,7 +22,7 @@ rapidfuzz>=3.14,<4.0
 
 # ---- templating, resilience ---------------------------------------------
 jinja2>=3.1,<4.0
-tenacity>=9.2,<10.0
+tenacity>=9.2.1,<10.0
 
 # ---- ai (optional at runtime: only used when ASSISTANT_ANTHROPIC_API_KEY is set)
 anthropic>=2.19,<3.0

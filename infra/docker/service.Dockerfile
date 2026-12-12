@@ -2,7 +2,7 @@
 # DOES: One Dockerfile that builds any Python service, selected with the SERVICE build argument.
 # HOLDS: Slim Python image, installs requirements.txt, copies services/common and the chosen
 #       service, runs uvicorn as a non-root user.
-FROM python:3.12-slim
+FROM python:3.13-slim
 ARG SERVICE
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 SERVICE=${SERVICE}
 WORKDIR /app

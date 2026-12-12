@@ -7,6 +7,6 @@
 defined('ABSPATH') || exit;
 
 $weam_inc = get_template_directory() . '/inc/';
-foreach (['enqueue', 'template-tags', 'logo-helper', 'hero-data', 'content-data'] as $f) {
+foreach (['enqueue', 'template-tags', 'logo-helper', 'hero-data', 'content-data', 'product-data', 'page-data', 'catalogue'] as $f) {
     require_once $weam_inc . $f . '.php';
 }

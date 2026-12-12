@@ -1,10 +1,10 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/inc/content-data.php
- * DOES: Holds the copy and numbers for home-page sections until they are moved into the weam-
- *       core custom post types.
- * HOLDS: Leak strip stats, six command cards, trust pillars and FAQ entries. Every number here
- *       is listed in docs/CLAIMS_REGISTER.md and must be verified before launch.
+ * DOES: Supplies the copy and numbers for the home-page sections: from wp-admin posts when they exist, from the arrays below otherwise.
+ * HOLDS: weam_command_cards() and weam_faq() (read weam_module / weam_faq posts, fall back to the defaults), the default arrays, leak strip stats,
+ *       trust pillars, and weam_seed_content() which creates the posts from the defaults and fills in missing product page fields and card links (idempotent: never overwrites an editor's changes).
+ *       Every number here is listed in docs/CLAIMS_REGISTER.md and must be verified before launch.
  */
 defined('ABSPATH') || exit;
 
@@ -16,7 +16,7 @@ function weam_leak_stats(): array {
     ];
 }
 
-function weam_command_cards(): array {
+function weam_default_command_cards(): array {
     return [
         ['title' => 'Royalty and fee engine', 'mods' => 'Royalty engine, franchisor receivables', 'kpi' => '$6,550 variance caught',
          'points' => ['Agreement rules as code: percent of gross, minimums, ramps, escalators', 'Missed-revenue and out-of-territory detection', 'Royalty, brand fund and tech fee in one draft', 'One-click audit evidence pack']],
@@ -41,11 +41,74 @@ function weam_trust_pillars(): array {
     ];
 }
 
-function weam_faq(): array {
+function weam_default_faq(): array {
     return [
+        ['What is Weam?', 'Weam is finance software for brands that run many locations. It compares what each location reported, what the system recorded and what reached the bank, finds differences such as royalty shortfalls, and sends each one to a named owner. Up to 100 locations it can be your whole finance system; above that it sits on top of what you run.'],
         ['Do we have to replace QuickBooks, NetSuite or ServiceTitan?', 'No. Above 100 locations Weam sits on top of the systems you already run. At 100 or fewer it can also be the full finance system.'],
         ['What does a pilot involve?', 'Three to five locations are connected read-only, history is back-filled, and you receive a real variance report. Timeline is confirmed on the call.'],
         ['Who approves money movement?', 'Always your team. Weam drafts and flags; people approve.'],
-        ['Where does our data live?', 'Hosting region and retention are set per customer. Details are on the Security page once published.'],
+        ['Where does our data live?', 'Hosting region and retention are set per customer. The Security and audit page explains how the product and this website handle data.'],
     ];
+}
+
+/** Command cards: published weam_module posts in menu order, else the defaults. Each card: title, mods, kpi, points[], url, slug. */
+function weam_command_cards(): array {
+    $posts = weam_content_posts('weam_module');
+    if (!$posts) {
+        return array_map(fn($c) => $c + ['url' => '', 'slug' => sanitize_title($c['title'])], weam_default_command_cards());
+    }
+    return array_map(function (WP_Post $p) {
+        $points = preg_split('/\R/', (string) get_post_meta($p->ID, '_weam_points', true), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        return ['title' => get_the_title($p), 'mods' => (string) get_post_meta($p->ID, '_weam_mods', true), 'kpi' => (string) get_post_meta($p->ID, '_weam_kpi', true),
+                'points' => array_map('trim', $points), 'url' => (string) get_post_meta($p->ID, '_weam_url', true), 'slug' => $p->post_name];
+    }, $posts);
+}
+
+/** FAQ: [question, answer] pairs from published weam_faq posts in menu order, else the defaults. */
+function weam_faq(): array {
+    $posts = weam_content_posts('weam_faq');
+    if (!$posts) {
+        return weam_default_faq();
+    }
+    return array_map(fn(WP_Post $p) => [get_the_title($p), trim(wp_strip_all_tags($p->post_content))], $posts);
+}
+
+/** @return WP_Post[] published posts of a type in editor order; empty when the type is missing or has no posts. */
+function weam_content_posts(string $type): array {
+    if (!post_type_exists($type)) {
+        return [];
+    }
+    return get_posts(['post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'orderby' => ['menu_order' => 'ASC', 'ID' => 'ASC'], 'suppress_filters' => true]);
+}
+
+/** Create a post for every default card and FAQ entry that does not exist yet. Returns how many were created. */
+function weam_seed_content(): int {
+    $made = 0;
+    $defaults = weam_default_product_pages();
+    foreach (weam_default_command_cards() as $i => $c) {
+        $slug = sanitize_title($c['title']);
+        $found = get_posts(['post_type' => 'weam_module', 'name' => $slug, 'post_status' => 'any', 'numberposts' => 1]);
+        if ($found) {
+            $id = $found[0]->ID;
+        } else {
+            $id = wp_insert_post(['post_type' => 'weam_module', 'post_status' => 'publish', 'post_title' => $c['title'], 'post_name' => $slug, 'menu_order' => $i + 1,
+                                  'post_excerpt' => (string) ($defaults[$slug]['lede'] ?? '')], true);
+            if (is_wp_error($id)) { continue; }
+            update_post_meta($id, '_weam_kpi', $c['kpi']);
+            update_post_meta($id, '_weam_mods', $c['mods']);
+            update_post_meta($id, '_weam_points', implode("\n", $c['points']));
+            $made++;
+        }
+        // product page fields and the card's link: only what is missing is filled in, so an editor's change (even emptying a field) is never overwritten
+        foreach (weam_product_meta($defaults[$slug] ?? []) + ['_weam_url' => "/platform/$slug/"] as $key => $value) {
+            if (!metadata_exists('post', $id, $key)) { update_post_meta($id, $key, $value); }
+        }
+    }
+    foreach (weam_default_faq() as $i => [$q, $a]) {
+        $slug = sanitize_title($q);
+        if (get_posts(['post_type' => 'weam_faq', 'name' => $slug, 'post_status' => 'any', 'numberposts' => 1])) { continue; }
+        $id = wp_insert_post(['post_type' => 'weam_faq', 'post_status' => 'publish', 'post_title' => $q, 'post_name' => $slug, 'post_content' => $a, 'menu_order' => $i + 1], true);
+        if (!is_wp_error($id)) { $made++; }
+    }
+    return $made;
 }

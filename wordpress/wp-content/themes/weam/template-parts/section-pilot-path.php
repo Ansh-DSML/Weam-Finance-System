@@ -14,5 +14,5 @@ defined('ABSPATH') || exit; ?>
     <div class="step on-light"><h3>Reconcile</h3><p>Three-way match against jobs and deposits.</p></div>
     <div class="step on-light"><h3>Report</h3><p>A findings report you can hand to your CFO.</p></div>
   </div>
-  <p style="margin-top:32px"><?php weam_ctas('pilot-path'); ?></p>
+  <p class="ctas ctas--start"><?php weam_ctas('pilot-path'); ?></p>
 </div></section>

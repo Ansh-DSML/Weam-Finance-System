@@ -2,25 +2,46 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/section-calculator.php
  * DOES: Home section 6: the interactive leakage and hours-saved calculator.
- * HOLDS: Four sliders and the result panel. Maths happens in the calculator service; calculator.js only calls it.
+ * HOLDS: Four sliders (each with a readable value, min/max scale and a screen-reader value text), the result panel (expected figure, likely range, hours, best way in),
+ *       a "How this is calculated" disclosure, and both calls to action (the suggested one is highlighted). The panel starts with the default scenario already written
+ *       in, so nothing flashes or jumps; the maths happens in the calculator service and calculator.js only calls it. The default figures here must equal the service's
+ *       answer for the default sliders (a test checks it).
  */
-defined('ABSPATH') || exit; ?>
+defined('ABSPATH') || exit;
+$sliders = [
+    ['locations', 'Locations', 10, 500, 5, 120, '120', 'locations'],
+    ['avg_unit_revenue', 'Average annual sales per unit', 500000, 3000000, 50000, 900000, '$900,000', 'per location per year'],
+    ['royalty_rate_pct', 'Royalty rate', 3, 12, 0.5, 6, '6%', 'percent'],
+    ['close_days', 'Current month-end close (days)', 5, 30, 1, 20, '20', 'days'],
+];
+$scale = fn(string $name, $v): string => $name === 'avg_unit_revenue' ? '$' . number_format((int) $v) : ($name === 'royalty_rate_pct' ? $v . '%' : (string) $v);
+?>
 <section class="sec sec--blush" id="calculator"><div class="wrap" data-weam-calc>
   <div class="sec__eyebrow">Try it with your numbers</div>
   <h2>What could be slipping through?</h2>
   <div class="calc">
-    <div>
-      <label>Locations <output for="locations"></output></label><input type="range" name="locations" min="10" max="500" step="5" value="120">
-      <label>Average annual sales per unit <output for="avg_unit_revenue"></output></label><input type="range" name="avg_unit_revenue" min="500000" max="3000000" step="50000" value="900000">
-      <label>Royalty rate <output for="royalty_rate_pct"></output></label><input type="range" name="royalty_rate_pct" min="3" max="12" step="0.5" value="6">
-      <label>Current month-end close (days) <output for="close_days"></output></label><input type="range" name="close_days" min="5" max="30" step="1" value="20">
+    <div class="calc__in">
+      <?php foreach ($sliders as [$name, $label, $min, $max, $step, $val, $shown, $unit]) : $id = "c-$name"; ?>
+        <div class="calc__field">
+          <label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?> <output for="<?php echo esc_attr($id); ?>" data-out-for="<?php echo esc_attr($name); ?>"><?php echo esc_html($shown); ?></output></label>
+          <input id="<?php echo esc_attr($id); ?>" type="range" name="<?php echo esc_attr($name); ?>" min="<?php echo esc_attr((string) $min); ?>" max="<?php echo esc_attr((string) $max); ?>" step="<?php echo esc_attr((string) $step); ?>" value="<?php echo esc_attr((string) $val); ?>" aria-describedby="<?php echo esc_attr($id); ?>-scale" data-unit="<?php echo esc_attr($unit); ?>">
+          <div class="calc__scale" id="<?php echo esc_attr($id); ?>-scale"><span><span class="sr-only">Minimum </span><?php echo esc_html($scale($name, $min)); ?></span><span><span class="sr-only">Maximum </span><?php echo esc_html($scale($name, $max)); ?></span></div>
+        </div>
+      <?php endforeach; ?>
     </div>
-    <div class="calc__out">
+    <div class="calc__out" aria-live="off">
       <div>Estimated annual leakage</div>
-      <div class="calc__big" data-out="leak">$0</div>
-      <dl><dt>Finance hours reclaimed</dt><dd data-out="hours">-</dd><dt>Best way in</dt><dd data-out="path">-</dd></dl>
-      <p class="calc__note" data-out="note"></p>
-      <?php weam_cta('pilot', 'calculator'); ?>
+      <div class="calc__big" data-out="leak">$129,600</div>
+      <p class="calc__range" data-out="range">Likely range $64,800 to $194,400</p>
+      <dl><dt>Finance hours reclaimed</dt><dd data-out="hours">~50 hrs / quarter</dd><dt>Best way in</dt><dd data-out="path">Intelligence layer on top of your systems</dd></dl>
+      <p class="sr-only" role="status" aria-live="polite" data-out="announce"></p>
+      <details class="calc__how">
+        <summary>How this is calculated</summary>
+        <ol class="calc__steps" data-out="formula"><li>Turn on JavaScript to see the working for your numbers.</li></ol>
+      </details>
+      <p class="calc__note" data-out="note">Illustrative estimate assuming 2% of royalty-bearing sales go unreported. Your real figure comes from the pilot.</p>
+      <p class="calc__rec" data-out="rec" hidden></p>
+      <div class="calc__ctas"><?php weam_cta('book', 'calculator'); weam_cta('pilot', 'calculator'); ?></div>
     </div>
   </div>
 </div></section>

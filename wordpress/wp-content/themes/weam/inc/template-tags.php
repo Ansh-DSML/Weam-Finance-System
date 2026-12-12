@@ -3,7 +3,7 @@
  * FILE: wordpress/wp-content/themes/weam/inc/template-tags.php
  * DOES: Small helpers that print the two site-wide calls to action so labels and URLs live in
  *       exactly one place.
- * HOLDS: weam_cta_url(), weam_cta('book'|'pilot', $where) and weam_ctas($where).
+ * HOLDS: weam_cta_url(), weam_cta('book'|'pilot', $where), weam_ctas($where) and weam_booking_url() (the scheduling link, empty unless a valid https URL is set).
  */
 defined('ABSPATH') || exit;
 
@@ -24,4 +24,11 @@ function weam_cta(string $which, string $where = '', string $extra_class = ''): 
 function weam_ctas(string $where = '', string $extra_class = ''): void {
     weam_cta('book', $where, $extra_class);
     weam_cta('pilot', $where, $extra_class);
+}
+
+/** The scheduling tool link (WEAM_BOOKING_URL, or Settings > Weam). Only https links are used; anything else means "no booking link". */
+function weam_booking_url(): string {
+    $url = class_exists('Weam_Settings') ? (string) Weam_Settings::get('booking_url') : (string) getenv('WEAM_BOOKING_URL');
+    $url = esc_url_raw(trim($url), ['https']);
+    return $url;
 }

@@ -21,7 +21,7 @@ $tools = weam_hero_tools();
     <p class="hero__sub">Weam sits on top of the tools your franchisees already use and reconciles royalties, ad funds and fees as events happen.</p>
   </div>
 
-  <div class="hero__stage" data-hero-stage>
+  <div class="hero__stage" data-hero-stage aria-hidden="true">     <?php /* the whole scene is illustration; the live region below says what happens */ ?>
     <div class="hero__scene">
       <?php foreach ($tools as $t) :
         $logo = weam_logo_url('tools', $t['slug']); ?>
@@ -75,7 +75,8 @@ $tools = weam_hero_tools();
   <div class="hero__cta" data-hero-connect>
     <button type="button" class="btn btn--book" data-hero-go><span data-hero-label>Connect your tools</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <span class="hero__count" aria-live="polite"><span data-hero-count>0</span> of <?php echo (int) count($tools); ?> connected</span>
+    <span class="hero__count" aria-hidden="true"><span data-hero-count>0</span> of <?php echo (int) count($tools); ?> connected</span>
+    <span class="sr-only" role="status" aria-live="polite" data-hero-announce></span>
   </div>
   <div class="hero__cta" data-hero-ctas hidden><?php weam_ctas('hero'); ?></div>
 </section>

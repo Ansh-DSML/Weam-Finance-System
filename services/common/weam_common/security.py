@@ -14,7 +14,8 @@ from fastapi import Header, HTTPException
 def require_internal_key(expected: str):
     """Dependency factory: `Depends(require_internal_key(settings.internal_api_key))`."""
     def dep(x_internal_key: str = Header(default="")):
-        if not hmac.compare_digest(x_internal_key, expected):
+        # compare bytes: compare_digest raises TypeError (a 500) on non-ASCII str, which an attacker can send
+        if not hmac.compare_digest(x_internal_key.encode("utf-8"), expected.encode("utf-8")):
             raise HTTPException(status_code=401, detail="invalid internal key")
     return dep
 
@@ -32,4 +33,4 @@ def verify_signature(secret: str, body: bytes, ts: str, sig: str, tolerance: int
     except ValueError:
         return False
     expected = hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, sig)
+    return hmac.compare_digest(expected.encode("utf-8"), sig.encode("utf-8"))

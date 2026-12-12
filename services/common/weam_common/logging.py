@@ -27,3 +27,5 @@ def setup_logging(level: str = "INFO", service: str = "service") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
+    for noisy in ("httpx", "httpcore"):          # one INFO line per outbound call costs real throughput under load
+        logging.getLogger(noisy).setLevel(max(root.level, logging.WARNING))

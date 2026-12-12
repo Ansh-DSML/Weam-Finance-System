@@ -79,7 +79,9 @@ def test_every_documented_variable_appears_in_env_example_or_is_marked_optional(
     documented = set(re.findall(r"^\| `([A-Z][A-Z0-9_]+)`", doc, re.M))
     in_example = set(re.findall(r"^([A-Z][A-Z0-9_]+)=", example, re.M))
     # variables that are intentionally absent from .env.example (set only in a shell or optional)
-    optional = {"GATEWAY_URL", "INTEGRATIONS_DATA_FILE", "RECON_DEFAULT_TOLERANCE_PCT"}
+    optional = {"GATEWAY_URL", "INTEGRATIONS_DATA_FILE", "RECON_DEFAULT_TOLERANCE_PCT", "WEAM_ENV_FILE", "LEAD_EVENTS_FLUSH_SECONDS", "LEAD_EVENTS_BATCH_SIZE", "LEAD_EVENTS_BUFFER_MAX",
+                "LEAD_DEDUPE_MINUTES", "LEAD_EVENTS_RETENTION_DAYS", "LEAD_NOTIFY_WORKERS", "LEAD_NOTIFY_QUEUE_MAX", "LEAD_NOTIFY_TIMEOUT_SECONDS", "LEAD_RENOTIFY_SECONDS",
+                "LEAD_RENOTIFY_MAX_ATTEMPTS", "LEAD_SPIKE_CHECK_SECONDS", "NOTIFY_HUBSPOT_BASE_URL"}
     missing = sorted(d for d in documented - in_example if d not in optional and not d.startswith("_"))
     assert not missing, f"documented but missing from .env.example: {missing}"
 

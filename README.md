@@ -31,53 +31,46 @@ A visitor lands on an animated hero, tries a leakage calculator, plays with a ro
 
 ## 1. Architecture
 
-```mermaid
-flowchart TB
-    browser(["Visitor's browser"])
-    cdn["CDN - production only, optional<br/>caches HTML and static files"]
-    gw["nginx gateway - one origin<br/>page cache, rate limits, security headers, 301 map"]
-
-    subgraph wordpress["WordPress - pages and content"]
-        theme["Theme weam<br/>templates, CSS, JS"]
-        plugin["Plugin weam-core<br/>settings, post types, SEO, schema, CSP"]
-        mu["mu-plugin weam-hardening"]
-        wpdb[("MySQL in Docker<br/>SQLite locally")]
-    end
-
-    subgraph services["Python services - FastAPI"]
-        lead["lead :8001<br/>forms and events"]
-        calc["calculator :8002<br/>leakage maths"]
-        integ["integrations :8003<br/>connector catalogue"]
-        recon["reconciliation :8004<br/>three-way match"]
-        asst["assistant :8005<br/>Ask Weam"]
-        notify["notify :8006<br/>internal only, never routed"]
-    end
-
-    pg[("PostgreSQL in production<br/>SQLite locally")]
-    json[("integrations.json<br/>reviewed in git")]
-    mail["Email (SMTP)"]
-    slack["Slack webhook"]
-    hubspot["HubSpot CRM"]
-    llm["Anthropic model<br/>optional, guarded"]
-
-    browser --> cdn --> gw
-    gw -->|"/ via FastCGI"| wordpress
-    gw -->|"/api/v1/leads/"| lead
-    gw -->|"/api/v1/calculator/"| calc
-    gw -->|"/api/v1/integrations/"| integ
-    gw -->|"/api/v1/reconciliation/"| recon
-    gw -->|"/api/v1/assistant/"| asst
-
-    theme --- wpdb
-    wordpress -.->|"reads catalogue, server side"| integ
-    lead --> pg
-    lead -->|"internal key"| notify
-    notify --> mail
-    notify --> slack
-    notify --> hubspot
-    integ --> json
-    asst -.->|"only when a key is set"| llm
+```text
+┌────────────────┐
+│    Browser     │
+└────────┬───────┘
+         v
+┌────────────────┐
+│ CDN (optional) │
+└────────┬───────┘
+         v
+┌────────────────┐                      ┌────────────────────────────────┐
+│ nginx gateway  ├─ / ─────────────────>│ WordPress (theme, plugins)     ├──> MySQL (Docker) / SQLite
+│ one origin     │                      └────────────────────────────────┘
+│                │
+│ page cache     │                      ┌────────────────────────────────┐
+│ rate limits    ├─ /leads/ ───────────>│ lead :8001 (forms, events)     ├──> PostgreSQL / SQLite
+│ headers        │                      └────────────────┬───────────────┘
+│ 301 map        │                                       │ internal key
+│                │                                       v
+│ API routes sit │                      ┌────────────────────────────────┐
+│ under /api/v1/ │                      │ notify :8006 (internal only)   ├──> Email, Slack, HubSpot
+│                │                      └────────────────────────────────┘
+│                │
+│                │                      ┌────────────────────────────────┐
+│                ├─ /calculator/ ──────>│ calculator :8002 (maths)       │
+│                │                      └────────────────────────────────┘
+│                │
+│                │                      ┌────────────────────────────────┐
+│                ├─ /integrations/ ────>│ integrations :8003 (catalogue) ├──> integrations.json
+│                │                      └────────────────────────────────┘
+│                │
+│                │                      ┌────────────────────────────────┐
+│                ├─ /reconciliation/ ──>│ reconciliation :8004 (match)   │
+│                │                      └────────────────────────────────┘
+│                │
+│                │                      ┌────────────────────────────────┐
+│                ├─ /assistant/ ───────>│ assistant :8005 (Ask Weam)     ├──> Anthropic (optional)
+└────────────────┘                      └────────────────────────────────┘
 ```
+
+`notify` is reached only from the lead service, with an internal key, and the gateway never routes to it. WordPress reads the connector catalogue from the integrations service on the server, never from the visitor's browser. PostgreSQL is the lead store in production; locally it is SQLite.
 
 **Why WordPress *and* microservices** ([ADR 0001](docs/adr/0001-wordpress-plus-microservices.md)):
 
@@ -117,14 +110,37 @@ The lead service also has `/admin/*` routes (funnel, report, stats, renotify). T
 
 Almost every visit is answered by nginx alone. WordPress renders each public page about once a minute, whatever the traffic.
 
-```mermaid
-flowchart LR
-    r["GET /platform/"] --> rl{"Over the per-address limit?<br/>30 per second, burst 60"}
-    rl -->|"yes"| t429["429 Too Many Requests"]
-    rl -->|"no"| c{"In the page cache?<br/>key is the path only"}
-    c -->|"hit"| served["Served by nginx<br/>no PHP, no database"]
-    c -->|"miss, or older than 60 s"| php["WordPress renders the page"]
-    php --> store["Stored for the next visitors"] --> served
+```text
+┌────────────────────────────────────────────┐
+│               GET /platform/               │
+└──────────────────────┬─────────────────────┘
+                       │
+                       v
+┌────────────────────────────────────────────┐              ┌────────────────┐
+│        Over the per-address limit?         │              │  429 Too Many  │
+│          30 per second, burst 60           ├─ yes ───────>│    Requests    │
+└──────────────────────┬─────────────────────┘              └────────────────┘
+                       │ no
+                       v
+┌────────────────────────────────────────────┐
+│             In the page cache?             │
+│            key is the path only            ├─ hit ───────┐
+└──────────────────────┬─────────────────────┘             │
+                       │ miss, or older than 60 s          │
+                       v                                   │
+┌────────────────────────────────────────────┐             │
+│         WordPress renders the page         │             │
+└──────────────────────┬─────────────────────┘             │
+                       │                                   │
+                       v                                   │
+┌────────────────────────────────────────────┐             │
+│        Stored for the next visitors        │             │
+└──────────────────────┬─────────────────────┘             │
+                       │                                   │
+                       v                                   │
+┌────────────────────────────────────────────┐             │
+│    Served by nginx: no PHP, no database    ├<────────────┘
+└────────────────────────────────────────────┘
 ```
 
 Signed-in editors, `wp-admin` and WordPress's own query parameters bypass the cache. Tracking parameters such as `?utm_source=` or `?locations=` do **not** fragment it. Errors are `no-store`; a cached 404 lasts 10 seconds.
@@ -133,28 +149,61 @@ Signed-in editors, `wp-admin` and WordPress's own query parameters bypass the ca
 
 `hero.js` runs a five-stage machine once per page load. There is deliberately no replay: a browser refresh is the only reset. It honours `prefers-reduced-motion` and announces progress to screen readers through one live region.
 
-```mermaid
-flowchart LR
-    s0["Stage 0 - page load<br/>24 tool tiles drop in and float<br/>screen is dark"]
-    s1["Stage 1<br/>tiles shake<br/>button reads Connecting"]
-    s2["Stage 2<br/>tiles fly behind the screen<br/>counter ticks up to 24"]
-    s3["Stage 3<br/>dashboard lights up<br/>dollar bills shower once"]
-    s4["Stage 4<br/>signal pills pop in<br/>the two CTAs replace the button"]
-    s0 -->|"click, 0 ms"| s1 -->|"900 ms"| s2 -->|"1800 ms"| s3 -->|"2700 ms"| s4
+```text
+┌──────────────────────────────────────────┐
+│ Stage 0 - page load                      │
+│ 24 tool tiles drop in and float          │
+│ the screen is dark                       │
+└─────────────────────┬────────────────────┘
+                      │ click (0 ms)
+                      v
+┌──────────────────────────────────────────┐
+│ Stage 1                                  │
+│ tiles shake                              │
+│ the button reads "Connecting"            │
+└─────────────────────┬────────────────────┘
+                      │ after 900 ms
+                      v
+┌──────────────────────────────────────────┐
+│ Stage 2                                  │
+│ tiles fly behind the screen              │
+│ the counter ticks up to 24               │
+└─────────────────────┬────────────────────┘
+                      │ after 1800 ms
+                      v
+┌──────────────────────────────────────────┐
+│ Stage 3                                  │
+│ the dashboard lights up                  │
+│ dollar bills shower once                 │
+└─────────────────────┬────────────────────┘
+                      │ after 2700 ms
+                      v
+┌──────────────────────────────────────────┐
+│ Stage 4                                  │
+│ signal pills pop in                      │
+│ the two CTAs replace the button          │
+└──────────────────────────────────────────┘
 ```
 
 ### 3.3 Consent first, then analytics
 
 Nothing is measured until the visitor agrees. The banner is plain markup in the footer for every visitor, so cached pages are identical for everyone.
 
-```mermaid
-flowchart LR
-    load["Page loads"] --> c{"weam_consent cookie<br/>or Global Privacy Control?"}
-    c -->|"none yet"| banner["Banner shown<br/>nothing is sent"]
-    c -->|"granted"| measured["tracking.js posts events to /api/v1/leads/events<br/>analytics.js loads GA4 only if an id is set"]
-    c -->|"denied, or GPC on"| silent["Nothing is sent"]
-    banner -->|"Accept"| measured
-    banner -->|"Decline"| silent
+```text
+    ┌────────────────────────────────────────────────────────────────────────────────────┐
+    │                                   The page loads                                   │
+    │                  weam_consent cookie, or Global Privacy Control?                   │
+    └──────────┬────────────────────────────────────┬───────────────────────────────┬────┘
+               │ granted                            │ none yet    denied, or GPC on │
+               │                                    │                               │
+               v                                    v                               v
+┌────────────────────────────┐          ┌──────────────────────┐          ┌──────────────────┐
+│ MEASURED                   │  Accept  │ BANNER SHOWN         │ Decline  │ SILENT           │
+│ tracking.js posts events   │<─────────┤ nothing is sent yet  ├─────────>│ nothing is sent  │
+│ to /api/v1/leads/events;   │          └──────────────────────┘          └──────────────────┘
+│ analytics.js loads GA4     │
+│ only if an id is set       │
+└────────────────────────────┘
 ```
 
 Events (`hero_view`, `hero_complete`, `cta_click`, `form_start`, `lead_submitted`, `calc_used`) carry an anonymous session id and an allow-listed name. The lead service buffers them in memory and writes them in batches, so no request ever waits on the database. `scripts/analytics_report.py` turns them into the funnel.
@@ -163,33 +212,32 @@ Events (`hero_view`, `hero_complete`, `cta_click`, `form_start`, `lead_submitted
 
 The lead is **safe in the database before anything else happens**. Notification runs on separate threads, so a slow or dead notify service can never slow or fail the form.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor V as Visitor
-    participant B as Browser (forms.js)
-    participant G as nginx gateway
-    participant L as Lead service
-    participant D as Database
-    participant W as Notification workers
-    participant N as Notify service
-    participant X as Email, Slack, HubSpot
-
-    V->>B: Fills the form, presses the button
-    B->>B: Checks fields, shows each problem beside its field
-    B->>G: POST /api/v1/leads/pilot as JSON
-    G->>G: Forms limit, 10 per minute per address
-    G->>L: Forward
-    L->>L: Validate, clean text, honeypot, 10-minute duplicate window
-    L->>D: Store the lead
-    L-->>B: 201 with the lead id
-    B-->>V: Thank-you panel replaces the form
-    L->>W: Queue the notification
-    W->>N: POST /lead with the internal key
-    N->>X: Team email routed by size, acknowledgement, Slack, CRM upsert
-    X-->>N: Result per channel
-    N-->>W: sent, partial or failed
-    W->>D: Record notify_status
+```text
+    ┌─────────┐    ┌───────────────┐ ┌──────────────┐    ┌──────────┐   ┌────────────────┐
+    │ Browser │    │ nginx gateway │ │ Lead service │    │ Database │   │ Notify service │
+    └────┬────┘    └───────┬───────┘ └───────┬──────┘    └─────┬────┘   └────────┬───────┘
+         │ [ 1  check fields, show each problem beside its field ]               │
+         │ 2  POST /api/v1/leads/pilot (JSON)│                 │                 │
+         ├────────────────>┤                 │                 │                 │
+         │                 │ [ 3  forms limit: 10 a minute per address ]         │
+         │                 │ 4  forward      │                 │                 │
+         │                 ├────────────────>┤                 │                 │
+         │                 │                 │ [ 5  validate, clean, honeypot, duplicate check ]
+         │                 │                 │ 6  store the lead                 │
+         │                 │                 ├────────────────>┤                 │
+         │ 7  201 with the lead id           │                 │                 │
+         │< - - - - - - - -│- - - - - - - - -│                 │                 │
+         │ [ 8  thank-you panel replaces the form ]            │                 │
+         │                 │                 │                 │                 │
+         │                 │                 │ [ 9  a background worker picks the lead up ]
+         │                 │                 │ 10  POST /lead with the internal key
+         │                 │                 ├─────────────────┼────────────────>┤
+         │                 │ [ 11  team email, acknowledgement, Slack, HubSpot ] │
+         │                 │                 │ 12  sent, partial or failed       │
+         │                 │                 │< - - - - - - - -│- - - - - - - - -│
+         │                 │                 │ 13  record notify_status          │
+         │                 │                 ├────────────────>┤                 │
+         │                 │                 │                 │                 │
 ```
 
 What the lead service guarantees:
@@ -202,18 +250,31 @@ What the lead service guarantees:
 
 Each lead's notification moves through these states. A retry sweep runs every 60 seconds and only retries the channels that failed, so a visitor never gets a second acknowledgement. A circuit breaker pauses calls for 30 seconds after 5 failures without using up retry attempts, so a long outage does not make leads give up.
 
-```mermaid
-stateDiagram-v2
-    [*] --> pending: lead stored
-    [*] --> disabled: LEAD_NOTIFY_URL is empty
-    pending --> sent: every channel succeeded
-    pending --> partial: some channels failed
-    pending --> failed: no channel succeeded
-    partial --> sent: sweep retries only the failed channels
-    failed --> sent: sweep retries, up to the attempt limit
-    sent --> [*]
-    disabled --> [*]
+```text
+lead stored
+      v
+┌───────────┐  every channel succeeded                            ┌─────────┐
+│  pending  ├────────────────────────────────────────────────────>│  sent   │
+└─────┬─────┘                                                     └─────────┘
+      │                                                                ^
+      │                                                                │
+      │                                                                │
+      │ some failed       ┌───────────┐ sweep retries the failed channels
+      ├──────────────────>│  partial  ├────────────────────────────────┤
+      │                   └───────────┘                                │
+      │                                                                │
+      │                                                                │
+      │ none succeeded    ┌───────────┐ sweep retries, up to the limit │
+      └──────────────────>│  failed   ├────────────────────────────────┘
+                          └───────────┘
+
+
+                                ┌───────────┐
+LEAD_NOTIFY_URL is empty ──────>│ disabled  │
+                                └───────────┘
 ```
+
+`sent` and `disabled` are final. A lead that is `disabled` was stored while no notify service was configured.
 
 Details and the operations runbook: [docs/LEAD_PIPELINE.md](docs/LEAD_PIPELINE.md).
 
@@ -221,24 +282,28 @@ Details and the operations runbook: [docs/LEAD_PIPELINE.md](docs/LEAD_PIPELINE.m
 
 The page already contains the default scenario's numbers, rendered by the server (a test fails if they ever differ from the service). The script only asks for new numbers once the section is near the screen.
 
-```mermaid
-sequenceDiagram
-    participant P as Page (calculator.js)
-    participant G as Gateway
-    participant C as Calculator service
-
-    Note over P: HTML already shows the default scenario
-    P->>P: Slider moves, wait 150 ms
-    P->>G: GET /api/v1/calculator/estimate with the four inputs
-    alt cached for exactly these inputs
-        G-->>P: Cached answer, kept 10 minutes
-    else not cached
-        G->>C: Forward
-        C->>C: Decimal maths: expected, low, high, working steps
-        C-->>G: Answer with Cache-Control
-        G-->>P: Answer
-    end
-    P->>P: Show figures and working, keep the scenario in the URL hash
+```text
+┌──────────────────────┐                 ┌─────────┐                 ┌────────────────────┐
+│ Page (calculator.js) │                 │ Gateway │                 │ Calculator service │
+└───────────┬──────────┘                 └────┬────┘                 └──────────┬─────────┘
+            │ [ the page already shows the default scenario ]                   │
+            │ [ slider moves, wait 150 ms ]   │                                 │
+            │ GET /api/v1/calculator/estimate, four inputs                      │
+            ├────────────────────────────────>┤                                 │
+            │  alt: cached for exactly these inputs - - - - - - - - - - - - - - │
+            │ cached answer, kept 10 minutes  │                                 │
+            │< - - - - - - - - - - - - - - - -│                                 │
+            │  else: not cached - - - - - - - │ - - - - - - - - - - - - - - - - │
+            │                                 │ forward                         │
+            │                                 ├────────────────────────────────>┤
+            │                   [ Decimal maths: expected, low, high, working ] │
+            │                                 │ answer with Cache-Control       │
+            │                                 │< - - - - - - - - - - - - - - - -│
+            │ answer                          │                                 │
+            │< - - - - - - - - - - - - - - - -│                                 │
+            │  end alt  - - - - - - - - - - - │ - - - - - - - - - - - - - - - - │
+            │ [ show figures and working, keep the scenario in the URL hash ]   │
+            │                                 │                                 │
 ```
 
 ```
@@ -270,20 +335,48 @@ The product pages (`/platform/<slug>/`: royalty and fee engine, books and payabl
 
 Rules first, model second. The answer always comes from the same demo dataset the sandbox uses, and the widget is **switched off by default** until a person turns it on in Settings.
 
-```mermaid
-flowchart TD
-    q["Question from the widget<br/>POST /api/v1/assistant/ask"] --> clean["Clean text, cap at 500 characters"]
-    clean --> cls{"Guardrails classify"}
-    cls -->|"unsafe"| refuse["Short fixed refusal<br/>mode guarded"]
-    cls -->|"off topic"| refuse
-    cls -->|"in scope"| rule{"A rule matches?<br/>about thirty intents"}
-    rule -->|"yes"| demo["Answer from the demo dataset<br/>mode demo, with citations"]
-    rule -->|"no"| gate{"API key set, and daily cap,<br/>concurrency, breaker and cache allow it?"}
-    gate -->|"no"| nodata["Cannot answer from the demo data<br/>mode guarded"]
-    gate -->|"yes"| model["Ask the model, dataset only"]
-    model --> ground{"Every figure and unit in the answer<br/>exists in the dataset?"}
-    ground -->|"yes"| live["Answer<br/>mode live, with citations"]
-    ground -->|"no"| nodata
+```text
+┌──────────────────────────────────────────┐
+│         Question from the widget         │
+│        POST /api/v1/assistant/ask        │
+└─────────────────────┬────────────────────┘
+                      │
+                      v
+┌──────────────────────────────────────────┐
+│  Clean the text, cap at 500 characters   │
+└─────────────────────┬────────────────────┘
+                      │
+                      v
+┌──────────────────────────────────────────┐                        ┌────────────────────────────┐
+│     Guardrails classify the question     ├─ unsafe or off topic ─>│     REFUSAL (guarded)      │
+└─────────────────────┬────────────────────┘                        │      short fixed text      │
+                      │ in scope                                    └────────────────────────────┘
+                      v
+┌──────────────────────────────────────────┐                        ┌────────────────────────────┐
+│  A rule matches? (about thirty intents)  ├─ yes ─────────────────>│    DEMO answer (cited)     │
+└─────────────────────┬────────────────────┘                        │   from the demo dataset    │
+                      │ no                                          └────────────────────────────┘
+                      v
+┌──────────────────────────────────────────┐                        ┌────────────────────────────┐
+│       API key set, and daily cap,        │                        │  CANNOT ANSWER (guarded)   │
+│ concurrency, breaker and cache allow it? ├─ no ──────────────────>│     from the demo data     │
+└─────────────────────┬────────────────────┘                        └────────────────────────────┘
+                      │ yes                                                        ^
+                      v                                                            │
+┌──────────────────────────────────────────┐                                       │
+│       Ask the model, dataset only        │                                       │
+└─────────────────────┬────────────────────┘                                       │
+                      │                                                            │
+                      v                                                            │
+┌──────────────────────────────────────────┐                                       │
+│   Every figure and unit in the answer    │                                       │
+│          exists in the dataset?          ├─ no ──────────────────────────────────┘
+└─────────────────────┬────────────────────┘
+                      │ yes
+                      v
+┌──────────────────────────────────────────┐
+│       LIVE answer, with citations        │
+└──────────────────────────────────────────┘
 ```
 
 Prompt-injection attempts are refused, matched on plain text and on underscore-, leetspeak- and letters-only views. The model path has an 8-second timeout, 6 calls in flight, a 2,000-calls-a-day cap, a 1-hour cache and a circuit breaker (3 failures in 60 seconds). The question text is never stored or logged; analytics carry intent and mode only. `scripts/assistant_eval.py` runs a 60-question evaluation (25 in scope, 15 off topic, 10 injection attempts, 10 open questions) through the real gateway.
@@ -466,13 +559,16 @@ The browser matrix, the manual device script and the release checklist are in [d
 
 `.github/workflows/ci.yml` runs on every push and pull request:
 
-```mermaid
-flowchart LR
-    push["Push or pull request"] --> python["python<br/>ruff, mypy, pytest including QA guards"]
-    push --> security["security<br/>pip-audit, secrets scan"]
-    push --> migrations["migrations<br/>Alembic on PostgreSQL 16, drift test"]
-    push --> php["php<br/>php -l on every PHP file"]
-    push --> js["javascript<br/>node --check on every script"]
+```text
+                          ┌──> python       ruff, mypy, pytest (with PHP and PostgreSQL)
+                          │
+┌────────────────┐        ├──> security     pip-audit, secrets scan
+│    Push or     │        │
+│  pull request  ├────────┼──> migrations   Alembic on PostgreSQL 16, drift test
+└────────────────┘        │
+                          ├──> php          php -l on every PHP file
+                          │
+                          └──> javascript   node --check on every script
 ```
 
 CI runs on Ubuntu. Live browser and gateway tests need a running stack and are run locally, not in CI. All development and verification so far has been on Windows, and this workflow had not run on GitHub before the repository was published, so read its first run as the first Linux check. Branch prefixes are `feat/`, `fix/`, `content/` and `chore/`; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).

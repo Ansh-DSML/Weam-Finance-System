@@ -1,6 +1,6 @@
 # FILE: .github/workflows/ci.yml
 # DOES: GitHub Actions pipeline: lint, type-check and test on every push and pull request.
-# HOLDS: Python 3.12 job running ruff, mypy and pytest (including the QA guard tests), a PHP syntax check of
+# HOLDS: Python 3.12 job running ruff, mypy and pytest (including the QA guard tests), a security job (pip-audit on the requirements, the secrets scan), a migrations job (alembic upgrade head + migration tests on a Postgres service), a PHP syntax check of
 #       the theme and plugin, and a Node job that runs the front-end (JavaScript) tests.
 name: ci
 on: [push, pull_request]
@@ -17,6 +17,33 @@ jobs:
       - run: ruff check services scripts tests
       - run: mypy services
       - run: pytest
+  security:                        # known-vulnerable dependencies and committed secrets (Task 11.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt pip-audit
+      - run: pip-audit -r requirements.txt --progress-spinner off
+      - run: python scripts/scan_secrets.py
+  migrations:                      # the lead database schema, built by Alembic on a real PostgreSQL service
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: ci, POSTGRES_DB: lead_test}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_TEST_URL: postgresql+psycopg://postgres:ci@localhost:5432/lead_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: cd services/lead && LEAD_DATABASE_URL="$POSTGRES_TEST_URL" alembic upgrade head
+      - run: pytest services/lead/tests/test_migrations.py
   php:
     runs-on: ubuntu-latest
     steps:

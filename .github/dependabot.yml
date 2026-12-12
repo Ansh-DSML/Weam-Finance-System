@@ -1,0 +1,18 @@
+# FILE: .github/dependabot.yml
+# DOES: Asks GitHub to open pull requests when a dependency has a new or fixed release (Task 11.2).
+# HOLDS: Weekly checks for the Python packages (requirements.txt), the GitHub Actions used by CI and the Docker base images; security fixes arrive as soon as they are published.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: {interval: weekly, day: monday}
+  - package-ecosystem: docker
+    directory: "/infra/docker"
+    schedule: {interval: weekly, day: monday}

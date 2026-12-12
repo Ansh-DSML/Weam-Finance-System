@@ -9,10 +9,13 @@
 .hero__head{text-align:center;padding:20px var(--gutter) 0;position:relative;z-index:5}
 .hero h1{margin:0 auto;max-width:1240px;font-size:clamp(40px,6vw,80px);line-height:1.02;color:var(--butter)}
 .hero h1 em{color:var(--white);font-style:normal}
-.hero__sub{margin:18px auto 0;max-width:700px;font-size:clamp(16px,1.6vw,20px);line-height:1.5;font-weight:700;color:var(--white)}
+/* 19px+ bold = large text, the only way white on coral (3.9:1) is legal. Never let this clamp go below 19px. */
+.hero__sub{margin:18px auto 0;max-width:700px;font-size:clamp(19px,1.6vw,20px);line-height:1.5;font-weight:700;color:var(--white)}
 
-/* stage = scaled 1440x500 canvas; hero.js sets --k (0..1) from viewport width */
-.hero__stage{position:relative;height:calc(500px * var(--k,1));margin-top:16px}
+/* stage = scaled 1440x500 canvas; hero.js sets --k (0..1) from the width, which scales the scene (a transform never moves anything else) */
+/* The stage height is the same arithmetic as hero.js (k = width/1440 from 720 px up, width/700 below, never above 1) written as padding, which is a share of the WIDTH: the box has its final height
+   on the first paint, so nothing below it jumps when the script runs (that jump was a layout shift of 0.1 at 720 px). */
+.hero__stage{position:relative;height:0;padding-bottom:min(500px,34.7222%);margin-top:16px}
 .hero__scene{position:absolute;left:50%;top:0;width:1440px;height:570px;margin-left:-720px;transform:scale(var(--k,1));transform-origin:50% 0}
 
 /* tiles */
@@ -90,5 +93,5 @@
 .hero__count{font:700 14px var(--font-body);color:var(--wine)}
 .hero .btn{height:58px;padding:0 32px;font-size:18px}
 
-@media(max-width:719px){.pills{display:none}.hero__stage{margin-top:8px}.hero__rain .bill{zoom:.6}}
+@media(max-width:719px){.pills{display:none}.hero__stage{margin-top:8px;padding-bottom:min(500px,71.4286%)}.hero__rain .bill{zoom:.6}}
 @media (prefers-reduced-motion:reduce){.b .tile{animation:none}.fall{display:none}}

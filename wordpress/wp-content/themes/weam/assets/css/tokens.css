@@ -1,9 +1,16 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/css/tokens.css
  * DOES: Defines every design token (colours, fonts, radii, spacing) as CSS custom properties.
- * HOLDS: The Hero v2 coral/butter/white palette, Anton + Montserrat font stacks, radius and
- *       shadow tokens. Loaded first; every other stylesheet reads from it.
+ * HOLDS: Self-hosted @font-face rules (Anton 400, Montserrat 400-800, font-display:swap), the Hero v2
+ *       coral/butter/white palette, font stacks, radius and shadow tokens. Loaded first.
  */
+/* Self-hosted fonts (SIL Open Font License, see assets/fonts/OFL-*.txt). No request ever goes to Google. */
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/anton-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/montserrat-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/montserrat-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/montserrat-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/montserrat-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/montserrat-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   /* palette (from Hero v2 board) */
   --coral:#EE3D50;      /* page background of hero, accent blocks */
@@ -15,6 +22,8 @@
   --wine:#2A0A12;       /* body text, screen background */
   --blush:#FFE9EB;      /* soft section background */
   --flag:#FF9FAB;       /* exception highlight on dark screen */
+  /* hover shades: each keeps the text contrast of the resting state (checked by tests/qa/test_components.py) */
+  --butter-light:#FFF6BF; --coral-dark:#A3162D; --wine-soft:#4A1624;
   /* type */
   --font-display:'Anton',Impact,'Arial Narrow',sans-serif;
   --font-body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;

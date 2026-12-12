@@ -1,38 +1,32 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/integrations.js
- * DOES: Loads the connector catalogue from the integrations service and filters it by category
- *       pills.
- * HOLDS: Fetch of /api/v1/integrations/catalogue, DOM rendering of the logo wall, graceful
- *       fallback to text when a logo file is missing.
+ * DOES: Lets visitors narrow the connector wall by category.
+ * HOLDS: Shows the category buttons (they are hidden until this script runs, because without it they would do nothing), hides and shows the cards the server already
+ *       wrote, keeps the pressed state, and announces how many are shown. It makes no request: the wall is part of the page.
  */
 (function () {
   'use strict';
   var root = document.querySelector('[data-weam-wall]');
   if (!root) return;
-  var base = (window.WEAM && window.WEAM.apiBase) || '/api/v1';
-  var logos = (window.WEAM && window.WEAM.logoBase) || '';
-  var grid = root.querySelector('[data-wall-grid]');
   var pills = root.querySelector('[data-wall-pills]');
-  var all = [], active = 'all';
+  var items = [].slice.call(root.querySelectorAll('[data-wall-grid] > li'));
+  var status = root.querySelector('[data-wall-status]');
+  if (!pills || !items.length) return;
 
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-  function render() {
-    grid.innerHTML = all.filter(function (c) { return active === 'all' || c.category === active; }).map(function (c) {
-      return '<div class="wall__item"><img src="' + logos + '/tools/' + esc(c.slug) + '.svg" alt="" onerror="this.style.display=\'none\'">' +
-        '<b>' + esc(c.name) + '</b><small>' + esc(c.sync_label) + '</small></div>';
-    }).join('');
-  }
-  fetch(base + '/integrations/catalogue').then(function (r) { return r.json(); }).then(function (j) {
-    all = j.items;
-    var cats = ['all'].concat(j.categories.map(function (c) { return c.key; }));
-    var names = { all: 'All' }; j.categories.forEach(function (c) { names[c.key] = c.label; });
-    pills.innerHTML = cats.map(function (k) { return '<button type="button" aria-pressed="' + (k === 'all') + '" data-k="' + esc(k) + '">' + esc(names[k]) + '</button>'; }).join('');
-    pills.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      active = b.getAttribute('data-k');
-      pills.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      render();
+  function show(key, label) {
+    var n = 0;
+    items.forEach(function (li) {
+      var on = key === 'all' || li.getAttribute('data-category') === key;
+      li.hidden = !on;
+      if (on) n++;
     });
-    render();
-  }).catch(function () { grid.textContent = 'Connector list is unavailable right now.'; });
+    if (status) status.textContent = 'Showing ' + n + ' ' + (n === 1 ? 'connector' : 'connectors') + (key === 'all' ? '' : ' in ' + label.replace(/\s*\(\d+\)$/, ''));
+  }
+  pills.hidden = false;
+  pills.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    pills.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    show(b.getAttribute('data-k'), b.textContent);
+  });
 })();

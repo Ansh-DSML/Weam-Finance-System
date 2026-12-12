@@ -1,0 +1,15 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/assets/css/style-guide.css
+ * DOES: Layout helpers used only by the draft style-guide page.
+ * HOLDS: Colour swatch grid and a wrapping row. Loaded only on the style-guide template, never on public pages.
+ */
+.sg__swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:16px}
+.sg__swatch{height:96px;border-radius:var(--r-tile);display:flex;align-items:flex-end;padding:10px;box-shadow:var(--shadow-card);outline:1px solid rgba(42,10,18,.18);outline-offset:-1px}
+.sg__swatch span{background:var(--white);color:var(--wine);font:700 13px var(--font-body);padding:2px 8px;border-radius:var(--r-pill)}
+.sg__row{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.sg h2{margin-top:44px}
+
+/* the sticky bar specimen stays in the flow here, otherwise it would sit on top of the other specimens while you scroll */
+.pbar[data-sg="pbar"]{position:static}
+.consent--specimen{position:static;border-radius:var(--r-card)}
+.consent--specimen h3{font:800 18px var(--font-body);margin:0 0 6px;color:var(--butter);text-transform:none}

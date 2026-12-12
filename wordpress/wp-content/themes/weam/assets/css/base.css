@@ -2,8 +2,8 @@
  * FILE: wordpress/wp-content/themes/weam/assets/css/base.css
  * DOES: Resets, typography, buttons, header/footer and generic section scaffolding shared by
  *       every page.
- * HOLDS: Body defaults, .btn variants (the only two CTA styles), .wrap container, header/footer
- *       layout, focus rings, reduced-motion guard.
+ * HOLDS: Body defaults, .btn variants (the only two CTA styles) with hover/focus/active states, .wrap container, skip link,
+ *       header/footer layout, focus rings that stay visible on every background band, reduced-motion guard.
  */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -16,36 +16,83 @@ h3{font-size:clamp(22px,2.4vw,30px)}
 p{margin:0 0 1em}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Focus: a 3px ring that always contrasts with the surface it sits on (wine on light and coral, butter on wine). Never remove it. */
 :focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+.sec--wine :focus-visible,.site-footer :focus-visible,.calc__out :focus-visible,.on-dark :focus-visible{outline-color:var(--butter)}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:100;background:var(--butter);color:var(--wine);font-weight:800;padding:12px 20px;border-radius:var(--r-pill);text-decoration:none;box-shadow:var(--shadow-card)}
+.skip-link:focus{top:12px}
 
 /* The two CTAs. Never add a third style: the site has exactly two actions. */
 .btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 30px;border-radius:var(--r-pill);font:800 17px var(--font-body);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(110,8,28,.3)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn:focus-visible{outline-offset:4px}
+.btn--book:hover{background:var(--butter-light)}
+.btn--pilot:hover{background:var(--blush)}
+.btn--outline:hover{background:var(--wine);color:var(--butter)}
+/* the outline button is wine ink: on a dark surface it must switch to butter ink or it disappears */
+:is(.sec--wine,.calc__out,.site-footer,.on-dark) .btn--outline{color:var(--butter);border-color:var(--butter)}
+:is(.sec--wine,.calc__out,.site-footer,.on-dark) .btn--outline:hover{background:var(--butter);color:var(--wine)}
 .btn--book{background:var(--butter);color:var(--coral-deep)}
 .btn--pilot{background:var(--white);color:var(--coral-deep)}
 .btn--outline{background:transparent;color:var(--wine);border-color:var(--wine)}
 .btn--sm{height:44px;padding:0 22px;font-size:15px}
 .btn[disabled]{opacity:.7;cursor:progress;transform:none;box-shadow:none}
-.on-light .btn--book{background:var(--coral-deep);color:var(--white)}
-.on-light .btn--pilot{background:var(--wine);color:var(--butter)}
+/* On a light surface (white, blush or butter band, or a white card) the CTAs switch to their light-background colours, as the design doc says.
+   Doing it by selector means a CTA dropped into any card or light band looks right without anyone remembering a class. */
+:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--book{background:var(--coral-deep);color:var(--white)}
+:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--pilot{background:var(--wine);color:var(--butter)}
+:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--book:hover{background:var(--coral-dark)}
+:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--pilot:hover{background:var(--wine-soft)}
 
 /* header */
 .site-header{position:relative;z-index:30;background:var(--coral)}
 .site-header__in{max-width:1344px;margin:0 auto;padding:0 var(--gutter);height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{font:400 36px var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--butter);text-decoration:none}
 .brand img{height:34px;width:auto}
-.nav{display:flex;gap:28px;font-weight:700;font-size:15px}
-.nav a{text-decoration:none;color:var(--white)}
-.nav a:hover{text-decoration:underline}
+/* 19px bold counts as large text, which is what makes white on coral (3.9:1) legal. Do not shrink it. */
+.nav{display:flex;gap:28px;font-weight:700;font-size:19px}
+.nav a{text-decoration:none;color:var(--white);padding:8px 2px}
+.nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
 .site-header__cta{display:flex;gap:10px}
 .site-header--hero .nav{display:none} /* landing hero stays minimal: wordmark + two CTAs */
-@media(max-width:820px){.nav{display:none}.site-header__cta .btn--outline{display:none}}
+.mnav{display:none}
+@media(max-width:820px){
+  .nav{display:none}.site-header__cta .btn--outline{display:none}
+  .site-header__in{gap:10px}
+  .mnav{display:block}
+  .site-header--hero .mnav{display:none}   /* the landing hero stays minimal; the footer carries the links */
+  .mnav summary{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--butter);color:var(--wine);font:700 16px var(--font-body);cursor:pointer;list-style:none}
+  .mnav summary::-webkit-details-marker{display:none}
+  .mnav[open] summary{background:var(--white)}
+  .mnav nav{position:absolute;left:0;right:0;top:100%;z-index:40;display:flex;flex-direction:column;padding:8px var(--gutter) 16px;background:var(--wine)}
+  .mnav nav a{display:flex;align-items:center;min-height:48px;color:var(--butter);font:700 19px var(--font-body);text-decoration:none;border-bottom:1px solid var(--wine-soft)}
+  .mnav nav a:last-child{border-bottom:0}
+}
+@media(max-width:420px){.brand{font-size:30px}.brand img{height:28px}}
 
 /* footer */
 .site-footer{background:var(--wine);color:var(--blush);padding:56px 0 32px}
-.site-footer a{color:var(--butter)}
+.site-footer a{color:var(--butter);text-underline-offset:3px}
+.site-footer a:hover{color:var(--white)}
 .site-footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
 @media(max-width:820px){.site-footer__grid{grid-template-columns:1fr 1fr}}
-.site-footer small{display:block;margin-top:32px;opacity:.7}
+.site-footer__legal{margin:28px 0 0;max-width:70ch;font-size:13px;line-height:1.5;opacity:.8}
+.site-footer small{display:block;margin-top:16px;opacity:.7}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0;background:none;border:0;color:var(--butter);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:var(--white)}
+
+/* usage-counts choice: equal buttons, fixed to the bottom until a choice is made */
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--wine);color:var(--white);box-shadow:0 -6px 24px rgba(42,10,18,.35)}
+.consent[hidden]{display:none}
+.consent__in{max-width:1344px;margin:0 auto;padding:16px var(--gutter);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.consent__text{flex:1 1 420px;max-width:820px}
+.consent h2,.consent h3{font:800 18px var(--font-body);margin:0 0 6px;color:var(--butter);text-transform:none;letter-spacing:0}
+.consent p{margin:0;font-size:15px;line-height:1.5}
+.consent a{color:var(--butter);text-underline-offset:3px}
+.consent__actions{display:flex;gap:12px;flex-wrap:wrap}
+.consent__btn{min-height:44px;width:190px;padding:0 12px;border-radius:999px;border:2px solid var(--butter);background:var(--butter);color:var(--wine);font:800 16px var(--font-body);cursor:pointer}
+.consent__btn:hover{background:var(--white);border-color:var(--white)}
+@media(max-width:520px){.consent__actions{width:100%}.consent__btn{flex:1;width:auto}}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

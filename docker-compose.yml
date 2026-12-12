@@ -17,6 +17,10 @@ services:
     volumes:
       - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./infra/nginx/weam-proxy.conf:/etc/nginx/snippets/weam-proxy.conf:ro
+      - ./infra/nginx/weam-http.conf:/etc/nginx/snippets/weam-http.conf:ro
+      - ./infra/nginx/weam-server.conf:/etc/nginx/snippets/weam-server.conf:ro
+      - ./infra/nginx/weam-headers.conf:/etc/nginx/snippets/weam-headers.conf:ro
+      - ./infra/nginx/weam-php.conf:/etc/nginx/snippets/weam-php.conf:ro
       - wp_html:/var/www/html:ro
     depends_on: [wordpress, lead, calculator, integrations, reconciliation, assistant]
     networks: [backend]

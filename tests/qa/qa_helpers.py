@@ -2,11 +2,13 @@
 FILE: tests/qa/qa_helpers.py
 DOES: Shared helpers for the cross-cutting QA tests (importable as `qa_helpers`).
 HOLDS: ROOT path, repo file walker that skips caches and the virtualenv, small text helpers, a signed-in WordPress session for live tests of draft pages,
-      WP-CLI, and page_data() (the site's page text as PHP itself reads it).
+      WP-CLI, find_php() (the one place that knows where PHP is, so a test never hard-codes a Windows-only path), and page_data() (the site's page text as
+      PHP itself reads it).
 """
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,17 +99,32 @@ def wp_cli(*args: str, check: bool = True) -> str:
     return r.stdout.strip()
 
 
+def find_php() -> str | None:
+    """The PHP command line, or None. `php` on PATH first (a CI runner, Linux, macOS), then the portable copy the no-Docker Windows stack installs.
+
+    This is the only place a test may look for PHP. The portable path exists on the developer's laptop and nowhere else, so a test that used it
+    directly passed on Windows and crashed on the Linux CI runner (the first GitHub Actions run)."""
+    found = shutil.which("php")
+    if found:
+        return found
+    portable = Path.home() / "weam-tools/php/php.exe"
+    return str(portable) if portable.exists() else None
+
+
 def page_data() -> dict[str, dict]:
-    """The words of every inner page from inc/page-data.php, read by PHP itself so a test sees exactly what the site sees."""
+    """The words of every inner page from inc/page-data.php, read by PHP itself so a test sees exactly what the site sees (skips where PHP is not installed)."""
     import json
     import subprocess
 
-    php = Path.home() / "weam-tools/php/php.exe"
+    import pytest
+    php = find_php()
+    if not php:
+        pytest.skip("PHP not installed (needed to read the page words exactly as WordPress does)")
     theme = ROOT / "wordpress/wp-content/themes/weam"
     code = ("define('ABSPATH','x'); function esc_html($s){return $s;} function esc_attr($s){return $s;} function esc_url($s){return $s;} function home_url($p=''){return $p;} "
             "function sanitize_title($s){return $s;} function sanitize_email($s){return $s;} function is_email($s){return true;} function wp_strip_all_tags($s){return $s;} "
             "function add_action(){} function add_filter(){} function register_nav_menus(){} function get_nav_menu_locations(){return [];} "
             "require " + json.dumps((theme / "inc/page-data.php").as_posix()) + "; $o=[]; foreach (['home','platform','solutions','integrations','security','request-a-pilot','book-a-call','case-studies','about','privacy','terms'] as $s) { $o[$s]=weam_page_data($s); } echo json_encode($o);")
-    r = subprocess.run([str(php), "-r", code], capture_output=True, text=True, timeout=30)
+    r = subprocess.run([php, "-r", code], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)

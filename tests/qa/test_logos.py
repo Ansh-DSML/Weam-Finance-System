@@ -10,19 +10,18 @@ import csv
 import json
 import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 import httpx
 import pytest
-from qa_helpers import ROOT, load_script, read
+from qa_helpers import ROOT, find_php, load_script, read
 
 cl = load_script("check_logos")
 probe = load_script("browser_probe")
 THEME = ROOT / "wordpress/wp-content/themes/weam"
 BASE = os.getenv("GATEWAY_URL")
-PHP = shutil.which("php") or str(Path.home() / "weam-tools/php/php.exe")
+PHP = find_php()
 live = pytest.mark.skipif(not BASE, reason="GATEWAY_URL not set")
 SAFE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><path id="a" d="M0 0h10v10z"/></defs><use href="#a" fill="#ee3d50"/></svg>'
 HEADER = "file,vendor,category,hero_tile,status,source_url,licence_or_rule,date_checked,approved_by,notes\n"
@@ -149,7 +148,7 @@ def test_nginx_sandboxes_svg_before_the_generic_static_rule():
 
 
 # ---- PHP lookup -----------------------------------------------------------------------------------------------
-@pytest.mark.skipif(not Path(PHP).exists() and not shutil.which("php"), reason="php not installed")
+@pytest.mark.skipif(not PHP, reason="php not installed")
 def test_php_scan_prefers_svg_then_png_then_webp_and_ignores_the_rest(tmp_path):
     for name in ("a.svg", "a.png", "b.png", "b.webp", "c.webp", "d.txt", "e.svg.bak", ".gitkeep"):
         (tmp_path / name).write_text("x", encoding="utf-8")
@@ -158,7 +157,7 @@ def test_php_scan_prefers_svg_then_png_then_webp_and_ignores_the_rest(tmp_path):
     assert json.loads(out) == {"a": "a.svg", "b": "b.png", "c": "c.webp"}
 
 
-@pytest.mark.skipif(not Path(PHP).exists() and not shutil.which("php"), reason="php not installed")
+@pytest.mark.skipif(not PHP, reason="php not installed")
 def test_php_scan_of_a_missing_folder_is_empty(tmp_path):
     code = "define('ABSPATH',1); require $argv[1]; echo json_encode(weam_scan_logos($argv[2]));"
     out = subprocess.run([PHP, "-r", code, str(THEME / "inc/logo-helper.php"), str(tmp_path / "nope")], capture_output=True, text=True, check=True).stdout

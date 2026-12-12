@@ -14,11 +14,10 @@ import re
 import subprocess
 import time
 import uuid
-from pathlib import Path
 
 import httpx
 import pytest
-from qa_helpers import LEAD_DIRECT, ROOT, load_script, read
+from qa_helpers import LEAD_DIRECT, ROOT, find_php, load_script, read
 from weam_common.security import sign, verify_signature
 
 probe = load_script("browser_probe")
@@ -120,7 +119,7 @@ def test_nginx_gives_the_wordpress_form_route_the_form_rate_limit():
 
 
 # ---- cross-language signature --------------------------------------------------------------------------------------
-PHP = Path.home() / "weam-tools/php/php.exe"
+PHP = find_php()
 PROXY_PHP = ROOT / "wordpress/wp-content/plugins/weam-core/includes/class-weam-rest-proxy.php"
 PHP_HARNESS = r"""<?php
 define('ABSPATH', '/');
@@ -147,12 +146,12 @@ if ($mode === 'sign') {
 
 
 def php_run(tmp_path, mode, body: bytes, secret="s3cret-s3cret-s3cret-s3cret", now=1_800_000_000):
-    if not PHP.exists():
-        pytest.skip("portable PHP not installed")
+    if not PHP:
+        pytest.skip("PHP not installed")
     (tmp_path / "h.php").write_text(PHP_HARNESS, encoding="utf-8")
     (tmp_path / "body.bin").write_bytes(body)
     env = {**os.environ, "T_MODE": mode, "T_BODY": str(tmp_path / "body.bin"), "T_SECRET": secret, "T_NOW": str(now), "T_PROXY": str(PROXY_PHP)}
-    r = subprocess.run([str(PHP), str(tmp_path / "h.php")], env=env, capture_output=True, text=True)
+    r = subprocess.run([PHP, str(tmp_path / "h.php")], env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr + r.stdout
     return json.loads(r.stdout)
 

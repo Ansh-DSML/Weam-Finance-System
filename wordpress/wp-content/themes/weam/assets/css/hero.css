@@ -1,97 +1,178 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/css/hero.css
- * DOES: Styles and keyframes for the Hero v2 'Connect your tools' scene (tiles, bills, monitor,
- *       dashboard, pills).
- * HOLDS: The stage state classes .a/.b/.c/.d/.e that hero.js toggles, plus responsive scaling
- *       via --k and --fall custom properties.
+ * DOES: Styles the home hero as a before and an after on a yellow field.
+ * HOLDS: The layout; the swapping headlines (.hl); the stage with two layers (the royalty statement, and over it the seven tool logos); the Connect button; and the whole sequence in CSS.
+ *       There is no picture: the before is just the tools, floating. Each logo drifts on its own slow path (they never move in step, and they pause when the hero is off screen or the tab is
+ *       hidden). On Connect they shake, fly to the middle of the stage together, and the statement opens from that point like a lens (clip-path), then builds. "See it before" plays it back.
+ *       Every animation lives inside prefers-reduced-motion:no-preference, so with reduced motion nothing moves and the state changes at once. The only thing that repeats is the drift.
+ *       Only opacity, transform, translate, rotate, colour and clip-path move: no layout property is animated. States on .hero: is-before (first paint), is-after (connected), is-back (the
+ *       short way home), is-paused (set by hero.js while off screen). hero-nojs.css shows the finished after state without script.
  */
-.hero{position:relative;overflow:hidden;background:var(--coral);color:var(--wine);padding-bottom:56px}
-.hero__head{text-align:center;padding:20px var(--gutter) 0;position:relative;z-index:5}
-.hero h1{margin:0 auto;max-width:1240px;font-size:clamp(40px,6vw,80px);line-height:1.02;color:var(--butter)}
-.hero h1 em{color:var(--white);font-style:normal}
-/* 19px+ bold = large text, the only way white on coral (3.9:1) is legal. Never let this clamp go below 19px. */
-.hero__sub{margin:18px auto 0;max-width:700px;font-size:clamp(19px,1.6vw,20px);line-height:1.5;font-weight:700;color:var(--white)}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--yellow);color:var(--ink);padding:clamp(40px,6vw,88px) 0 clamp(64px,8vw,120px)}
+.hero__sun{position:absolute;z-index:-1;right:-9%;bottom:-34%;width:min(680px,58vw);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.4)}
+.hero__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,80px);align-items:center}
+.hero__copy{min-width:0}
+.hero h1{font-size:clamp(44px,5.8vw,86px);line-height:1;letter-spacing:-.04em;max-width:9.5em}
+.hero__sub{max-width:33em;margin:var(--s5) 0 0;font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--ink)}
+.hero__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6)}
+.hero__facts{list-style:none;margin:var(--s7) 0 0;padding:var(--s4) 0 0;border-top:1px solid rgba(54,44,20,.28);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);font-size:15px;color:var(--ink)}
+.hero__facts li{position:relative;padding-left:16px}
+.hero__facts li::before{content:"";position:absolute;left:0;top:.58em;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 
-/* stage = scaled 1440x500 canvas; hero.js sets --k (0..1) from the width, which scales the scene (a transform never moves anything else) */
-/* The stage height is the same arithmetic as hero.js (k = width/1440 from 720 px up, width/700 below, never above 1) written as padding, which is a share of the WIDTH: the box has its final height
-   on the first paint, so nothing below it jumps when the script runs (that jump was a layout shift of 0.1 at 720 px). */
-.hero__stage{position:relative;height:0;padding-bottom:min(500px,34.7222%);margin-top:16px}
-.hero__scene{position:absolute;left:50%;top:0;width:1440px;height:570px;margin-left:-720px;transform:scale(var(--k,1));transform-origin:50% 0}
+/* two lines in one place: the before text and the after text share a grid cell and swap by state */
+.hl{display:grid}
+.hl>span{grid-area:1/1;display:block}
+.hl__a{visibility:hidden;opacity:0;transform:translateY(.28em)}
+.hero.is-after .hl__a{visibility:visible;opacity:1;transform:none}
+.hero.is-after .hl__b{visibility:hidden;opacity:0;transform:translateY(-.28em)}
 
-/* tiles */
-.tile{position:absolute;z-index:1;border-radius:var(--r-tile);transform:rotate(var(--r))}
-.tile__in{width:100%;height:100%;border-radius:var(--r-tile);background:var(--white);box-shadow:var(--shadow-card);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px;animation:fl 5s ease-in-out var(--fd) infinite}
-.tile__in img{width:100%;height:100%;object-fit:contain;padding:8px}
-.tile__label{font:600 10px/12px var(--font-body);color:#5B675F;text-align:center;overflow-wrap:anywhere}
-.a .tile{animation:tin .7s cubic-bezier(.2,.8,.2,1) var(--d) both}
-.b .tile{animation:shk .09s linear var(--sd) 9}
-.c .tile{animation:mrg .8s cubic-bezier(.6,0,.9,.4) var(--md) forwards}
-.b .tile__in,.c .tile__in{animation:none}
-@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes tin{from{opacity:0;transform:translateY(-30px) rotate(var(--r))}to{opacity:1;transform:rotate(var(--r))}}
-@keyframes shk{0%,100%{transform:rotate(var(--r)) translateX(0)}25%{transform:rotate(calc(var(--r) + 5deg)) translateX(-12px)}75%{transform:rotate(calc(var(--r) - 5deg)) translateX(12px)}}
-@keyframes mrg{from{opacity:1;transform:rotate(var(--r))}to{opacity:0;transform:translate(var(--mx),var(--my)) rotate(0deg) scale(.12)}}
+/* the stage: the statement underneath, the floating logos over it, the button row below */
+.stage{position:relative;min-width:0}
+.stage__frame{position:relative}
+.hero.is-before .stmt{visibility:hidden;clip-path:circle(0% at 50% 50%)}
+.stage__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);margin-top:var(--s4)}
+.stage__note{margin:0;font-size:16px;line-height:1.35;color:var(--ink);max-width:19em}
+.connect{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex:none;min-height:52px;padding:0 24px 0 18px;border:2px solid var(--ink);border-radius:var(--r-m);background:var(--ink);color:var(--white);font:700 17px var(--font);cursor:pointer}
+.connect:hover{background:var(--white);color:var(--ink)}
+.connect.is-busy{cursor:progress}
+.connect__dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 0 rgba(255,201,12,.6)}
+.hero.is-after .connect{background:transparent;color:var(--ink)}
+.hero.is-after .connect:hover{background:var(--ink);color:var(--white)}
+.hero.is-after .connect__dot{background:var(--ink)}
+.hero.is-after .connect:hover .connect__dot{background:var(--yellow)}
 
-/* desk + monitor */
-.desk{position:absolute;left:170px;top:452px;width:1100px;height:16px;border-radius:8px;background:var(--butter);box-shadow:0 16px 30px rgba(110,8,28,.35);z-index:0}
-.stand{position:absolute;left:675px;top:396px;width:90px;height:56px;background:linear-gradient(90deg,var(--butter-deep),var(--butter),var(--butter-deep));z-index:2}
-.foot{position:absolute;left:600px;top:442px;width:240px;height:12px;border-radius:8px;background:var(--butter-deep);z-index:2}
-.monitor{position:absolute;left:400px;top:10px;width:640px;height:390px;border-radius:24px;background:var(--white);box-shadow:var(--shadow-lift);z-index:3;padding:20px}
-.screen{position:relative;width:600px;height:350px;border-radius:10px;background:var(--wine);overflow:hidden;transition:box-shadow .9s}
-.d .screen{box-shadow:0 0 140px rgba(248,237,160,.55)}
-.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.07) 0 28%,transparent 28%);pointer-events:none;z-index:2}
-.dash{position:absolute;inset:0;color:#F2EDDF;opacity:0;transition:opacity .7s .4s}
-.d .dash{opacity:1}
-.dash__bar{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 14px;border-bottom:1px solid rgba(242,237,223,.12);font:500 11px var(--font-body);letter-spacing:.06em}
-.dash__bar b{color:var(--butter);font-weight:500}.dash__bar i{color:#E2B5BB;font-style:normal}
-.dash__body{display:flex;gap:12px;padding:12px}
-.dash__nav{width:118px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:16px;color:#F5D9DC}
-.dash__nav div{padding:6px 8px}.dash__nav .on{border-radius:8px;background:var(--butter);color:var(--wine);font-weight:700}
-.dash__main{flex:1;min-width:0}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{background:rgba(242,237,223,.07);border-radius:10px;padding:8px 10px}
-.kpi--flag{background:rgba(238,61,80,.40)}
-.kpi b{display:block;font:400 24px/1 var(--font-display)}.kpi--flag b{color:var(--flag)}
-.kpi span{display:block;margin-top:4px;font:400 8px var(--font-body);color:#E2B5BB;letter-spacing:.04em}
-.dash svg{display:block;margin-top:8px;width:100%}
-.feed{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:10px}
-.feed div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:rgba(242,237,223,.06)}
-.feed .flag{background:rgba(238,61,80,.35)}
-.feed .ok{color:var(--butter)}.feed .bad{color:var(--flag)}
-.ask{margin-top:8px;display:flex;align-items:center;gap:8px;border-radius:999px;background:rgba(242,237,223,.08);padding:7px 12px;font-size:10px;color:#E6E1D1}
-.ask i{color:var(--butter);font-style:normal}
+/* the before: only the tools, floating over the stage. No picture, no card behind them. (--hx, --hy) is where they meet. */
+.before{--hx:50;--hy:50;position:absolute;inset:0;z-index:2;container-type:size;pointer-events:none}
+.hero.is-after .before{visibility:hidden}
+.tools{list-style:none;margin:0;padding:0}
+.tool{--d:8s;--w:0s;--fx:12px;--fy:-12px;--gx:-10px;--gy:10px;--sc:1;scale:var(--sc);position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);display:flex;align-items:center;justify-content:center;height:50px;min-width:54px;padding:0 11px;border-radius:12px;background:var(--white);
+  box-shadow:0 0 0 1px rgba(54,44,20,.1),0 14px 28px -10px rgba(54,44,20,.5);outline:3px solid transparent;transform:translate(-50%,-50%) rotate(calc(var(--r) * 1deg))}
+.tool:nth-child(1){--d:7.4s;--w:-1.1s;--fx:16px;--fy:-12px;--gx:-12px;--gy:14px;--sc:.94}
+.tool:nth-child(2){--d:9.2s;--w:-4.3s;--fx:-14px;--fy:-16px;--gx:12px;--gy:-6px;--sc:1.06}
+.tool:nth-child(3){--d:6.6s;--w:-2.6s;--fx:12px;--fy:14px;--gx:-16px;--gy:-10px;--sc:.9}
+.tool:nth-child(4){--d:10.1s;--w:-7.2s;--fx:-10px;--fy:12px;--gx:14px;--gy:16px;--sc:1.12}
+.tool:nth-child(5){--d:8.3s;--w:-5.5s;--fx:18px;--fy:10px;--gx:-14px;--gy:-14px;--sc:1}
+.tool:nth-child(6){--d:7.8s;--w:-3.4s;--fx:-16px;--fy:-8px;--gx:10px;--gy:16px;--sc:.96}
+.tool:nth-child(7){--d:9.7s;--w:-6.1s;--fx:10px;--fy:-16px;--gx:-18px;--gy:8px;--sc:1.04}
+.tool img{height:32px;width:auto;max-width:100px;object-fit:contain}
+.tool span{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
 
-/* bills */
-.hero__rain{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
-.bill{position:absolute;top:0;opacity:0;border-radius:6px;background:linear-gradient(135deg,#8fc58a,#5f9a5d);border:2px solid #3f7a45;box-shadow:inset 0 0 0 4px rgba(255,255,255,.2)}
-.bill::before{content:"$";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 22px var(--font-body);color:#2f6b34}
-.d .fall{animation:bf var(--bd) linear var(--bl) both}
-@keyframes bf{0%{opacity:0;transform:translateY(-120px) rotateZ(var(--r)) rotateX(0)}6%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,1060px)) rotateZ(calc(var(--r) + 200deg)) rotateX(540deg)}}
-.land{position:absolute;z-index:4;opacity:0}
-.land .bill{position:relative;opacity:1;width:92px;height:42px}
-.d .land{animation:fin .5s ease var(--bl) both}
-@keyframes fin{to{opacity:1}}
-.deskpad{position:absolute;z-index:4;background:var(--white);border:1px solid #F2E58C}
+/* the statement (the after) */
+.stmt{--t0:1.5s;clip-path:circle(150% at 50% 50%);position:relative;margin:0;background:var(--card);color:var(--ink);border-radius:var(--r-l);box-shadow:0 36px 70px -34px rgba(54,44,20,.55);overflow:hidden}
+.stmt__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--mist);border-bottom:1px solid var(--gray)}
+.stmt__title{font-weight:700;font-size:16px;letter-spacing:-.015em}
+.stmt__tag{padding:3px 10px;border-radius:var(--r-pill);background:var(--yellow);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.02em}
+.stmt__sources{list-style:none;margin:0;padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--gray)}
+.src{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--gray);border-radius:var(--r-pill);background:var(--white);font-size:13px;font-weight:600}
+.src::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.src img{height:16px;width:auto;max-width:72px;object-fit:contain}
+.stmt__body{position:relative;padding:0 20px}
+.stmt__table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px}
+.stmt__table th,.stmt__table td{text-align:right;padding:0 0 0 8px;border-bottom:1px solid var(--gray);white-space:nowrap}
+.stmt__table th:first-child{text-align:left;padding-left:0;width:19%}
+.stmt__table th:last-child,.stmt__table td:last-child{width:21%}
+.stmt__table thead th{height:40px;font-size:12px;font-weight:650;color:var(--muted)}
+.stmt__table tbody tr{height:56px}
+.stmt__table tbody th{font-weight:650}
+.stmt__table td{font-weight:550;font-variant-numeric:tabular-nums lining-nums}
+.res{display:inline-block;padding:3px 10px;border-radius:var(--r-s);font-size:13px;font-weight:700}
+.res--ok{background:var(--mist);color:var(--ink)}
+.res--gap{background:var(--red-deep);color:var(--white)}
+.row--gap>*{background:var(--red-tint)}
+.row--gap td:nth-child(2){font-weight:700;color:var(--red-deep)}
+.stmt__scan{position:absolute;left:20px;right:20px;top:40px;height:3px;background:var(--yellow);opacity:0;pointer-events:none}
+.stmt__flag{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;padding:14px 20px;background:var(--ink);color:var(--paper);font-size:15px;line-height:1.4}
+.stmt__flag b{color:var(--yellow);font-weight:700}
+.stmt__foot{padding:12px 20px;font-size:13px;line-height:1.4;color:var(--muted)}
 
-/* pills (appear on stage e) */
-.pills{position:absolute;top:120px;display:flex;flex-direction:column;gap:14px;z-index:5}
-.pills--l{left:30px}.pills--r{right:30px;align-items:flex-end}
-.pills .row{display:flex;gap:10px}
-.pill{opacity:0;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:var(--r-pill);font:400 20px var(--font-display);letter-spacing:.04em;text-transform:uppercase}
-.pill::before{content:"\2022";font-size:16px}
-.pill--butter{background:var(--butter);color:var(--coral-deep)}
-.pill--outline{border:2px solid var(--wine);color:var(--wine)}
-.pill--white{background:var(--white);color:var(--coral-deep)}
-.pill--mid{background:var(--coral-mid);color:var(--white)}
-.pill--wine{background:var(--wine);color:var(--butter)}
-.e .pill{animation:pop .6s cubic-bezier(.2,1.4,.4,1) var(--pd) both}
-@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media(max-width:960px){
+  .hero__in{grid-template-columns:1fr}
+  .hero h1{max-width:11em}
+  .stage{max-width:640px}
+  .hero__sun{right:-24%;bottom:-18%;width:min(520px,90vw)}
+}
+@media(max-width:520px){
+  .stmt__bar,.stmt__sources,.stmt__flag,.stmt__foot{padding-left:14px;padding-right:14px}
+  .stmt__body{padding:0 14px}.stmt__scan{left:14px;right:14px}
+  .stmt__table{font-size:13px}.stmt__table th:first-child{width:21%}.stmt__table th:last-child,.stmt__table td:last-child{width:22%}
+  .stmt__table tbody tr{height:52px}
+  .res{padding:2px 6px;font-size:12px}
+  .tool{height:38px;min-width:44px;padding:0 8px;border-radius:10px}.tool img{height:24px;max-width:72px}.tool span{font-size:11px}
+  .stage__bar{flex-direction:column;align-items:stretch}.stage__note{max-width:none}
+}
 
-/* CTA row (below the stage so buttons stay full-size on small screens) */
-.hero__cta{position:relative;z-index:6;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px;margin-top:18px;min-height:58px}
-.hero__cta[hidden]{display:none}
-.hero__count{font:700 14px var(--font-body);color:var(--wine)}
-.hero .btn{height:58px;padding:0 32px;font-size:18px}
+/* ---- the sequence --------------------------------------------------------------------------------------------------------------------------------------------------
+   The logos drift for as long as the hero is on screen, each on its own path (slow: 6 to 10 s a loop).
+   Press Connect (is-after), timings from the press:
+     0.0 to 0.5 s   the logos shake and ring in brown
+     0.6 to 1.8 s   the logos fly to the middle of the stage together and fade into it
+     1.0 to 1.6 s   the old headline lifts away; 1.5 s the new one rises
+     1.3 to 2.4 s   the statement opens from the middle like a lens (clip-path), where the logos met
+     1.5 to 4.4 s   the statement builds (--t0 is where it starts)
+   See it before (is-back) reverses it in about 1.5 s. */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes h-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes h-fade{from{opacity:0}to{opacity:1}}
+  @keyframes h-dot{from{background-color:var(--gray);transform:scale(.55)}to{background-color:var(--yellow);transform:none}}
+  @keyframes h-flag{from{background-color:transparent}to{background-color:var(--red-tint)}}
+  @keyframes h-sun{from{transform:translateY(26%)}to{transform:none}}
+  .hero__sun{animation:h-sun 1.6s var(--ease-out) both}
 
-@media(max-width:719px){.pills{display:none}.hero__stage{margin-top:8px;padding-bottom:min(500px,71.4286%)}.hero__rain .bill{zoom:.6}}
-@media (prefers-reduced-motion:reduce){.b .tile{animation:none}.fall{display:none}}
+  /* headlines */
+  .hl>span{transition:opacity .45s ease,transform .45s var(--ease-out),visibility 0s}
+  .hero.is-after .hl__b{transition:opacity .4s ease 1s,transform .45s ease 1s,visibility 0s 1.45s}
+  .hero.is-after .hl__a{transition:opacity .6s ease 1.5s,transform .7s var(--ease-out) 1.5s,visibility 0s 1.5s}
+  .hero.is-before .hl__b{transition:opacity .5s ease .5s,transform .5s var(--ease-out) .5s,visibility 0s .5s}
+  .hero.is-before .hl__a{transition:opacity .3s ease,transform .3s ease,visibility 0s .3s}
+
+  /* the lens: the statement opens from where the logos meet */
+  .hero.is-after .stmt{transition:clip-path 1.1s var(--ease-io) 1.3s,visibility 0s 1.3s}
+  .hero.is-before .stmt{transition:clip-path .6s var(--ease-out),visibility 0s .6s}
+  .hero.is-after .before{transition:visibility 0s 1.9s}
+
+  /* the logos: drift on their own slow paths all the time (the individual translate and rotate properties, so the centring transform is untouched),
+     shake on Connect, fly to the middle, return on the way back */
+  @keyframes t-float{
+    0%{translate:0 0;rotate:0deg}
+    25%{translate:var(--fx) var(--fy);rotate:3deg}
+    50%{translate:var(--gx) var(--gy);rotate:-3deg}
+    75%{translate:calc(var(--fx) * -.7) calc(var(--gy) * -.8);rotate:2deg}
+    100%{translate:0 0;rotate:0deg}}
+  .hero.is-before:not(.is-back) .tool{animation:t-float var(--d) ease-in-out var(--w) infinite}
+  .hero.is-after .tool{animation:t-float var(--d) ease-in-out var(--w) infinite,t-shake .5s linear both,t-merge .9s cubic-bezier(.55,0,.25,1) calc(.6s + var(--i) * .05s) forwards}
+  @keyframes t-shake{
+    0%{transform:translate(-50%,-50%) rotate(calc(var(--r) * 1deg));outline-color:transparent}
+    20%{transform:translate(calc(-50% - 5px),-50%) rotate(calc(var(--r) * 1deg - 5deg))}
+    40%{transform:translate(calc(-50% + 5px),-50%) rotate(calc(var(--r) * 1deg + 5deg));outline-color:var(--ink)}
+    60%{transform:translate(calc(-50% - 4px),-50%) rotate(calc(var(--r) * 1deg - 4deg))}
+    80%{transform:translate(calc(-50% + 4px),-50%) rotate(calc(var(--r) * 1deg + 3deg))}
+    100%{transform:translate(-50%,-50%) rotate(calc(var(--r) * 1deg));outline-color:var(--ink)}}
+  @keyframes t-merge{
+    0%{opacity:1}
+    75%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-50%) translate(calc((var(--hx) - var(--x)) * 1cqw),calc((var(--hy) - var(--y)) * 1cqh)) scale(.18) rotate(200deg)}}
+  .hero.is-back .tool{animation:t-split .85s cubic-bezier(.2,.8,.2,1) calc(.45s + var(--i) * .05s) backwards}
+  @keyframes t-split{
+    from{opacity:0;transform:translate(-50%,-50%) translate(calc((var(--hx) - var(--x)) * 1cqw),calc((var(--hy) - var(--y)) * 1cqh)) scale(.18) rotate(-200deg)}
+    to{opacity:1}}
+  /* nothing loops while it cannot be seen (off screen, or the tab is hidden). Last, and as specific as the rules above, so the shorthand in them cannot reset it. */
+  .hero.is-paused:not(.is-back) .tool{animation-play-state:paused}
+
+  /* the button: a few pulses to say "press me", then still */
+  .hero.is-before .connect__dot{animation:c-pulse 1.6s ease-out 1s 3}
+  @keyframes c-pulse{0%{box-shadow:0 0 0 0 rgba(255,201,12,.7)}100%{box-shadow:0 0 0 16px rgba(255,201,12,0)}}
+  .connect{transition:background-color var(--dur-fast) ease,border-color var(--dur-fast) ease,color var(--dur-fast) ease,scale var(--dur-press) var(--ease-out)}
+  .connect:active{scale:.96}                                              /* a press you can feel */
+
+  /* the statement */
+  .stmt.is-run .stmt__bar{animation:h-fade .5s var(--ease-out) var(--t0) both}
+  .stmt.is-run .src{animation:h-rise .4s var(--ease-out) both;animation-delay:calc(var(--t0) + .1s + var(--i,0) * .08s)}
+  .stmt.is-run .src::before{animation:h-dot .3s var(--ease-out) both;animation-delay:calc(var(--t0) + .3s + var(--i,0) * .08s)}
+  .stmt.is-run tbody tr{animation:h-fade .45s var(--ease-out) both;animation-delay:calc(var(--t0) + .9s + var(--i,0) * .25s)}
+  .stmt.is-run .stmt__scan{animation:h-scan 1.1s var(--ease-io) calc(var(--t0) + .85s) both}
+  .stmt.is-run .row--gap>*{animation:h-flag .5s ease calc(var(--t0) + 2s) both}
+  .stmt.is-run .stmt__flag{animation:h-rise .5s var(--ease-out) calc(var(--t0) + 2.4s) both}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:520px){
+  @keyframes h-scan{0%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0;transform:translateY(156px)}}
+}

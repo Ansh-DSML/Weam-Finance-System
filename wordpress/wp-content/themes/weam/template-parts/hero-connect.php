@@ -1,82 +1,81 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/hero-connect.php
- * DOES: Prints the Hero v2 scene: title, tool tiles, desk and monitor with dashboard, dollar
- *       bills, signal pills and the two CTAs.
- * HOLDS: Markup only. Data comes from inc/hero-data.php; behaviour from assets/js/hero.js; look
- *       from assets/css/hero.css. Tiles show logos from logos/tools or a text fallback.
+ * DOES: Prints the home hero as a before and an after. Before: seven tool logos floating on the yellow field (no picture), a pain headline and a Connect button.
+ *       After (on press): the logos shake and fly to one point, and the royalty statement opens from that point like a lens and builds on demo data.
+ * HOLDS: Markup only. Data comes from inc/hero-data.php and weam_demo_match(); the look and the sequence from assets/css/hero.css (CSS only); the Connect and "See it before" button,
+ *       the screen-reader messages and the funnel events from assets/js/hero.js. Both calls to action sit in the page flow from the first paint and are never behind the animation.
+ *       Without script a noscript stylesheet (hero-nojs.css) shows the finished after state, so nobody is left with a button that does nothing.
  */
 defined('ABSPATH') || exit;
-$tools = weam_hero_tools();
+$m    = weam_demo_match();
+$usd  = static fn (int $n): string => '$' . number_format($n);
+$rows = weam_hero_rows();
+$src  = weam_hero_sources();
+$sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is owed. The exception goes to its owner.', 'Unit 41', $usd($m['gap']), $usd($m['royalty']));
 ?>
-<section class="hero a" data-weam-hero data-total="<?php echo (int) count($tools); ?>" aria-labelledby="hero-title">
-  <div class="hero__rain" aria-hidden="true">
-    <?php foreach (weam_hero_bills() as $b) : ?>
-      <div class="bill fall" style="left:<?php echo esc_attr($b['l']); ?>%;width:<?php echo (int) $b['w']; ?>px;height:<?php echo (int) round($b['w'] * 0.46); ?>px;--r:<?php echo (int) $b['r']; ?>deg;--bd:<?php echo esc_attr($b['bd']); ?>s;--bl:<?php echo esc_attr($b['bl']); ?>s"></div>
-    <?php endforeach; ?>
-  </div>
-
-  <div class="hero__head">
-    <h1 id="hero-title">Every royalty dollar, <em>accounted for</em> as it happens.</h1>
-    <p class="hero__sub">Weam sits on top of the tools your franchisees already use and reconciles royalties, ad funds and fees as events happen.</p>
-  </div>
-
-  <div class="hero__stage" data-hero-stage aria-hidden="true">     <?php /* the whole scene is illustration; the live region below says what happens */ ?>
-    <div class="hero__scene">
-      <?php foreach ($tools as $t) :
-        $logo = weam_logo_url('tools', $t['slug']); ?>
-        <div class="tile" style="left:<?php echo esc_attr($t['x']); ?>px;top:<?php echo esc_attr($t['y']); ?>px;width:<?php echo (int) $t['s']; ?>px;height:<?php echo (int) $t['s']; ?>px;--r:<?php echo (int) $t['r']; ?>deg;--mx:<?php echo (int) $t['mx']; ?>px;--my:<?php echo (int) $t['my']; ?>px;--d:<?php echo esc_attr($t['d']); ?>s;--sd:<?php echo esc_attr($t['sd']); ?>s;--md:<?php echo esc_attr($t['md']); ?>s;--fd:<?php echo esc_attr($t['fd']); ?>s">
-          <div class="tile__in">
-            <?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="<?php echo esc_attr($t['name']); ?>" loading="eager">
-            <?php else : ?><span class="tile__label"><?php echo esc_html($t['name']); ?></span><?php endif; ?>
-          </div>
-        </div>
-      <?php endforeach; ?>
-
-      <div class="desk"></div><div class="stand"></div><div class="foot"></div>
-      <div class="monitor"><div class="screen">
-        <div class="dash">
-          <div class="dash__bar"><b>&#9679; WEAM &middot; LIVE</b><i>DEMO DATA</i></div>
-          <div class="dash__body">
-            <div class="dash__nav"><div class="on">Royalty engine</div><div>Ad fund</div><div>Franchisee P&amp;L</div><div>Collections</div><div>Unbilled work</div><div>Tax readiness</div></div>
-            <div class="dash__main">
-              <div class="kpis">
-                <div class="kpi"><b>$2.41M</b><span>RECONCILED TODAY</span></div>
-                <div class="kpi"><b>1,284</b><span>UNITS WATCHED</span></div>
-                <div class="kpi kpi--flag"><b>37</b><span>EXCEPTIONS</span></div>
-              </div>
-              <svg viewBox="0 0 420 92" aria-hidden="true"><polygon points="0,70 70,60 140,50 210,40 280,30 350,20 420,10 420,36 350,40 280,46 210,52 140,58 70,64 0,72" fill="rgba(238,61,80,.55)"/><polyline points="0,70 70,60 140,50 210,40 280,30 350,20 420,10" fill="none" stroke="#F8EDA0" stroke-width="2.5"/><polyline points="0,72 70,64 140,58 210,52 280,46 350,40 420,36" fill="none" stroke="#F2EDDF" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg>
-              <div class="feed">
-                <div><span>ServiceTitan &middot; Job #48213 closed</span><span class="ok">&#9679; matched</span></div>
-                <div class="flag"><span>Salesforce &middot; Job closed, no invoice</span><span class="bad">&#9650; flagged</span></div>
-              </div>
-              <div class="ask"><i>&#10022;</i>Which units reported below their deposits?</div>
-            </div>
-          </div>
-        </div>
-      </div></div>
-
-      <div class="deskpad" style="left:530px;top:440px;width:380px;height:16px;border-radius:8px"></div>
-      <div class="deskpad" style="left:960px;top:438px;width:40px;height:20px;border-radius:12px"></div>
-      <?php foreach (weam_hero_landed() as $l) : ?>
-        <div class="land" style="left:<?php echo (int) $l['x']; ?>px;top:<?php echo (int) $l['y']; ?>px;--bl:<?php echo esc_attr($l['bl']); ?>s"><div class="bill" style="transform:perspective(500px) rotateX(66deg) rotateZ(<?php echo (int) $l['rz']; ?>deg)"></div></div>
-      <?php endforeach; ?>
-
-      <?php foreach (weam_hero_pills() as $side => $rows) : ?>
-        <div class="pills pills--<?php echo $side === 'left' ? 'l' : 'r'; ?>" aria-hidden="true">
-          <?php foreach ($rows as $row) : ?><div class="row">
-            <?php foreach ($row as $p) : ?><span class="pill pill--<?php echo esc_attr($p[1]); ?>" style="--pd:<?php echo esc_attr($p[2]); ?>s"><?php echo esc_html($p[0]); ?></span><?php endforeach; ?>
-          </div><?php endforeach; ?>
-        </div>
-      <?php endforeach; ?>
+<section class="hero is-before" data-weam-hero aria-labelledby="hero-title">
+  <noscript><link rel="stylesheet" href="<?php echo esc_url(get_theme_file_uri('assets/css/hero-nojs.css') . '?ver=' . weam_asset_ver('css/hero-nojs.css')); ?>"></noscript>
+  <span class="hero__sun" aria-hidden="true"></span>
+  <div class="wrap hero__in">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hl"><span class="hl__b">Seven tools. No two numbers agree.</span> <span class="hl__a">Stop losing royalty you never see.</span></h1>
+      <p class="hero__sub hl"><span class="hl__b">Your job system, your books and your bank each tell a different story, and the royalty gap hides in between. Press connect and watch them line up.</span> <span class="hl__a">weam|FinanceOS is a finance service for franchise and multi-location brands. We connect the tools you already run, match every location to its bank deposits and give each gap a named owner.</span></p>
+      <div class="hero__cta"><?php weam_ctas('hero'); ?></div>
+      <ul class="hero__facts">
+        <li>Read-only connections</li>
+        <li>Every gap gets an owner</li>
+        <li>People approve the money</li>
+      </ul>
     </div>
-  </div>
 
-  <div class="hero__cta" data-hero-connect>
-    <button type="button" class="btn btn--book" data-hero-go><span data-hero-label>Connect your tools</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <span class="hero__count" aria-hidden="true"><span data-hero-count>0</span> of <?php echo (int) count($tools); ?> connected</span>
+    <div class="stage" data-hero-stage>
+      <div class="stage__frame">
+      <figure class="stmt" data-hero-console data-summary="<?php echo esc_attr($sum); ?>">
+        <div class="stmt__bar"><span class="stmt__title">Royalty match, three ways</span><span class="stmt__tag">DEMO DATA</span></div>
+        <ul class="stmt__sources" aria-label="Tools read in this example">
+          <?php foreach ($src as $i => $t) :
+              $logo = weam_logo_url('tools', $t['slug']); ?>
+            <li class="src" style="--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="<?php echo esc_attr($t['name']); ?>" height="16" loading="eager"><?php else : ?><?php echo esc_html($t['name']); ?><?php endif; ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <div class="stmt__body">
+          <span class="stmt__scan" aria-hidden="true"></span>
+          <table class="stmt__table">
+            <caption class="sr-only">Reported, recorded and deposited sales for three units, with the result of the match</caption>
+            <thead><tr><th scope="col">Unit</th><th scope="col">Reported</th><th scope="col">Recorded</th><th scope="col">Deposited</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <?php foreach ($rows as $i => $r) : $gap = $r['gap'] > 0; ?>
+                <tr style="--i:<?php echo (int) $i; ?>"<?php echo $gap ? ' class="row--gap"' : ''; ?>>
+                  <th scope="row"><?php echo esc_html($r['unit']); ?></th>
+                  <td><?php echo esc_html($usd($r['reported'])); ?></td>
+                  <td><?php echo esc_html($usd($r['recorded'])); ?></td>
+                  <td><?php echo esc_html($usd($r['deposits'])); ?></td>
+                  <td><span class="res res--<?php echo $gap ? 'gap' : 'ok'; ?>"><?php echo $gap ? 'Gap' : 'Matched'; ?></span></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+        <p class="stmt__flag"><b><?php echo esc_html($usd($m['gap'])); ?> unreported at Unit 41.</b> <span>Royalty owed at 6%: <?php echo esc_html($usd($m['royalty'])); ?>. Sent to its owner.</span></p>
+        <figcaption class="stmt__foot">Reported by the franchisee, recorded in the job system, deposited at the bank. Made-up figures.</figcaption>
+      </figure>
+
+      <div class="before" data-hero-before>
+        <ul class="tools" aria-hidden="true">
+          <?php foreach ($src as $i => $t) :
+              $logo = weam_logo_url('tools', $t['slug']); ?>
+            <li class="tool" style="--x:<?php echo (int) $t['x']; ?>;--y:<?php echo (int) $t['y']; ?>;--r:<?php echo (int) $t['r']; ?>;--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="" height="30" loading="eager"><?php else : ?><span><?php echo esc_html($t['name']); ?></span><?php endif; ?></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+      </div>
+
+      <div class="stage__bar">
+        <p class="stage__note hl"><span class="hl__b">Seven tools, seven versions of the truth.</span> <span class="hl__a">One match. Every gap has an owner.</span></p>
+        <button type="button" class="connect" data-hero-connect><span class="connect__dot" aria-hidden="true"></span><span data-hero-label>Connect your tools</span></button>
+      </div>
+    </div>
     <span class="sr-only" role="status" aria-live="polite" data-hero-announce></span>
   </div>
-  <div class="hero__cta" data-hero-ctas hidden><?php weam_ctas('hero'); ?></div>
 </section>

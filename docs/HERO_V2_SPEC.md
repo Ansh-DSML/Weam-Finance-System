@@ -1,68 +1,96 @@
-# Hero v2 specification
+# Hero specification (before, Connect, after)
 
-Source of truth for visuals: the **Hero v2** board on the design canvas. Production code: `template-parts/hero-connect.php`, `assets/css/hero.css`, `assets/js/hero.js`, data in `inc/hero-data.php`.
+FILE: docs/HERO_V2_SPEC.md
+DOES: Says what the home hero is, how it moves, how it behaves for every kind of visitor, and how it is tested.
+HOLDS: The concept, the two states, the sequence timings, the events, the accessibility rules, the responsive rules, and the acceptance checklist.
 
-## Scene
+Production code: `template-parts/hero-connect.php`, `assets/css/hero.css` (plus `hero-nojs.css` inside a noscript tag), `assets/js/hero.js`, data in `inc/hero-data.php`. There is no picture (the owner removed the illustration of the tired finance manager). This replaces the earlier "statement only" hero (a Replay button) and, before it, the animated PC scene.
 
-Coral page, butter desk, white monitor with a dark screen, **24 tool tiles** scattered chaotically on both sides, a title and subtitle above, one button below.
+## Concept
 
-## Stages (one run per page load)
+The product's one idea is that a finance team sees several systems that should agree and finds the place where they do not. The hero tells it as a **before and an after**, and the visitor makes the change happen.
 
-| Stage | Class on `.hero` | Trigger | Time after click | What happens |
-|---|---|---|---|---|
-| 0 | `a` | page load | n/a | Tiles drop in and float. Screen is dark. Button reads *Connect your tools*, counter `0 of 24 connected` |
-| 1 | `a b` | click | 0 ms | Tiles shake left/right (rotate +-5deg, 12 px), button disabled, label *Connecting...* |
-| 2 | `a b c` | | 900 ms | Tiles shrink and fly behind the screen, counter ticks up every 38 ms to 24 |
-| 3 | `a b c d` | | 1800 ms | Screen lights up (dashboard fades in, butter glow), dollar bills shower once, landed bills settle on the desk, label *Connected* |
-| 4 | `a b c d e` | | 2700 ms | Signal pills pop in (100-550 ms stagger) and the button row is replaced by the two CTAs |
+* **Before (first paint).** No picture: only seven tool logos (ServiceTitan, QuickBooks, Xero, Sage Intacct, NetSuite, Housecall Pro, Jobber) floating on the yellow field, scattered so they look random, each tilted a little and a slightly different size. The headline is the pain: "Seven tools. No two numbers agree." A **Connect your tools** button sits under the stage.
+* **After (on press).** The logos shake, then fly to the middle of the stage together, the royalty statement opens from that point like a lens, and the headline becomes "Stop losing royalty you never see." The button becomes **See it before**, which plays the way back.
 
-**There is no replay.** A browser refresh is the only reset. This was a product decision: the Replay button was removed from the design.
+Connect is a demo control. It is not a third call to action: the two real calls to action (Book a call, Request a pilot) are in the page flow from the first paint in both states.
 
-## Responsive
+Layout at 1440 px: a yellow field with a pale sun rising behind the stage (no grid, no map, no link line). Left column: the headline (before or after), one sentence, the two calls to action, three facts. Right column: the stage (the floating logos over the statement) and the button row.
 
-* Scene is a fixed 1440 px canvas scaled by `--k = viewport / 1440` (min 0.5 at 720 px).
-* Below 720 px: scale = viewport / 700 so the monitor fills the width, side tiles are clipped, pills hidden, falling bills drawn at 60% size.
-* CTA row sits outside the scaled scene so buttons keep full size and tap targets (58 px).
-* `--fall` (JS) = hero height + 140 px so bills always exit the bottom.
+## The statement (demo data, always labelled)
+
+| Part | Content |
+|---|---|
+| Title bar | "Royalty match, three ways" and the tag DEMO DATA |
+| Source chips | The same seven tools (a logo if one exists, otherwise the name) |
+| Table | Unit 12: reported, recorded and deposited all $92,400, Matched. Unit 41: reported $184,200, recorded $196,850, deposited $196,850, Gap. Unit 77: all $148,650, Matched. |
+| Flag bar | "$12,650 unreported at Unit 41." and "Royalty owed at 6%: $759. Sent to its owner." |
+| Caption | "Reported by the franchisee, recorded in the job system, deposited at the bank. Made-up figures." |
+
+The Unit 41 figures come from `weam_demo_match()`; the arithmetic is 196,850 - 184,200 = 12,650 and 6 percent of that is 759. Rows 35 and 36 of `docs/CLAIMS_REGISTER.md` record them as demo data. The floating logos and the line "Seven tools. No two numbers agree." make no claim about any customer.
+
+## Sequence (pure CSS, timings from the press of Connect)
+
+| Time | What happens |
+|---|---|
+| 0.0 to 0.5 s | The logos shake and ring in brown. |
+| 0.6 to 1.8 s | The logos fly to the middle of the stage together and fade into it. |
+| 1.0 to 1.6 s | The old headline lifts away; at 1.5 s the new one rises. |
+| 1.3 to 2.4 s | The statement opens from the middle like a lens (a circular clip-path), where the logos met. |
+| 1.5 to 4.4 s | The statement builds: chips, three rows with a scan line, the Unit 41 highlight, then the flag bar. |
+
+"See it before" reverses it in about 1.5 s. Before the press, and on the way back, the logos **float**: each one drifts on its own slow path (6 to 10 s a loop, at most 20 px, a different speed and start point for every logo, so they never move in step). That drift is the only thing that repeats, it exists only for visitors who allow motion, and it pauses while the hero is off screen or the browser tab is hidden (`hero.js` sets `is-paused`). Pressing Connect or See it before scales down slightly under the finger (`.96`).
+
+The animations exist only inside `@media (prefers-reduced-motion: no-preference)` and move only transform, translate, rotate, scale, opacity, colour and clip-path. No layout property is animated. A visitor who asked for less motion gets the same states, swapped at once.
+
+## Script
+
+`hero.js` adds no content and hides nothing. It pauses the drift out of sight, and it swaps the state classes (`is-before`, `is-after`, and `is-back` for the short way home), restarts the statement run, changes the button label, announces to a single polite live region, and dispatches two events:
+
+* `weam:connect-click`: on every press of Connect (and of See it before). This is the original meaning of the event, so the funnel report and `tracking.js` need no change.
+* `weam:hero-complete`: once, when the first run ends (at once under reduced motion).
+
+The button uses `aria-disabled` while it works (not `disabled`), so keyboard focus is never lost, and a second press is ignored.
+
+Without script, a `<noscript>` stylesheet (`hero-nojs.css`) shows the finished after state, so nobody is left with a button that does nothing.
 
 ## Accessibility
 
-* Button is a real `<button>`; counter is `aria-live="polite"`.
-* Bills, pills and desk are `aria-hidden`.
-* `prefers-reduced-motion`: no shake, no falling bills; the stages still advance so the end state is reached.
-* Text on coral: white is 3.9:1, so only large or bold text (title, 20 px / 700 subtitle) uses it; small text uses wine `#2A0A12` (4.7:1). Button text on butter is `#C21F37` (5.0:1).
+* The statement is a real `<table>` with a caption and column and row headers. The sun and the floating logos are `aria-hidden`; there is no picture to describe.
+* One polite live region says "Connecting your tools.", then "Demo result: Unit 41 has a gap of $12,650. At a 6 percent royalty, $759 is owed. The exception goes to its owner.", and on the way back "Back to the before."
+* Connect is a real `<button>`. The two calls to action are links in the page flow, before the stage, first in tab order after the header.
+* Text on the yellow field: the subtitle is 18 px or larger and 8.9:1 (brown on yellow); all pairs are asserted in `test_components.py`.
 
-## Performance budget
+## Responsive
 
-CSS animations only (transform and opacity). 36 bills + 24 tiles. No images unless logos exist: each logo <= 10 KB SVG. Target LCP < 2.0 s on mid-range mobile; the hero text is the LCP element.
+* Two columns above 960 px, one below. The logos are placed in container units (`cqw`, `cqh`), so they meet in the middle at every width.
+* The statement stays a table with fixed layout; at 520 px or less its type drops to 13 px, so nothing scrolls sideways.
+* Both calls to action are 48 px high and inside the first screen of a phone (390 x 844).
 
-## Logos
+## Performance
 
-Drop `logos/tools/<slug>.svg` (names in `logos/tools.txt`). Until a file exists the tile shows the tool name. `logos/company/weam.svg` replaces the text wordmark in the header automatically.
+CSS only, and no hero image to download: the first paint is the headline, the seven small logo files and the preloaded fonts. The drift is seven compositor-only animations that pause out of sight. No animation library, no layout animation.
 
-## Demo data on the screen
+## Acceptance checklist
 
-`$2.41M`, `1,284`, `37`, the two feed rows and the question are **demo values** and the screen is labelled `DEMO DATA`. Keep that label.
+Automated = asserted by `tests/qa/test_hero.py` (static checks always; live checks with the stack up and `GATEWAY_URL=http://localhost:8080`). Human = needs a person or a device.
 
-
-## Acceptance checklist (Phase 2)
-
-Automated = asserted by `tests/qa/test_hero.py` (run with the stack up: `GATEWAY_URL=http://localhost:8080`). Human = needs a person or a device.
-
-- [x] 24 tiles, unique, inside the scene, none covering the monitor, each merging into the screen area (automated)
-- [x] Five stages at 0 / 900 / 1800 / 2700 ms, +-250 ms (automated, real Chrome)
-- [x] No replay: button disabled on click, hidden after the run, forced clicks ignored, reload resets (automated)
-- [x] `prefers-reduced-motion`: no bills drawn, tile animations about 0 ms, end state still reached (automated)
-- [x] Screen reader: illustration `aria-hidden`, counter not live, one polite status that speaks twice (start, end), real `<button>`, one `h1` (automated)
-- [x] Keyboard only: Tab to the button, Enter, focus lands on *Book a call* when the row swaps (automated)
-- [x] No sideways scroll at 320, 390, 720, 768, 1024, 1280, 1440 px; subtitle stays large text; contrast of all non-illustration text passes AA (automated)
-- [x] 390x844: both CTAs visible without scrolling after the sequence (automated)
-- [x] Events: `hero_view`, `connect_click`, `hero_complete`, `cta_click`, `lead_submitted` carry one anonymous session id and are counted by the funnel report (automated, end to end)
-- [ ] Side-by-side comparison with the Hero v2 board at 1440 / 1280 / 1024, tile padding with real logos (HUMAN: design, needs the logos from Task 1.2)
+- [x] Seven distinct tools scattered on the stage, none touching, three units, exactly one gap; arithmetic and the claims register agree (automated)
+- [x] One h1 with a short line for each state, one polite live region, a real table, the sun hidden from screen readers, calls to action in the page flow before the stage (automated)
+- [x] There is no picture, map, ring or grid; the logos are decoration (automated)
+- [x] Animations only inside the no-preference query, nothing infinite, no layout property animated, the button waits as long as the last step (automated)
+- [x] Script: one click handler, one run at a time, `aria-disabled`, both events, nothing hidden (automated)
+- [x] A noscript stylesheet shows the after state (automated)
+- [x] Reduced motion swaps at once (automated, live); Connect cannot be pressed twice and See it before plays the way back (live)
+- [x] Keyboard reaches Book a call, Request a pilot and Connect without a trap (live)
+- [x] No sideways scroll at 320, 390, 720, 768, 1024, 1280, 1440 px; contrast passes (live)
+- [x] Events carry one anonymous session id and are counted by the funnel report (automated, end to end, live)
+- [ ] Watch the whole sequence at 1440, 1280, 1024, 768 and 390 px: do the logos meet in the middle and does the lens open from where they meet? (HUMAN: no browser was available when it was built, so it has not been seen by eye)
 - [ ] One real iPhone and one mid-range Android (HUMAN)
-- [ ] Manual screen-reader pass with NVDA or VoiceOver (HUMAN; the automated checks cover the markup, not the spoken result)
-- [ ] Lighthouse mobile performance >= 85 on `/` (Task 12.2)
+- [ ] Manual screen-reader pass with NVDA or VoiceOver (HUMAN)
+- [ ] Lighthouse mobile performance of 85 or more on `/` (Task 12.2)
 
 ## Funnel and events
+
 
 `hero_view` (hero at least half visible, once) -> `connect_click` -> `hero_complete` -> `cta_click` -> `lead_submitted`. Each event carries `sid`, a random 24-character id kept in `sessionStorage` for the tab (not a cookie, not an identity). A session counts at a step only if it also did every earlier step (`GET /api/v1/leads/admin/funnel?days=7`, internal key). Event names are an allow-list in `services/lead/lead_service/schemas.py`. Gate analytics behind the consent decision when Task 10.3 lands.

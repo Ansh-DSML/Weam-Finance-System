@@ -1,98 +1,32 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/inc/hero-data.php
- * DOES: Holds the data that drives the Hero v2 scene so the template stays small and the layout
- *       is editable in one place.
- * HOLDS: 24 tool tiles (position, size, rotation, merge target, delays), 36 falling bills, 7
- *       landed bills and the 10 signal pills, copied from the approved canvas board.
+ * DOES: Holds the data behind the home hero: the seven tools that float in the before state and the three demo rows of the royalty match.
+ * HOLDS: weam_hero_sources() (seven tools, each with its starting place on the stage; a logo is shown when the file exists, otherwise the name) and weam_hero_rows() (Unit 12 and Unit 77 balance,
+ *       Unit 41 is the demo gap taken from weam_demo_match() so the hero and the claims register carry the same numbers). All figures are made up and labelled so on the page.
  */
 defined('ABSPATH') || exit;
 
-function weam_hero_tools(): array {
+function weam_hero_sources(): array {
+ // The seven tools the owner supplied logos for. They float on the stage and, on Connect, fly to its centre (50, 50), where the statement opens; the order sets the stagger.
+ // x and y are percentages of the stage, scattered so no two are near each other and none sits on the edge; r is the tilt in degrees.
  return [
-  ['slug'=>'gusto','name'=>'Gusto','x'=>6.0,'y'=>-2.0,'s'=>96,'r'=>-15,'mx'=>666,'my'=>159,'d'=>0.0,'sd'=>0.05,'md'=>0.01,'fd'=>-3.0],
-  ['slug'=>'slack','name'=>'Slack','x'=>122.0,'y'=>22.0,'s'=>88,'r'=>-6,'mx'=>554,'my'=>139,'d'=>0.04,'sd'=>0.04,'md'=>0.09,'fd'=>-2.5],
-  ['slug'=>'zapier','name'=>'Zapier','x'=>217.0,'y'=>23.0,'s'=>104,'r'=>-1,'mx'=>451,'my'=>130,'d'=>0.07,'sd'=>0.03,'md'=>0.14,'fd'=>-4.7],
-  ['slug'=>'jobber','name'=>'Jobber','x'=>8.0,'y'=>119.0,'s'=>64,'r'=>-4,'mx'=>680,'my'=>54,'d'=>0.11,'sd'=>0.0,'md'=>0.03,'fd'=>-2.8],
-  ['slug'=>'axiscare','name'=>'AxisCare','x'=>127.0,'y'=>105.0,'s'=>64,'r'=>0,'mx'=>561,'my'=>68,'d'=>0.14,'sd'=>0.06,'md'=>0.09,'fd'=>-4.2],
-  ['slug'=>'salesforce','name'=>'Salesforce','x'=>225.0,'y'=>112.0,'s'=>64,'r'=>-15,'mx'=>463,'my'=>61,'d'=>0.18,'sd'=>0.06,'md'=>0.14,'fd'=>-2.0],
-  ['slug'=>'quickbooks','name'=>'QuickBooks','x'=>28.0,'y'=>216.0,'s'=>64,'r'=>-1,'mx'=>660,'my'=>-43,'d'=>0.21,'sd'=>0.02,'md'=>0.04,'fd'=>-0.1],
-  ['slug'=>'adp','name'=>'ADP','x'=>109.0,'y'=>212.0,'s'=>88,'r'=>-3,'mx'=>567,'my'=>-51,'d'=>0.25,'sd'=>0.0,'md'=>0.1,'fd'=>-2.3],
-  ['slug'=>'fieldedge','name'=>'FieldEdge','x'=>223.0,'y'=>216.0,'s'=>88,'r'=>10,'mx'=>453,'my'=>-55,'d'=>0.28,'sd'=>0.06,'md'=>0.15,'fd'=>-3.8],
-  ['slug'=>'netsuite','name'=>'NetSuite','x'=>16.0,'y'=>316.0,'s'=>88,'r'=>7,'mx'=>660,'my'=>-155,'d'=>0.32,'sd'=>0.01,'md'=>0.03,'fd'=>-1.3],
-  ['slug'=>'housecall-pro','name'=>'Housecall Pro','x'=>121.0,'y'=>310.0,'s'=>96,'r'=>-5,'mx'=>551,'my'=>-153,'d'=>0.35,'sd'=>0.06,'md'=>0.07,'fd'=>-3.0],
-  ['slug'=>'servicetitan','name'=>'ServiceTitan','x'=>218.0,'y'=>311.0,'s'=>96,'r'=>-9,'mx'=>454,'my'=>-154,'d'=>0.39,'sd'=>0.02,'md'=>0.12,'fd'=>-3.9],
-  ['slug'=>'paychex','name'=>'Paychex','x'=>1070.0,'y'=>18.0,'s'=>80,'r'=>-14,'mx'=>-390,'my'=>147,'d'=>0.42,'sd'=>0.01,'md'=>0.15,'fd'=>-3.2],
-  ['slug'=>'hubspot','name'=>'HubSpot','x'=>1200.0,'y'=>17.0,'s'=>64,'r'=>5,'mx'=>-512,'my'=>156,'d'=>0.46,'sd'=>0.01,'md'=>0.11,'fd'=>-2.9],
-  ['slug'=>'franconnect','name'=>'FranConnect','x'=>1280.0,'y'=>18.0,'s'=>96,'r'=>-7,'mx'=>-608,'my'=>139,'d'=>0.49,'sd'=>0.02,'md'=>0.07,'fd'=>-1.1],
-  ['slug'=>'podium','name'=>'Podium','x'=>1067.0,'y'=>111.0,'s'=>96,'r'=>-8,'mx'=>-395,'my'=>46,'d'=>0.53,'sd'=>0.06,'md'=>0.19,'fd'=>-1.0],
-  ['slug'=>'xero','name'=>'Xero','x'=>1192.0,'y'=>104.0,'s'=>88,'r'=>8,'mx'=>-516,'my'=>57,'d'=>0.56,'sd'=>0.01,'md'=>0.09,'fd'=>-2.6],
-  ['slug'=>'sage-intacct','name'=>'Sage Intacct','x'=>1287.0,'y'=>124.0,'s'=>80,'r'=>-2,'mx'=>-607,'my'=>41,'d'=>0.6,'sd'=>0.05,'md'=>0.07,'fd'=>-2.5],
-  ['slug'=>'docusign','name'=>'DocuSign','x'=>1063.0,'y'=>208.0,'s'=>96,'r'=>-10,'mx'=>-391,'my'=>-51,'d'=>0.63,'sd'=>0.03,'md'=>0.16,'fd'=>-4.3],
-  ['slug'=>'birdeye','name'=>'Birdeye','x'=>1166.0,'y'=>221.0,'s'=>96,'r'=>-5,'mx'=>-494,'my'=>-64,'d'=>0.67,'sd'=>0.01,'md'=>0.15,'fd'=>-0.1],
-  ['slug'=>'celigo','name'=>'Celigo','x'=>1298.0,'y'=>232.0,'s'=>80,'r'=>-3,'mx'=>-618,'my'=>-67,'d'=>0.7,'sd'=>0.01,'md'=>0.04,'fd'=>-1.8],
-  ['slug'=>'google-ads','name'=>'Google Ads','x'=>1060.0,'y'=>314.0,'s'=>96,'r'=>5,'mx'=>-388,'my'=>-157,'d'=>0.74,'sd'=>0.03,'md'=>0.15,'fd'=>-1.7],
-  ['slug'=>'power-bi','name'=>'Power BI','x'=>1195.0,'y'=>317.0,'s'=>104,'r'=>-16,'mx'=>-527,'my'=>-164,'d'=>0.77,'sd'=>0.03,'md'=>0.12,'fd'=>-1.8],
-  ['slug'=>'stripe','name'=>'Stripe','x'=>1274.0,'y'=>310.0,'s'=>80,'r'=>-14,'mx'=>-594,'my'=>-145,'d'=>0.81,'sd'=>0.04,'md'=>0.07,'fd'=>-1.6],
+  ['slug'=>'servicetitan','name'=>'ServiceTitan','x'=>20,'y'=>18,'r'=>-6],
+  ['slug'=>'quickbooks','name'=>'QuickBooks','x'=>56,'y'=>12,'r'=>4],
+  ['slug'=>'xero','name'=>'Xero','x'=>84,'y'=>30,'r'=>7],
+  ['slug'=>'sage-intacct','name'=>'Sage Intacct','x'=>36,'y'=>46,'r'=>-4],
+  ['slug'=>'netsuite','name'=>'NetSuite','x'=>72,'y'=>58,'r'=>-5],
+  ['slug'=>'housecall-pro','name'=>'Housecall Pro','x'=>16,'y'=>76,'r'=>5],
+  ['slug'=>'jobber','name'=>'Jobber','x'=>50,'y'=>86,'r'=>-7],
  ];
 }
 
-function weam_hero_bills(): array {
- return [
-  ['l'=>7.2,'w'=>74,'r'=>29,'bd'=>2.8,'bl'=>0.1],
-  ['l'=>76.2,'w'=>78,'r'=>3,'bd'=>2.8,'bl'=>1.3],
-  ['l'=>83.6,'w'=>74,'r'=>13,'bd'=>3.5,'bl'=>0.1],
-  ['l'=>55.0,'w'=>101,'r'=>39,'bd'=>3.2,'bl'=>0.7],
-  ['l'=>58.5,'w'=>70,'r'=>-30,'bd'=>2.5,'bl'=>0.2],
-  ['l'=>84.5,'w'=>86,'r'=>2,'bd'=>2.9,'bl'=>1.4],
-  ['l'=>43.9,'w'=>107,'r'=>19,'bd'=>3.4,'bl'=>0.2],
-  ['l'=>2.9,'w'=>102,'r'=>36,'bd'=>2.5,'bl'=>0.0],
-  ['l'=>47.7,'w'=>77,'r'=>38,'bd'=>3.2,'bl'=>0.9],
-  ['l'=>35.3,'w'=>70,'r'=>-22,'bd'=>3.2,'bl'=>0.4],
-  ['l'=>72.4,'w'=>80,'r'=>3,'bd'=>3.2,'bl'=>0.8],
-  ['l'=>31.4,'w'=>85,'r'=>-8,'bd'=>2.6,'bl'=>0.8],
-  ['l'=>84.5,'w'=>82,'r'=>9,'bd'=>2.7,'bl'=>1.7],
-  ['l'=>13.1,'w'=>83,'r'=>23,'bd'=>2.8,'bl'=>1.7],
-  ['l'=>68.3,'w'=>72,'r'=>-5,'bd'=>3.4,'bl'=>0.2],
-  ['l'=>26.4,'w'=>100,'r'=>-13,'bd'=>3.4,'bl'=>0.7],
-  ['l'=>47.4,'w'=>103,'r'=>0,'bd'=>3.3,'bl'=>1.6],
-  ['l'=>43.4,'w'=>109,'r'=>-31,'bd'=>3.4,'bl'=>0.5],
-  ['l'=>4.0,'w'=>108,'r'=>-5,'bd'=>3.1,'bl'=>0.6],
-  ['l'=>1.8,'w'=>106,'r'=>-23,'bd'=>2.9,'bl'=>0.4],
-  ['l'=>22.8,'w'=>87,'r'=>-22,'bd'=>3.4,'bl'=>1.9],
-  ['l'=>42.9,'w'=>77,'r'=>40,'bd'=>3.0,'bl'=>1.2],
-  ['l'=>92.0,'w'=>93,'r'=>-15,'bd'=>2.6,'bl'=>0.9],
-  ['l'=>68.6,'w'=>81,'r'=>20,'bd'=>3.0,'bl'=>0.1],
-  ['l'=>26.1,'w'=>84,'r'=>4,'bd'=>3.0,'bl'=>1.8],
-  ['l'=>59.0,'w'=>102,'r'=>-20,'bd'=>2.9,'bl'=>1.5],
-  ['l'=>8.4,'w'=>84,'r'=>9,'bd'=>2.6,'bl'=>0.9],
-  ['l'=>85.2,'w'=>110,'r'=>-40,'bd'=>2.9,'bl'=>1.1],
-  ['l'=>76.5,'w'=>102,'r'=>3,'bd'=>3.0,'bl'=>1.2],
-  ['l'=>9.5,'w'=>83,'r'=>-25,'bd'=>2.7,'bl'=>1.7],
-  ['l'=>93.8,'w'=>75,'r'=>28,'bd'=>3.6,'bl'=>1.8],
-  ['l'=>87.4,'w'=>86,'r'=>-38,'bd'=>2.8,'bl'=>0.2],
-  ['l'=>32.8,'w'=>98,'r'=>13,'bd'=>3.3,'bl'=>0.9],
-  ['l'=>21.0,'w'=>71,'r'=>-32,'bd'=>2.9,'bl'=>0.1],
-  ['l'=>32.2,'w'=>104,'r'=>-23,'bd'=>3.0,'bl'=>1.9],
-  ['l'=>80.6,'w'=>103,'r'=>16,'bd'=>3.5,'bl'=>0.9],
- ];
-}
-
-function weam_hero_landed(): array {
- return [
-  ['x'=>560,'y'=>452,'bl'=>2.00,'rz'=>-8],
-  ['x'=>610,'y'=>466,'bl'=>2.12,'rz'=>14],
-  ['x'=>930,'y'=>452,'bl'=>2.24,'rz'=>10],
-  ['x'=>985,'y'=>470,'bl'=>2.36,'rz'=>-12],
-  ['x'=>470,'y'=>468,'bl'=>2.48,'rz'=>6],
-  ['x'=>1040,'y'=>458,'bl'=>2.60,'rz'=>-4],
-  ['x'=>700,'y'=>474,'bl'=>2.72,'rz'=>18],
- ];
-}
-
-function weam_hero_pills(): array {
- return [
-  'left'  => [[['Live feeds','butter',0.1],['24/7','outline',0.2]], [['Read-only','white',0.3]], [['Audit trail','mid',0.4],['Tax-ready','butter',0.5]]],
-  'right' => [[['AI insights','butter',0.15],['On','outline',0.25]], [['Exceptions flagged','wine',0.35]], [['Auto-collect','mid',0.45],['Reconciled','outline',0.55]]],
- ];
+/** Three units: reported by the franchisee, recorded in the job system, deposited at the bank. Unit 41 carries the gap. */
+function weam_hero_rows(): array {
+    $m = weam_demo_match();
+    return [
+        ['unit' => 'Unit 12', 'reported' => 92400, 'recorded' => 92400, 'deposits' => 92400, 'gap' => 0],
+        ['unit' => 'Unit 41', 'reported' => $m['reported']['value'], 'recorded' => $m['recorded']['value'], 'deposits' => $m['deposits']['value'], 'gap' => $m['gap']],
+        ['unit' => 'Unit 77', 'reported' => 148650, 'recorded' => 148650, 'deposits' => 148650, 'gap' => 0],
+    ];
 }

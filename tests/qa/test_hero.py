@@ -1,10 +1,9 @@
 """
 FILE: tests/qa/test_hero.py
-DOES: Tests the Hero v2 section (Tasks 2.1-2.4): scene data, the five-stage sequence and its timings, no replay, reduced motion, screen-reader and
-      keyboard behaviour, phone and tablet layout, and the funnel events that reach the database.
-HOLDS: Static checks on hero data, markup and scripts; Node checks of tracking.js; live Chrome runs of the whole sequence at 1440 / 390 / 320 px
-      (overflow, call-to-action position, announcements, focus hand-over); an end-to-end funnel run hero -> connect -> CTA -> form -> lead
-      checked through the lead service's funnel report. Live tests need GATEWAY_URL and Chrome.
+DOES: Tests the home hero, a before and an after: its demo data, markup, pure-CSS sequence, reduced motion, the Connect and "See it before" button, screen-reader and keyboard behaviour,
+      phone and tablet layout, and the funnel events that reach the database.
+HOLDS: Static checks on hero data, markup, CSS and script; Node checks of tracking.js; live Chrome runs of the hero at 1440 / 390 / 320 px (overflow, call-to-action position,
+      announcements, the Connect round trip); an end-to-end funnel run hero -> Connect -> CTA -> form -> lead checked through the lead service's funnel report. Live tests need GATEWAY_URL and Chrome.
 """
 import asyncio
 import json
@@ -27,84 +26,165 @@ live = pytest.mark.skipif(not BASE or not probe.find_chrome(), reason="needs GAT
 HERO_URL = "/?nocache=1"
 
 
-def hero_tiles():
-    php = read(THEME / "inc/hero-data.php")
-    body = php[php.index("function weam_hero_tools"):php.index("function weam_hero_bills")]
-    rows = re.findall(r"\['slug'=>'([a-z0-9-]+)','name'=>'([^']+)','x'=>(-?[\d.]+),'y'=>(-?[\d.]+),'s'=>(\d+),'r'=>(-?\d+),'mx'=>(-?\d+),'my'=>(-?\d+),'d'=>([\d.]+)", body)
-    return [dict(slug=r[0], name=r[1], x=float(r[2]), y=float(r[3]), s=int(r[4]), r=int(r[5]), mx=int(r[6]), my=int(r[7]), d=float(r[8])) for r in rows]
+def hero_php(name):
+    """Evaluate one hero-data function with PHP itself (skips where PHP is not installed)."""
+    from qa_helpers import find_php
+    php = find_php()
+    if not php:
+        pytest.skip("PHP not installed")
+    code = ("define('ABSPATH','x'); require " + json.dumps((THEME / "inc/content-data.php").as_posix()) + "; require " + json.dumps((THEME / "inc/hero-data.php").as_posix())
+            + f"; echo json_encode({name}());")
+    r = subprocess.run([php, "-r", code], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
 
 
-# ---- 2.1 scene data ------------------------------------------------------------------------------------------
-def test_scene_has_24_distinct_tiles_with_unique_names():
-    tiles = hero_tiles()
-    assert len(tiles) == 24 and len({t["slug"] for t in tiles}) == 24 and len({t["name"] for t in tiles}) == 24
+# ---- 2.1 data ----------------------------------------------------------------------------------------------
+def test_the_hero_shows_seven_distinct_tools_each_placed_around_the_head_and_three_units():
+    tools = hero_php("weam_hero_sources")
+    assert len(tools) == 7 and len({t["slug"] for t in tools}) == 7 and len({t["name"] for t in tools}) == 7
+    for tool in tools:
+        assert 0 <= tool["x"] <= 100 and 0 <= tool["y"] <= 100 and abs(tool["r"]) <= 10, f"{tool['slug']} sits outside the picture"
+    rows = hero_php("weam_hero_rows")
+    assert [r["unit"] for r in rows] == ["Unit 12", "Unit 41", "Unit 77"]
+    assert sum(1 for r in rows if r["gap"]) == 1, "exactly one unit has a gap"
 
 
-def test_tiles_stay_inside_the_1440_scene_and_clear_of_the_monitor_at_rest():
-    monitor = (400, 10, 1040, 400)                                  # left, top, right, bottom of .monitor in scene pixels
-    for t in hero_tiles():
-        x, y, s = t["x"], t["y"], t["s"]
-        assert -10 <= x and x + s <= 1450 and -10 <= y and y + s <= 570, f"{t['slug']} outside the scene"
-        overlaps = x < monitor[2] and x + s > monitor[0] and y < monitor[3] and y + s > monitor[1]
-        assert not overlaps, f"{t['slug']} covers the monitor before the merge"
+def test_the_demo_arithmetic_holds_and_matches_the_claims_register():
+    rows = {r["unit"]: r for r in hero_php("weam_hero_rows")}
+    gap = rows["Unit 41"]
+    assert gap["recorded"] - gap["reported"] == gap["gap"] == 12650
+    assert gap["recorded"] == gap["deposits"], "the bank agrees with the job system, so the report is the odd one out"
+    assert round(gap["gap"] * 0.06) == hero_php("weam_demo_match")["royalty"] == 759
+    for unit in ("Unit 12", "Unit 77"):
+        assert rows[unit]["reported"] == rows[unit]["recorded"] == rows[unit]["deposits"] and rows[unit]["gap"] == 0
+    register = read(ROOT / "docs/CLAIMS_REGISTER.md")
+    for figure in ("184,200", "196,850", "12,650", "759", "92,400", "148,650"):
+        assert figure in register, f"{figure} is shown on the home page and must be in the claims register"
 
 
-def test_tiles_scatter_without_hiding_each_other():      # the board is deliberately chaotic: slight overlaps are design, burying a tile is not
-    tiles = hero_tiles()
-    for i, a in enumerate(tiles):
-        for b in tiles[i + 1:]:
-            w = min(a["x"] + a["s"], b["x"] + b["s"]) - max(a["x"], b["x"])
-            h = min(a["y"] + a["s"], b["y"] + b["s"]) - max(a["y"], b["y"])
-            if w > 0 and h > 0:
-                assert w * h < 0.30 * min(a["s"], b["s"]) ** 2, f"{a['slug']} and {b['slug']} overlap by {w:.0f}x{h:.0f}px"
-
-
-def test_every_tile_merges_into_the_monitor_area():
-    for t in hero_tiles():
-        cx, cy = t["x"] + t["s"] / 2 + t["mx"], t["y"] + t["s"] / 2 + t["my"]
-        assert 380 <= cx <= 1060 and -200 <= cy <= 420, f"{t['slug']} merges to ({cx:.0f},{cy:.0f}), nowhere near the screen"
-
-
-def test_delays_are_staggered_inside_the_entrance_window():
-    ds = [t["d"] for t in hero_tiles()]
-    assert min(ds) == 0 and max(ds) <= 1.0 and ds == sorted(ds), "tiles enter in sequence over less than a second"
-
-
-# ---- 2.2 markup and scripts (static) -------------------------------------------------------------------------
-def test_markup_hides_the_illustration_and_announces_politely():
+# ---- 2.2 markup, CSS and script (static) ---------------------------------------------------------------------
+def test_markup_has_one_h1_one_live_region_a_real_table_and_a_connect_button():
     php = read(THEME / "template-parts/hero-connect.php")
-    assert re.search(r'class="hero__stage"[^>]*aria-hidden="true"', php)
+    assert php.count("<h1") == 1 and php.count("aria-live") == 1
     assert re.search(r'class="sr-only" role="status" aria-live="polite" data-hero-announce', php)
-    assert re.search(r'class="hero__count" aria-hidden="true"', php), "the ticking counter must not be a live region"
-    assert php.count("aria-live") == 1
-    assert '<button type="button" class="btn btn--book" data-hero-go>' in php, "the connect control must be a real button"
+    assert '<table class="stmt__table">' in php and "<caption" in php and php.count('scope="col"') == 5 and 'scope="row"' in php
+    assert re.search(r'class="hero__sun" aria-hidden="true"', php), "the sun is decoration"
+    assert "DEMO DATA" in php and "Made-up figures" in php
+    assert re.search(r'<button type="button" class="connect" data-hero-connect>', php), "Connect is a real button"
+    assert "data-hero-label" in php and "Connect your tools" in php and "stmt__replay" not in php
+    assert "weam_ctas('hero')" in php, "the two calls to action are in the hero from the first paint, not behind an animation"
+    assert php.index("weam_ctas('hero')") < php.index('class="stage"'), "the calls to action come before the picture in the page flow"
 
 
-def test_script_has_no_replay_path():
+def test_the_before_is_only_seven_floating_tool_logos_no_picture_no_map_no_ring():
+    """The owner: remove the picture of the man at the desk, keep just the tools, floating. Also no map, no link line, no hub flash, no grid."""
+    php = read(THEME / "template-parts/hero-connect.php")
+    assert "<img class=\"before__img\"" not in php and "hero-before.jpg" not in php, "the picture is gone"
+    assert not (THEME / "assets/img/hero-before.jpg").exists(), "and so is the file: nothing unused is served"
+    assert re.search(r'<ul class="tools" aria-hidden="true">', php), "the floating logos are decoration: the real list of tools is in the statement"
+    assert php.count('class="tool"') == 1 and "foreach ($src as $i => $t)" in php
+    for gone in ('class="links"', "links__p", "before__hub", "before__tag", "<svg"):
+        assert gone not in php, f"{gone} must not come back"
+    css = read(THEME / "assets/css/hero.css")
+    for gone in (".links", "before__hub", "before__tag", "before__img", "l-draw", "b-flash", "b-drain", "linear-gradient(rgba("):
+        assert gone not in css, f"{gone} was removed from the hero: no picture, ring, hub flash, tag or grid lines"
+    before = re.search(r"\.before\{([^}]*)\}", css).group(1)
+    assert "background" not in before and "box-shadow" not in before and "border-radius" not in before, "nothing sits behind the logos: they float on the yellow"
+
+
+def test_the_seven_logos_start_scattered_so_they_look_random_and_never_touch():
+    data = read(THEME / "inc/hero-data.php")
+    pts = [(s, int(x), int(y)) for s, x, y in re.findall(r"'slug'=>'([a-z-]+)','name'=>'[^']+','x'=>(\d+),'y'=>(\d+)", data)]
+    assert len(pts) == 7 and len({s for s, _, _ in pts}) == 7, pts
+    assert all(12 <= x <= 88 and 8 <= y <= 92 for _, x, y in pts), "none on the edge of the stage"
+    for i, (_, x1, y1) in enumerate(pts):
+        for _, x2, y2 in pts[i + 1:]:
+            assert abs(x1 - x2) >= 20 or abs(y1 - y2) >= 20, f"two logos start too close: ({x1},{y1}) and ({x2},{y2})"
+    assert len({x for _, x, _ in pts}) >= 6 and len({y for _, _, y in pts}) >= 6, "no neat rows or columns"
+    css = read(THEME / "assets/css/hero.css")
+    scales = [float(v) for v in re.findall(r"\.tool:nth-child\(\d\)\{[^}]*--sc:([\d.]+)\}", css)]
+    assert len(scales) == 7 and len(set(scales)) >= 5 and 0.85 <= min(scales) and max(scales) <= 1.15, "slightly different sizes give the field some depth"
+
+
+def test_the_statement_opens_like_a_lens_from_where_the_logos_meet_and_the_drift_pauses_out_of_sight():
+    css = read(THEME / "assets/css/hero.css")
+    assert re.search(r"\.before\{--hx:50;--hy:50;", css), "the logos meet in the middle of the stage"
+    assert re.search(r"\.hero\.is-before \.stmt\{visibility:hidden;clip-path:circle\(0% at 50% 50%\)\}", css), "closed until Connect"
+    assert re.search(r"\.hero\.is-after \.stmt\{transition:clip-path 1\.1s var\(--ease-io\) 1\.3s,visibility 0s 1\.3s\}", css), "opens as the logos arrive"
+    nojs = read(THEME / "assets/css/hero-nojs.css")
+    assert "clip-path:none" in nojs, "without script the finished statement is fully open"
+    pause = ".hero.is-paused:not(.is-back) .tool{animation-play-state:paused}"
+    assert pause in css and css.index(pause) > css.index("@keyframes t-split") and css.rindex("animation:t-float") < css.index(pause), "declared after every animation shorthand, so none can reset it"
     js = read(THEME / "assets/js/hero.js")
-    assert "if (started) return;" in js and "goBtn.disabled = true" in js
-    assert js.count("addEventListener('click'") == 1, "one click handler, nothing else can start the sequence"
-    assert len(re.findall(r"started\s*=\s*false", js)) == 1, "`started` is set to false once, at declaration, and never reset"
-    assert len(re.findall(r"started\s*=\s*true", js)) == 1
+    assert "is-paused" in js and "IntersectionObserver" in js and "visibilitychange" in js, "off screen or in a background tab, the drift stops"
+    assert ".connect:active{scale:.96}" in css, "a press you can feel"
 
 
-def test_stage_timings_match_the_spec():
+def test_without_script_a_noscript_stylesheet_shows_the_finished_after_state():
+    php = read(THEME / "template-parts/hero-connect.php")
+    assert re.search(r"<noscript><link rel=\"stylesheet\" href=\"<\?php echo esc_url\(get_theme_file_uri\('assets/css/hero-nojs\.css'\)", php)
+    css = read(THEME / "assets/css/hero-nojs.css")
+    assert ".hl__b" in css and ".hl__a" in css and ".before" in css and ".stage__bar" in css and ".stmt" in css, "hides the before and the button, shows the after"
+    assert "animation" not in css and "transition" not in css
+
+
+def test_the_headlines_are_short_one_for_each_state():
+    php = read(THEME / "template-parts/hero-connect.php")
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', php, re.S).group(1)
+    for cls in ("hl__b", "hl__a"):
+        words = re.sub(r"<[^>]+>", "", re.search(rf'<span class="{cls}">(.*?)</span>', h1).group(1)).split()
+        assert 3 <= len(words) <= 9, f"{cls}: {words}"
+
+
+def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_logos_drift():
+    css = read(THEME / "assets/css/hero.css")
+    head, _, motion = css.partition("@media (prefers-reduced-motion:no-preference){")
+    assert motion, "the animations must live in prefers-reduced-motion:no-preference"
+    assert "animation:" not in head and "animation-name" not in head, "no animation outside the no-preference query (a reduced-motion visitor would wait for the delays)"
+    loops = re.findall(r"animation:([^;}]*\binfinite\b[^;}]*)", css)
+    assert loops and all(x.strip().startswith("t-float") for x in loops), "the only thing that repeats is the logos drifting"
+    assert css.count("infinite") == len(loops) and "@keyframes t-float" in motion
+    params = re.findall(r"\.tool:nth-child\((\d)\)\{--d:([\d.]+)s;--w:(-?[\d.]+)s;--fx:(-?\d+)px;--fy:(-?\d+)px;--gx:(-?\d+)px;--gy:(-?\d+)px;--sc:[\d.]+\}", css)
+    assert [p[0] for p in params] == [str(i) for i in range(1, 8)], "each of the seven logos has its own path"
+    assert len({p[1] for p in params}) == 7 and len({p[2] for p in params}) == 7, "no two logos share a speed or a start point, so they never move in step"
+    assert all(5 <= float(p[1]) <= 12 for p in params), "slow drifts, 5 to 12 seconds a loop"
+    assert all(max(abs(int(v)) for v in p[3:]) <= 20 for p in params), "a drift of at most 20 px, so a logo never covers his face"
+    t0 = float(re.search(r"\.stmt\{--t0:([\d.]+)s", css).group(1))
+    assert re.search(r"\.stmt\.is-run \.stmt__flag\{animation:h-rise \.5s var\(--ease-out\) calc\(var\(--t0\) \+ 2\.4s\) both\}", motion), "the last step"
     js = read(THEME / "assets/js/hero.js")
-    assert [int(x) for x in re.findall(r"at\((\d+),", js)] == [900, 1800, 2700]
-    spec = read(ROOT / "docs/HERO_V2_SPEC.md")
-    assert all(s in spec for s in ("900 ms", "1800 ms", "2700 ms"))
+    run_ms = int(re.search(r"RUN_MS\s*=\s*(\d+)", js).group(1))
+    last_end = t0 + 2.4 + 0.5
+    assert last_end * 1000 <= run_ms <= last_end * 1000 + 600, f"the button waits {run_ms} ms but the sequence ends at {last_end * 1000:.0f} ms"
+    for body in re.findall(r"@keyframes [\w-]+\{(.*?)\}\s*(?=@keyframes|\.|\}|$)", motion, re.S):
+        assert not re.search(r"(?<![-\w])(width|height|top|left|right|bottom|margin|padding)\s*:", body), "animate transform, opacity, colour, filter and clip-path, never layout"
 
 
-def test_reduced_motion_rules_exist_and_global_guard_covers_everything():
-    hero_css, base_css = read(THEME / "assets/css/hero.css"), read(THEME / "assets/css/base.css")
-    assert re.search(r"prefers-reduced-motion:reduce\)\{[^}]*\.b \.tile\{animation:none\}[^}]*\.fall\{display:none\}", hero_css)
-    assert "animation-duration:.01ms!important" in base_css
+def test_the_script_runs_connect_and_back_fires_the_two_events_and_never_blocks_the_ctas():
+    js = read(THEME / "assets/js/hero.js")
+    assert js.count("addEventListener('click'") == 1
+    assert "weam:hero-complete" in js and "weam:connect-click" in js and "prefers-reduced-motion: reduce" in js
+    assert "if (busy) return;" in js and "aria-disabled" in js and "btn.disabled" not in js, "aria-disabled keeps keyboard focus on the button while it works"
+    assert js.count("weam:hero-complete") >= 1 and "completed" in js, "hero_complete is sent once, not on every press"
+    assert re.search(r"is-before", js) and re.search(r"is-after", js) and re.search(r"is-back", js)
+    assert "hidden = true" not in js, "the script never hides a call to action"
+
+
+def test_reduced_motion_global_guard_still_exists():
+    assert "animation-duration:.01ms!important" in read(THEME / "assets/css/base.css")
 
 
 def test_subtitle_never_drops_below_large_text_size():
     css = read(THEME / "assets/css/hero.css")
     m = re.search(r"\.hero__sub\{[^}]*font-size:clamp\((\d+)px", css)
-    assert m and int(m.group(1)) >= 19 and "font-weight:700" in re.search(r"\.hero__sub\{[^}]*\}", css).group(0)
+    assert m and int(m.group(1)) >= 18, "the subtitle sits on the yellow hero at 11.7:1, so 18 px is the floor, never smaller"
+
+
+def test_the_statement_fits_a_phone_without_scrolling_sideways():
+    css = read(THEME / "assets/css/hero.css")
+    assert "table-layout:fixed" in css and "@media(max-width:520px){" in css and ".stmt__table{font-size:13px}" in css.split("@media(max-width:520px){")[1]
+    assert re.search(r"@media\(max-width:960px\)\{\s*\.hero__in\{grid-template-columns:1fr\}", css), "one column below 960 px"
+    assert "container-type:size" in css, "the logos are placed in container units, so they meet in the middle at every width"
 
 
 # ---- 2.4 tracking.js under Node ------------------------------------------------------------------------------
@@ -172,117 +252,97 @@ def test_session_id_matches_what_the_service_accepts():
 
 
 # ---- live: the sequence --------------------------------------------------------------------------------------
-async def run_sequence(width, height, mobile, reduced=False, keyboard=False):
+SNAPSHOT = """JSON.stringify({
+    hero: document.querySelector('[data-weam-hero]').className, label: document.querySelector('[data-hero-label]').textContent,
+    busy: document.querySelector('[data-hero-connect]').getAttribute('aria-disabled'), announce: document.querySelector('[data-hero-announce]').textContent,
+    stmt: getComputedStyle(document.querySelector('.stmt')).visibility, before: getComputedStyle(document.querySelector('.before')).visibility,
+    tools: document.querySelectorAll('.tool').length, logos: [...document.querySelectorAll('.tool img')].filter(i => i.complete && i.naturalWidth > 0).length,
+    flag: getComputedStyle(document.querySelector('.stmt__flag')).opacity, row: getComputedStyle(document.querySelector('.stmt__table tbody tr')).opacity,
+    rows: document.querySelectorAll('.stmt__table tbody tr').length, gap: document.querySelector('.row--gap th').textContent,
+    ctas: [...document.querySelectorAll('.hero__cta a')].map(a => ({cta: a.dataset.cta, text: a.textContent.trim(), bottom: Math.round(a.getBoundingClientRect().bottom), h: Math.round(a.getBoundingClientRect().height)}))})"""
+
+
+async def snap(page):
+    return json.loads(await page.evaluate(SNAPSHOT))
+
+
+async def hero_state(width, height, mobile, reduced=False):
+    """Load the home page, look at the before, press Connect, look again once the sequence has ended."""
     async with probe.Browser() as b:
         page = await b.new_page(width, height, mobile)
         if reduced:
             await page.reduced_motion(True)
-        p = await page.goto(f"{BASE}{HERO_URL}", settle_ms=1200)
-        await page.evaluate("""window.__log = []; window.__ann = []; const h = document.querySelector('[data-weam-hero]');
-            new MutationObserver(() => window.__log.push([Math.round(performance.now() - window.__t0), h.className])).observe(h, {attributes: true, attributeFilter: ['class']});
-            new MutationObserver(() => window.__ann.push(document.querySelector('[data-hero-announce]').textContent)).observe(document.querySelector('[data-hero-announce]'), {childList: true, characterData: true, subtree: true});""")
-        before = json.loads(await page.evaluate("""JSON.stringify({cls: document.querySelector('[data-weam-hero]').className, label: document.querySelector('[data-hero-label]').textContent,
-            count: document.querySelector('[data-hero-count]').textContent, disabled: document.querySelector('[data-hero-go]').disabled,
-            ctasHidden: document.querySelector('[data-hero-ctas]').hidden, announce: document.querySelector('[data-hero-announce]').textContent})"""))
-        await page.evaluate("window.__t0 = performance.now()")
-        if keyboard:
-            for _ in range(12):
-                await page.press("Tab")
-                if await page.evaluate("document.activeElement && document.activeElement.hasAttribute('data-hero-go')"):
-                    break
-            assert await page.evaluate("document.activeElement.hasAttribute('data-hero-go')"), "connect button not reachable by keyboard"
-            await page.press("Enter")
-        else:
-            await page.click("[data-hero-go]")
-        await page.wait(300)
-        await page.evaluate("document.querySelector('[data-hero-go]').click(); document.querySelector('[data-hero-go]').click()")      # attempted replays
-        await page.wait(3400)
-        after = json.loads(await page.evaluate("""JSON.stringify({label: document.querySelector('[data-hero-label]').textContent, count: document.querySelector('[data-hero-count]').textContent,
-            connectHidden: document.querySelector('[data-hero-connect]').hidden, ctasHidden: document.querySelector('[data-hero-ctas]').hidden,
-            ctas: [...document.querySelectorAll('[data-hero-ctas] a')].map(a => ({cta: a.dataset.cta, text: a.textContent.trim(), bottom: Math.round(a.getBoundingClientRect().bottom), h: Math.round(a.getBoundingClientRect().height)})),
-            focus: document.activeElement.dataset.cta || document.activeElement.tagName, log: window.__log, ann: window.__ann,
-            billsVisible: [...document.querySelectorAll('.hero__rain .bill')].filter(e => getComputedStyle(e).display !== 'none').length,
-            tileAnims: [...document.querySelectorAll('.tile')].slice(0, 3).map(e => getComputedStyle(e).animationName + ' ' + getComputedStyle(e).animationDuration),
-            pillsDisplay: getComputedStyle(document.querySelector('.pills')).display, vh: innerHeight})"""))
-        return p, before, after
+        p = await page.goto(f"{BASE}{HERO_URL}", settle_ms=300)
+        early = await snap(page)
+        await page.click("[data-hero-connect]")
+        await page.wait(300 if reduced else 5200)
+        late = await snap(page)
+        return p, early, late
 
 
 @live
-def test_five_stages_fire_at_the_documented_times_and_the_end_state_is_reached():
-    p, before, after = asyncio.run(run_sequence(1440, 900, False))
-    assert before["cls"].split() == ["hero", "a"] and before["label"] == "Connect your tools" and before["count"] == "0" and not before["disabled"]
-    assert before["ctasHidden"] is True and before["announce"] == ""
-    stages = {tuple(c.split()[1:]): ms for ms, c in after["log"]}
-    expect = {("a", "b"): 0, ("a", "b", "c"): 900, ("a", "b", "c", "d"): 1800, ("a", "b", "c", "d", "e"): 2700}
-    assert set(stages) == set(expect), after["log"]
-    for k, want in expect.items():
-        assert abs(stages[k] - want) <= 250, f"stage {k} at {stages[k]} ms, spec says {want}"
-    assert after["label"] == "Connected" and after["count"] == "24" and after["connectHidden"] and not after["ctasHidden"]
-    assert [c["cta"] for c in after["ctas"]] == ["book", "pilot"] and [c["text"] for c in after["ctas"]] == ["Book a call", "Request a pilot"]
+def test_the_first_paint_is_the_before_with_the_ctas_in_place_and_connect_builds_the_statement():
+    p, early, late = asyncio.run(hero_state(1440, 900, False))
+    assert [c["cta"] for c in early["ctas"]] == ["book", "pilot"] and [c["text"] for c in early["ctas"]] == ["Book a call", "Request a pilot"]
+    assert "is-before" in early["hero"] and early["label"] == "Connect your tools" and early["before"] == "visible" and early["stmt"] == "hidden"
+    assert early["tools"] == 7 and early["logos"] == 7, f"every logo must load: {early}"
+    assert "is-after" in late["hero"] and late["label"] == "See it before" and late["busy"] is None
+    assert late["before"] == "hidden" and late["stmt"] == "visible"
+    assert float(late["flag"]) == 1 and float(late["row"]) == 1 and late["rows"] == 3 and late["gap"] == "Unit 41"
+    assert late["announce"].startswith("Demo result: Unit 41 has a gap of $12,650")
     assert p.cls < 0.1, f"layout shift {p.cls}"
 
 
 @live
-def test_no_replay_path_exists_and_a_reload_starts_over():
+def test_reduced_motion_swaps_to_the_after_at_once_with_nothing_left_waiting():
+    p, early, late = asyncio.run(hero_state(1440, 900, False, reduced=True))
+    assert "is-after" in late["hero"] and float(late["flag"]) == 1 and float(late["row"]) == 1 and late["before"] == "hidden"
+    assert late["label"] == "See it before" and late["busy"] is None, "no waiting for visitors who asked for less motion"
+
+
+@live
+def test_connect_cannot_be_pressed_twice_while_it_runs_and_see_it_before_plays_the_way_back():
     async def go():
         async with probe.Browser() as b:
             page = await b.new_page(1440, 900)
-            await page.goto(f"{BASE}{HERO_URL}", settle_ms=800)
-            await page.click("[data-hero-go]")
-            await page.wait(3200)
-            end = json.loads(await page.evaluate("""JSON.stringify({replayControls: document.querySelectorAll('[data-hero-go]:not([disabled])').length,
-                goVisible: !!document.querySelector('[data-hero-go]').offsetParent, cls: document.querySelector('[data-weam-hero]').className})"""))
-            await page.evaluate("document.querySelector('[data-hero-go]').click()")          # even a forced click does nothing
+            await page.goto(f"{BASE}{HERO_URL}", settle_ms=300)
+            await page.click("[data-hero-connect]")
             await page.wait(300)
-            same = await page.evaluate("document.querySelector('[data-weam-hero]').className")
-            await page.goto(f"{BASE}{HERO_URL}", settle_ms=800)
-            fresh = json.loads(await page.evaluate("""JSON.stringify({cls: document.querySelector('[data-weam-hero]').className, disabled: document.querySelector('[data-hero-go]').disabled,
-                count: document.querySelector('[data-hero-count]').textContent})"""))
-            return end, same, fresh
+            running = await snap(page)
+            await page.click("[data-hero-connect]")                          # a second press while it runs must do nothing
+            await page.wait(300)
+            still = await snap(page)
+            await page.wait(5000)
+            await page.click("[data-hero-connect]")                          # "See it before"
+            await page.wait(2200)
+            back = await snap(page)
+            await page.click("[data-hero-connect]")                          # and Connect works again
+            await page.wait(5200)
+            again = await snap(page)
+            return running, still, back, again
 
-    end, same, fresh = asyncio.run(go())
-    assert end["replayControls"] == 0 or not end["goVisible"], "after the run the connect button must be gone or disabled"
-    assert end["cls"].split() == ["hero", "a", "b", "c", "d", "e"] and same.split() == end["cls"].split()
-    assert fresh == {"cls": "hero a", "disabled": False, "count": "0"}
-
-
-@live
-def test_reduced_motion_removes_shake_and_bills_but_still_reaches_the_end():
-    p, before, after = asyncio.run(run_sequence(1440, 900, False, reduced=True))
-    assert after["label"] == "Connected" and not after["ctasHidden"] and after["count"] == "24"
-    assert after["billsVisible"] == 0, "falling bills must not be drawn"
-    for anim in after["tileAnims"]:
-        name, dur = anim.rsplit(" ", 1)
-        assert float(dur.rstrip("s")) < 0.05, f"tile animation still takes {dur} ({name})"
+    running, still, back, again = asyncio.run(go())
+    assert running["busy"] == "true" and running["announce"] == "Connecting your tools." and running["label"] == "Connecting..."
+    assert "is-after" in still["hero"] and "is-back" not in still["hero"], "the second press was ignored"
+    assert "is-before" in back["hero"] and "is-back" not in back["hero"] and back["label"] == "Connect your tools" and back["busy"] is None and back["stmt"] == "hidden"
+    assert "is-after" in again["hero"] and again["label"] == "See it before" and float(again["flag"]) == 1
 
 
 @live
-def test_screen_reader_gets_two_short_messages_and_never_the_ticking_counter():
-    p, before, after = asyncio.run(run_sequence(1440, 900, False))
-    assert after["ann"] == ["Connecting your tools.", "All 24 tools connected. Choose how to continue: Book a call or Request a pilot."]
-
-    async def tree():
+def test_keyboard_user_reaches_book_pilot_and_connect_in_the_hero_without_any_trap():
+    async def go():
         async with probe.Browser() as b:
             page = await b.new_page(1440, 900)
-            await page.goto(f"{BASE}{HERO_URL}", settle_ms=800)
-            return json.loads(await page.evaluate("""JSON.stringify({
-                counterInLive: !!document.querySelector('[data-hero-count]').closest('[aria-live]'),
-                counterHidden: !!document.querySelector('[data-hero-count]').closest('[aria-hidden=true]'),
-                tilesHidden: [...document.querySelectorAll('.tile')].every(t => t.closest('[aria-hidden=true]')),
-                focusableInScene: document.querySelectorAll('[data-hero-stage] a, [data-hero-stage] button, [data-hero-stage] [tabindex]').length,
-                headingLevels: [...document.querySelectorAll('h1')].length,
-                buttonName: document.querySelector('[data-hero-go]').textContent.trim(),
-                liveRegions: [...document.querySelectorAll('[data-weam-hero] [aria-live]')].map(e => e.getAttribute('role'))})"""))
+            await page.goto(f"{BASE}{HERO_URL}", settle_ms=500)
+            seen = []
+            for _ in range(18):
+                await page.press("Tab")
+                seen.append(await page.evaluate("document.activeElement.dataset.cta || (document.activeElement.hasAttribute('data-hero-connect') ? 'connect' : document.activeElement.tagName)"))
+            await page.press("Enter")                                        # Enter on the focused Connect (if reached) starts it
+            return seen
 
-    t = asyncio.run(tree())
-    assert t == {"counterInLive": False, "counterHidden": True, "tilesHidden": True, "focusableInScene": 0, "headingLevels": 1,
-                 "buttonName": "Connect your tools", "liveRegions": ["status"]}
-
-
-@live
-def test_keyboard_only_user_can_run_the_hero_and_lands_on_the_first_cta():
-    p, before, after = asyncio.run(run_sequence(1440, 900, False, keyboard=True))
-    assert after["label"] == "Connected" and after["focus"] == "book", f"focus after the swap: {after['focus']}"
+    seen = asyncio.run(go())
+    assert "book" in seen and "pilot" in seen and "connect" in seen, seen
 
 
 @live
@@ -292,7 +352,7 @@ def test_hero_never_scrolls_sideways_and_first_paint_is_stable(w, h):
         async with probe.Browser() as b:
             page = await b.new_page(w, h, mobile=w < 720)
             p = await page.goto(f"{BASE}{HERO_URL}", settle_ms=1500)
-            return p, await page.contrast_failures("body", ".hero__stage, .hero__rain, #wpadminbar")
+            return p, await page.contrast_failures("body", ".hero__sun, .before, #wpadminbar")
 
     p, fails = asyncio.run(go())
     assert not p.horizontal_overflow, f"{w}px: page is {p.scroll_width}px wide"
@@ -301,12 +361,11 @@ def test_hero_never_scrolls_sideways_and_first_paint_is_stable(w, h):
 
 
 @live
-def test_phone_after_the_sequence_shows_both_ctas_without_scrolling_and_hides_pills():
-    p, before, after = asyncio.run(run_sequence(390, 844, True))
-    assert after["pillsDisplay"] == "none"
-    assert all(c["bottom"] <= 844 for c in after["ctas"]), f"CTAs below the fold: {after['ctas']}"
-    assert all(c["h"] >= 44 for c in after["ctas"])
-    assert not p.horizontal_overflow
+def test_phone_shows_both_ctas_inside_the_first_screen_or_just_below_the_headline():
+    p, early, late = asyncio.run(hero_state(390, 844, True))
+    assert all(c["h"] >= 44 for c in early["ctas"]) and not p.horizontal_overflow
+    assert all(c["bottom"] <= 844 for c in early["ctas"]), f"CTAs below the fold on a phone: {early['ctas']}"
+    assert "is-after" in late["hero"] and float(late["row"]) == 1, "Connect works on a phone too"
 
 
 # ---- 2.4 funnel end to end -------------------------------------------------------------------------------------
@@ -336,9 +395,9 @@ def test_one_visitor_walking_the_whole_funnel_is_counted_at_every_step():
         async with probe.Browser() as b:
             page = await b.new_page(1440, 900)
             await page.goto(f"{BASE}{HERO_URL}", settle_ms=1200)
-            await page.click("[data-hero-go]")
-            await page.wait(3300)
-            await page.click("[data-hero-ctas] [data-cta=book]")
+            await page.click("[data-hero-connect]")                        # pressing Connect is the connect_click
+            await page.wait(5400)                                          # the sequence ends on its own: hero_complete
+            await page.click(".hero__cta [data-cta=book]")
             assert await page.wait_for("location.pathname.includes('book-a-call')", 8000), "CTA did not navigate"
             await page.wait(800)
             for sel, val in [("input[name=name]", "Funnel Tester"), ("input[name=email]", f"qa+{marker}@example.com"), ("input[name=company]", f"QA Funnel {marker}"),

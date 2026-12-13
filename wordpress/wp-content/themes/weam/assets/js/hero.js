@@ -1,69 +1,61 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/hero.js
- * DOES: Runs the Hero v2 sequence once per page load: shake, merge, screen light-up with dollar
- *       shower, pills, CTAs.
- * HOLDS: Stage state machine (classes a..e), responsive scale (--k) and rain height (--fall), screen-reader announcements (start and
- *       end only, never the ticking counter), focus hand-over to the first CTA, and the connect-click event. There is deliberately no
- *       replay: a browser refresh resets it.
+ * DOES: Runs the home hero's Connect button: before -> after on press, and back again with "See it before".
+ * HOLDS: The state classes on .hero (is-before, is-after, is-back); the statement's run class (restarted by remove, reflow, add); a polite screen-reader message at the start and end
+ *       (never a counter); and the funnel events `weam:connect-click` (every press of Connect) and `weam:hero-complete` (once, when the first run ends). The sequence itself is CSS
+ *       (hero.css). With reduced motion the state changes at once. The button uses aria-disabled while busy so keyboard focus is never lost.
  */
 (function () {
   'use strict';
   var hero = document.querySelector('[data-weam-hero]');
   if (!hero) return;
-  var stage = hero.querySelector('[data-hero-stage]');
-  var goBtn = hero.querySelector('[data-hero-go]');
+  var btn = hero.querySelector('[data-hero-connect]');
   var label = hero.querySelector('[data-hero-label]');
-  var count = hero.querySelector('[data-hero-count]');
-  var connectRow = hero.querySelector('[data-hero-connect]');
-  var ctaRow = hero.querySelector('[data-hero-ctas]');
+  var stmt = hero.querySelector('[data-hero-console]');
   var announce = hero.querySelector('[data-hero-announce]');
-  var TOTAL = parseInt(hero.getAttribute('data-total') || '24', 10);
-  var started = false, tick = null, timers = [];
+  if (!btn || !label || !stmt) return;
+  var RUN_MS = 4600;                       // the press to the end of the statement's last step in hero.css (1.5 s lens + 2.9 s statement, plus a little)
+  var BACK_MS = 1500;                      // the way home
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var state = 'before', busy = false, completed = false;
+  var seen = true, shown = !document.hidden;                          // the logos drift only while the hero is on screen and the tab is in front
+  function pause() { hero.classList.toggle('is-paused', !(seen && shown)); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; pause(); }).observe(hero);
+  document.addEventListener('visibilitychange', function () { shown = !document.hidden; pause(); });
 
-  function fit() {
-    var w = hero.clientWidth;
-    var k = w >= 1440 ? 1 : (w >= 720 ? w / 1440 : w / 700);
-    stage.style.setProperty('--k', Math.min(1, k).toFixed(4));
-    hero.style.setProperty('--fall', (hero.offsetHeight + 140) + 'px');
-  }
-  var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fit, 80); });
-  fit();
-  if (window.ResizeObserver) { new ResizeObserver(fit).observe(hero); }
+  function say(msg) { if (announce) announce.textContent = msg; }
+  function ready(text) { busy = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-disabled'); label.textContent = text; }
 
-  function setStage(n) {
-    ['b', 'c', 'd', 'e'].forEach(function (c, i) { hero.classList.toggle(c, i < n); });
-  }
-  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
-  function say(msg) { if (announce) announce.textContent = msg; }     // polite live region: two short messages instead of 24 ticks
-
-  goBtn.addEventListener('click', function () {
-    if (started) return;           // one run per page load, by design
-    started = true;
-    goBtn.disabled = true;
+  function connect() {
+    busy = true; state = 'after';
+    btn.classList.add('is-busy'); btn.setAttribute('aria-disabled', 'true');
     label.textContent = 'Connecting...';
     say('Connecting your tools.');
     document.dispatchEvent(new CustomEvent('weam:connect-click'));
-    var n = 0;
-    setStage(1);
-    at(900, function () {
-      setStage(2);
-      tick = setInterval(function () { n = Math.min(TOTAL, n + 1); count.textContent = n; }, 38);
-    });
-    at(1800, function () {
-      clearInterval(tick); n = TOTAL; count.textContent = n;
-      label.textContent = 'Connected';
-      say('All ' + TOTAL + ' tools connected. Choose how to continue: Book a call or Request a pilot.');
-      setStage(3);
-    });
-    at(2700, function () {
-      setStage(4);
-      var hadFocus = !document.activeElement || document.activeElement === document.body || connectRow.contains(document.activeElement);
-      connectRow.hidden = true;
-      ctaRow.hidden = false;
-      var first = ctaRow.querySelector('a, button');
-      if (hadFocus && first) first.focus({ preventScroll: true });       // otherwise keyboard users would be sent back to the top of the page
-      document.dispatchEvent(new CustomEvent('weam:hero-complete'));
-    });
+    hero.classList.remove('is-before', 'is-back');
+    hero.classList.add('is-after');
+    stmt.classList.remove('is-run');
+    void stmt.offsetWidth;                 // restart the CSS animations
+    stmt.classList.add('is-run');
+    setTimeout(function () {
+      ready('See it before');
+      say(stmt.getAttribute('data-summary') || 'The tools are connected.');
+      if (!completed) { completed = true; document.dispatchEvent(new CustomEvent('weam:hero-complete')); }
+    }, reduce ? 0 : RUN_MS);
+  }
+
+  function back() {
+    busy = true; state = 'before';
+    btn.classList.add('is-busy'); btn.setAttribute('aria-disabled', 'true');
+    say('Back to the before.');
+    hero.classList.remove('is-after');
+    hero.classList.add('is-before', 'is-back');
+    stmt.classList.remove('is-run');
+    setTimeout(function () { hero.classList.remove('is-back'); ready('Connect your tools'); }, reduce ? 0 : BACK_MS);
+  }
+
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    if (state === 'before') connect(); else back();
   });
 })();

@@ -3,7 +3,7 @@
  * FILE: wordpress/wp-content/themes/weam/inc/enqueue.php
  * DOES: Registers and loads theme stylesheets, scripts and fonts, and passes runtime config
  *       (API base, logo base and the list of logo files that exist) to JavaScript.
- * HOLDS: removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Anton file used by the
+ * HOLDS: removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Source Serif file that paints the
  *       hero title, per-page JS, and the page config as a JSON data block (#weam-config, read by config.js into window.WEAM). Also drops WordPress's own inline styles and speculation rules, which the Content-Security-Policy would block.
  */
 defined('ABSPATH') || exit;
@@ -29,11 +29,12 @@ add_action('wp_enqueue_scripts', function () {
     $uri = get_template_directory_uri() . '/assets';
 
     wp_enqueue_script('weam-config', "$uri/js/config.js", [], weam_asset_ver('js/config.js'), true);      // reads #weam-config: first, so window.WEAM exists for every other script
+    wp_enqueue_script('weam-motion', "$uri/js/motion.js", ['weam-config'], weam_asset_ver('js/motion.js'), true);   // reveal on scroll, count-up, back-to-top button, FAQ filter: every page, all optional enhancements
 
     wp_enqueue_style('weam-tokens', "$uri/css/tokens.css", [], weam_asset_ver('css/tokens.css'));   // holds the self-hosted @font-face rules
     wp_enqueue_style('weam-base', "$uri/css/base.css", ['weam-tokens'], weam_asset_ver('css/base.css'));
     wp_enqueue_style('weam-sections', "$uri/css/sections.css", ['weam-base'], weam_asset_ver('css/sections.css'));
-    if (is_page_template('page-templates/template-style-guide.php')) {   // draft review page: needs the pill styles from hero.css
+    if (is_page_template('page-templates/template-style-guide.php')) {   // draft review page: needs the statement card styles from hero.css
         wp_enqueue_style('weam-hero', "$uri/css/hero.css", ['weam-base'], weam_asset_ver('css/hero.css'));
         wp_enqueue_style('weam-style-guide', "$uri/css/style-guide.css", ['weam-base'], weam_asset_ver('css/style-guide.css'));
     }
@@ -42,8 +43,11 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_script('weam-hero', "$uri/js/hero.js", ['weam-config'], weam_asset_ver('js/hero.js'), true);
         wp_enqueue_script('weam-calculator', "$uri/js/calculator.js", ['weam-config'], weam_asset_ver('js/calculator.js'), true);
     }
+    if (is_front_page() || is_page_template('page-templates/template-platform.php')) {
+        wp_enqueue_script('weam-deck', "$uri/js/deck.js", [], weam_asset_ver('js/deck.js'), true);      // the services deck: one card in front, the rest behind, changing as the visitor scrolls
+    }
     if (is_front_page() || is_page_template('page-templates/template-solutions.php')) {
-        wp_enqueue_script('weam-tiers', "$uri/js/tiers.js", ['weam-config'], weam_asset_ver('js/tiers.js'), true);
+        wp_enqueue_script('weam-tiers', "$uri/js/tiers.js", ['weam-config'], weam_asset_ver('js/tiers.js'), true);   // the two path cards mark the one that matches the calculator's location count
     }
     if (is_singular('weam_module')) {
         $pp = weam_product_page(get_queried_object());          // the same effective values the template uses, so a card whose field was never saved still gets its script
@@ -62,12 +66,14 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('weam-integrations', "$uri/js/integrations.js", ['weam-config'], weam_asset_ver('js/integrations.js'), true);
 });
 
-/** Preload the display font that paints the hero title (LCP) so it never waits for the stylesheet to be parsed. */
+/** Preload the two fonts that paint above the fold: Schibsted Grotesk (the hero title, the LCP) and Tinos (the wordmark) so it never waits for the stylesheet to be parsed. */
 add_action('wp_head', function () {
-    printf(
-        '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
-        esc_url(get_template_directory_uri() . '/assets/fonts/anton-400.woff2')
-    );
+    foreach (['schibsted-grotesk-wght.woff2', 'tinos-400.woff2'] as $font) {          // the hero text and the header wordmark both paint above the fold
+        printf(
+            '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+            esc_url(get_template_directory_uri() . '/assets/fonts/' . $font)
+        );
+    }
 }, 1);
 
 add_action('after_setup_theme', function () {

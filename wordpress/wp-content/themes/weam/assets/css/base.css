@@ -1,98 +1,196 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/css/base.css
- * DOES: Resets, typography, buttons, header/footer and generic section scaffolding shared by
- *       every page.
- * HOLDS: Body defaults, .btn variants (the only two CTA styles) with hover/focus/active states, .wrap container, skip link,
- *       header/footer layout, focus rings that stay visible on every background band, reduced-motion guard.
+ * DOES: Resets, typography, links, buttons, header, footer, sections navigator, back-to-top button and the shared motion rules for every page.
+ * HOLDS: Body defaults, decorated links (a yellow underline that thickens on hover, and a chevron "go" link), the two calls to action (.btn--book is the one
+ *       yellow fill, .btn--pilot is the outline), .wrap container, skip link, the sticky header with the weam|FinanceOS lockup and a flat five-link menu, focus rings
+ *       that stay visible on every band, the footer, the Sections navigator (Home card first), the consent banner, the back-to-top link, the reveal states
+ *       (hidden only while html.motion-ready is set by script) and the reduced-motion guard.
  */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--font-body);color:var(--wine);background:var(--white);line-height:1.55;font-size:17px}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-padding-top:calc(var(--header-h) + 16px)}
+body{margin:0;font-family:var(--font);font-weight:400;color:var(--ink);background:var(--paper);line-height:1.55;font-size:17px;text-rendering:optimizeLegibility}
 img,svg{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3{font-family:var(--font-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.04;margin:0}
-h2{font-size:clamp(34px,5vw,60px)}
-h3{font-size:clamp(22px,2.4vw,30px)}
-p{margin:0 0 1em}
+::selection{background:var(--yellow);color:var(--ink)}
+h1,h2,h3,h4{font-family:var(--font);font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,5.6vw,80px);letter-spacing:-.04em;line-height:1}
+h2{font-size:clamp(32px,4vw,54px);letter-spacing:-.035em}
+h3{font-size:clamp(20px,1.8vw,24px);line-height:1.2;letter-spacing:-.02em;font-weight:650}
+p{margin:0 0 1em;text-wrap:pretty}
+em{font-style:normal;font-weight:650}
+strong,b{font-weight:650}
+.num,.stat b,.card__kpi,.calc__big,.kpi b,td,output{font-variant-numeric:tabular-nums lining-nums}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Focus: a 3px ring that always contrasts with the surface it sits on (wine on light and coral, butter on wine). Never remove it. */
-:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
-.sec--wine :focus-visible,.site-footer :focus-visible,.calc__out :focus-visible,.on-dark :focus-visible{outline-color:var(--butter)}
-.skip-link{position:absolute;left:12px;top:-80px;z-index:100;background:var(--butter);color:var(--wine);font-weight:800;padding:12px 20px;border-radius:var(--r-pill);text-decoration:none;box-shadow:var(--shadow-card)}
+
+/* Links. Every link on the site is visibly a link: a yellow underline that thickens on hover. Navigation and cards restyle their own. */
+a{color:inherit;text-decoration-line:underline;text-decoration-color:var(--yellow);text-decoration-thickness:2px;text-underline-offset:.22em;transition:text-decoration-thickness var(--dur-fast) var(--ease-soft),color var(--dur-fast) var(--ease-soft),background-color var(--dur-fast) var(--ease-soft)}
+a:hover{text-decoration-thickness:.2em;background-color:var(--yellow-tint)}
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer,.consent) a:hover{background-color:transparent;color:var(--yellow)}
+:is(.sec--yellow,.hero) a{text-decoration-color:var(--ink)}
+:is(.sec--yellow,.hero) a:hover{background-color:rgba(255,255,255,.4)}
+/* the "go" link: bold, with a chevron that slides on hover. For anything that takes you to another page. */
+.go{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:650;text-decoration:none;background-image:linear-gradient(var(--yellow),var(--yellow));background-repeat:no-repeat;background-size:0 3px;background-position:0 calc(100% - 8px);transition:background-size var(--dur-base) var(--ease-out)}
+.go::after{content:"";flex:none;width:8px;height:8px;margin-left:-2px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg);transition:transform var(--dur-base) var(--ease-out)}
+.go:hover,.go:focus-visible{background-size:calc(100% - 18px) 3px;background-color:transparent}
+.go:hover::after{transform:translateX(4px) rotate(45deg)}
+:is(.sec--ink,.sec--deep,.site-footer) .go:hover{color:var(--paper)}
+
+/* Focus: a 3 px ring that always contrasts with the surface it sits on (ink on light, yellow on dark). Never remove it. */
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer,.consent) :focus-visible{outline-color:var(--yellow)}
+:is(.sec--yellow,.hero) :focus-visible{outline-color:var(--ink)}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:100;background:var(--yellow);color:var(--ink);font-weight:650;padding:12px 20px;border-radius:var(--r-m);text-decoration:none;box-shadow:var(--shadow-lift)}
 .skip-link:focus{top:12px}
 
-/* The two CTAs. Never add a third style: the site has exactly two actions. */
-.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 30px;border-radius:var(--r-pill);font:800 17px var(--font-body);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(110,8,28,.3)}
-.btn:active{transform:translateY(0);box-shadow:none}
-.btn:focus-visible{outline-offset:4px}
-.btn--book:hover{background:var(--butter-light)}
-.btn--pilot:hover{background:var(--blush)}
-.btn--outline:hover{background:var(--wine);color:var(--butter)}
-/* the outline button is wine ink: on a dark surface it must switch to butter ink or it disappears */
-:is(.sec--wine,.calc__out,.site-footer,.on-dark) .btn--outline{color:var(--butter);border-color:var(--butter)}
-:is(.sec--wine,.calc__out,.site-footer,.on-dark) .btn--outline:hover{background:var(--butter);color:var(--wine)}
-.btn--book{background:var(--butter);color:var(--coral-deep)}
-.btn--pilot{background:var(--white);color:var(--coral-deep)}
-.btn--outline{background:transparent;color:var(--wine);border-color:var(--wine)}
-.btn--sm{height:44px;padding:0 22px;font-size:15px}
-.btn[disabled]{opacity:.7;cursor:progress;transform:none;box-shadow:none}
-/* On a light surface (white, blush or butter band, or a white card) the CTAs switch to their light-background colours, as the design doc says.
-   Doing it by selector means a CTA dropped into any card or light band looks right without anyone remembering a class. */
-:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--book{background:var(--coral-deep);color:var(--white)}
-:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--pilot{background:var(--wine);color:var(--butter)}
-:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--book:hover{background:var(--coral-dark)}
-:is(.on-light,.sec--white,.sec--blush,.sec--butter,.panel,.card,.step,.stat) .btn--pilot:hover{background:var(--wine-soft)}
+/* The two calls to action. Book = the yellow fill (ink on a yellow surface). Pilot = the outline. Never add a third style. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--r-m);font:650 16px/1.1 var(--font);letter-spacing:-.005em;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-soft),color var(--dur-fast) var(--ease-soft),border-color var(--dur-fast) var(--ease-soft),transform var(--dur-press) var(--ease-out)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline-offset:3px}
+.btn:hover{text-decoration:none}
+.btn--sm{min-height:42px;padding:0 18px;font-size:15px}
+.btn[disabled]{opacity:.7;cursor:progress;transform:none}
+.btn--book{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.btn--book:hover{background:var(--yellow-hover);border-color:var(--yellow-hover);color:var(--ink)}
+.btn--pilot,.btn--outline{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn--pilot:hover,.btn--outline:hover{background:var(--ink);color:var(--paper)}
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer) :is(.btn--pilot,.btn--outline){color:var(--paper);border-color:var(--paper)}
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer) :is(.btn--pilot,.btn--outline):hover{background:var(--paper);color:var(--ink)}
+/* the generic "links on a dark surface" rules above are more specific than .btn--book, so the yellow fill restates its own colours there (ink text, a lighter yellow on hover) */
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer,.consent) .btn--book{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+:is(.sec--ink,.sec--deep,.calc__out,.on-dark,.site-footer,.consent) .btn--book:hover{background:var(--yellow-hover);border-color:var(--yellow-hover);color:var(--ink)}
+/* on a yellow band the fill turns ink, so the button never disappears into its background */
+:is(.sec--yellow,.hero) .btn--book{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:is(.sec--yellow,.hero) .btn--book:hover{background:var(--ink-deep);border-color:var(--ink-deep);color:var(--paper)}
+:is(.sec--yellow,.hero) :is(.btn--pilot,.btn--outline):hover{background:var(--ink);color:var(--paper)}
 
-/* header */
-.site-header{position:relative;z-index:30;background:var(--coral)}
-.site-header__in{max-width:1344px;margin:0 auto;padding:0 var(--gutter);height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{font:400 36px var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--butter);text-decoration:none}
-.brand img{height:34px;width:auto}
-/* 19px bold counts as large text, which is what makes white on coral (3.9:1) legal. Do not shrink it. */
-.nav{display:flex;gap:28px;font-weight:700;font-size:19px}
-.nav a{text-decoration:none;color:var(--white);padding:8px 2px}
-.nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+/* header: sticky, opaque, a hairline from the first paint, never shrinks */
+.site-header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--gray)}
+.site-header__in{max-width:1344px;margin:0 auto;padding:0 var(--gutter);height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:14px;min-height:44px;align-self:center;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand:hover{background:none}
+.brand__logo{display:block;height:30px;width:auto}
+.brand__w{font:700 25px/1 var(--font);letter-spacing:-.045em}
+.brand__bar{flex:none;width:1px;height:26px;background:var(--gray)}
+.brand__os{font:400 27px/1 var(--font-serif);letter-spacing:-.005em}
+.site-footer .brand{color:var(--paper)}
+.site-footer .brand__bar{background:var(--ink-3)}
+.site-footer .brand__logo{box-sizing:border-box;height:42px;padding:6px 10px;border-radius:var(--r-s);background:var(--paper)}
+.nav{display:flex;gap:4px;font-weight:550;font-size:16px;margin-left:auto}
+.nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--ink);padding:0 14px;background-image:linear-gradient(var(--yellow),var(--yellow));background-repeat:no-repeat;background-size:0 3px;background-position:14px calc(100% - 6px);transition:background-size var(--dur-base) var(--ease-out)}
+.nav a:hover{background-color:transparent;background-size:calc(100% - 28px) 3px}
+.nav a[aria-current="page"]{background-size:calc(100% - 28px) 3px}
 .site-header__cta{display:flex;gap:10px}
-.site-header--hero .nav{display:none} /* landing hero stays minimal: wordmark + two CTAs */
 .mnav{display:none}
-@media(max-width:820px){
-  .nav{display:none}.site-header__cta .btn--outline{display:none}
+@media(max-width:1359px){.site-header__cta .btn--outline{display:none}}
+@media(max-width:1120px){
+  .nav{display:none}
   .site-header__in{gap:10px}
+  .site-header__cta{margin-left:auto}
   .mnav{display:block}
-  .site-header--hero .mnav{display:none}   /* the landing hero stays minimal; the footer carries the links */
-  .mnav summary{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--butter);color:var(--wine);font:700 16px var(--font-body);cursor:pointer;list-style:none}
+  .mnav summary{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-m);background:transparent;color:var(--ink);border:2px solid var(--ink);font:650 16px var(--font);cursor:pointer;list-style:none}
   .mnav summary::-webkit-details-marker{display:none}
-  .mnav[open] summary{background:var(--white)}
-  .mnav nav{position:absolute;left:0;right:0;top:100%;z-index:40;display:flex;flex-direction:column;padding:8px var(--gutter) 16px;background:var(--wine)}
-  .mnav nav a{display:flex;align-items:center;min-height:48px;color:var(--butter);font:700 19px var(--font-body);text-decoration:none;border-bottom:1px solid var(--wine-soft)}
-  .mnav nav a:last-child{border-bottom:0}
+  .mnav[open] summary{background:var(--ink);color:var(--paper)}
+  .mnav nav{position:absolute;left:0;right:0;top:100%;z-index:40;display:flex;flex-direction:column;padding:8px var(--gutter) 16px;background:var(--ink-deep);box-shadow:var(--shadow-lift)}
+  .mnav nav a{display:flex;align-items:center;min-height:56px;color:var(--paper);font:550 20px var(--font);text-decoration:none;border-bottom:1px solid var(--ink-3)}
+  .mnav nav a:hover{background:none;color:var(--yellow)}
+  .mnav nav a:last-child{border-bottom:0;color:var(--yellow)}
 }
-@media(max-width:420px){.brand{font-size:30px}.brand img{height:28px}}
+@media(max-width:420px){.brand{gap:10px}.brand__logo{height:24px}.brand__w{font-size:21px}.brand__os{font-size:22px}.brand__bar{height:20px}.site-header__cta .btn{padding:0 12px;font-size:14px}}
 
 /* footer */
-.site-footer{background:var(--wine);color:var(--blush);padding:56px 0 32px}
-.site-footer a{color:var(--butter);text-underline-offset:3px}
-.site-footer a:hover{color:var(--white)}
-.site-footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.site-footer{background:var(--ink-deep);color:var(--muted-dark);padding:var(--s8) 0 var(--s6)}
+.site-footer a{color:var(--paper)}
+.site-footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--s6)}
+.site-footer__grid p{max-width:34ch;margin-top:var(--s4)}
+.site-footer__grid strong{display:block;margin-bottom:var(--s2);color:var(--paper);font-weight:650}
+.site-footer__grid a{display:inline-flex;align-items:center;min-height:36px}
 @media(max-width:820px){.site-footer__grid{grid-template-columns:1fr 1fr}}
-.site-footer__legal{margin:28px 0 0;max-width:70ch;font-size:13px;line-height:1.5;opacity:.8}
-.site-footer small{display:block;margin-top:16px;opacity:.7}
-.linkbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0;background:none;border:0;color:var(--butter);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.linkbtn:hover{color:var(--white)}
+.site-footer__legal{margin:var(--s7) 0 0;padding-top:var(--s5);border-top:1px solid var(--ink-3);max-width:80ch;font-size:13px;line-height:1.55}
+.site-footer small{display:block;margin-top:var(--s4);font-size:13px}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s2);padding:0;background:none;border:0;color:var(--paper);font:inherit;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:2px;text-underline-offset:.22em;cursor:pointer}
+.linkbtn:hover{color:var(--yellow)}
+
+/* sections navigator above the footer: the Home card comes first. A ruled list, not a wall of cards. */
+.sections-nav{background:var(--paper);padding:var(--s9) 0 var(--s8);border-top:1px solid var(--gray)}
+.sections-nav h2{font-size:clamp(28px,3vw,40px)}
+.sections-nav__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--s5);margin:var(--s6) 0 0;padding:0;list-style:none}
+.sections-nav__card{position:relative;display:flex;flex-direction:column;gap:var(--s1);height:100%;padding:var(--s4) var(--s5) var(--s5) 0;border-top:2px solid var(--ink);text-decoration:none;color:var(--ink);transition:background-color var(--dur-fast) var(--ease-soft)}
+.sections-nav__card strong{font:700 20px/1.2 var(--font);letter-spacing:-.02em}
+.sections-nav__card span{font-size:15px;line-height:1.5;color:var(--muted)}
+.sections-nav__card::after{content:"";position:absolute;right:var(--s2);top:var(--s5);width:8px;height:8px;border-top:2.5px solid var(--ink);border-right:2.5px solid var(--ink);transform:rotate(45deg);transition:transform var(--dur-base) var(--ease-out)}
+.sections-nav__card:hover{background:var(--yellow-tint)}
+.sections-nav__card:hover::after{transform:translateX(4px) rotate(45deg)}
+.sections-nav__card--home{border-top-color:var(--yellow);border-top-width:6px;padding-top:calc(var(--s4) - 4px)}
+@media(max-width:900px){.sections-nav__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sections-nav__grid{grid-template-columns:1fr}}
 
 /* usage-counts choice: equal buttons, fixed to the bottom until a choice is made */
-.consent{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--wine);color:var(--white);box-shadow:0 -6px 24px rgba(42,10,18,.35)}
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--ink-deep);color:var(--paper);box-shadow:0 -6px 24px rgba(54,44,20,.35)}
 .consent[hidden]{display:none}
 .consent__in{max-width:1344px;margin:0 auto;padding:16px var(--gutter);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .consent__text{flex:1 1 420px;max-width:820px}
-.consent h2,.consent h3{font:800 18px var(--font-body);margin:0 0 6px;color:var(--butter);text-transform:none;letter-spacing:0}
+.consent h2,.consent h3{font:700 18px var(--font);margin:0 0 6px;color:var(--yellow);letter-spacing:-.01em}
 .consent p{margin:0;font-size:15px;line-height:1.5}
-.consent a{color:var(--butter);text-underline-offset:3px}
+.consent a{color:var(--yellow)}
 .consent__actions{display:flex;gap:12px;flex-wrap:wrap}
-.consent__btn{min-height:44px;width:190px;padding:0 12px;border-radius:999px;border:2px solid var(--butter);background:var(--butter);color:var(--wine);font:800 16px var(--font-body);cursor:pointer}
-.consent__btn:hover{background:var(--white);border-color:var(--white)}
+.consent__btn{min-height:44px;width:190px;padding:0 12px;border-radius:var(--r-m);border:2px solid var(--yellow);background:var(--yellow);color:var(--ink);font:650 16px var(--font);cursor:pointer}
+.consent__btn:hover{background:var(--yellow-hover);border-color:var(--yellow-hover)}
 @media(max-width:520px){.consent__actions{width:100%}.consent__btn{flex:1;width:auto}}
 
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* back to top: a plain link to #top, so it works with no script; the script only hides it near the top and smooths the scroll */
+.to-top{position:fixed;right:var(--s5);bottom:var(--s5);z-index:60;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:var(--r-m);background:var(--yellow);color:var(--ink);box-shadow:var(--shadow-lift);text-decoration:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out),visibility 0s,background-color var(--dur-fast) var(--ease-soft)}
+.to-top svg{width:22px;height:22px}
+.to-top:hover{background:var(--yellow-hover)}
+.to-top:active{transform:translateY(1px) scale(.97)}
+.to-top.is-hidden{opacity:0;transform:translateY(8px);visibility:hidden;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-soft),visibility 0s var(--dur-fast)}
+.to-top-sentinel{position:absolute;top:0;left:0;width:1px;height:150vh;pointer-events:none;visibility:hidden}
+body:has(.consent:not([hidden])) .to-top{bottom:calc(var(--s5) + 96px)}
+
+/* motion: content is always visible. The hidden start state exists only when script has attached the observer (html.motion-ready) and the visitor allows motion. */
+@media (prefers-reduced-motion:no-preference){
+  .motion-ready [data-reveal]{opacity:0;transform:translateY(var(--rise));transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out);transition-delay:calc(min(var(--i,0),4) * var(--stagger))}
+  .motion-ready [data-reveal].is-in{opacity:1;transform:none}
+  [data-reveal]:nth-child(2){--i:1}[data-reveal]:nth-child(3){--i:2}[data-reveal]:nth-child(4){--i:3}[data-reveal]:nth-child(5){--i:4}
+  html{scroll-behavior:smooth}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---- the footer band: big words on the left, a chart card on the right (a product object, the way a cup sits beside the words on a coffee site) ---------------------------- */
+.site-footer{padding-top:0}
+.site-footer__main{padding-top:var(--s8)}
+.trend-band{position:relative;overflow:hidden;isolation:isolate;background:var(--ink);color:var(--paper);padding:clamp(56px,8vw,112px) 0;margin-bottom:0}
+.trend-band__in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.trend-band h2{font-size:clamp(42px,5.6vw,84px);line-height:1;letter-spacing:-.045em;max-width:8em;color:var(--paper)}
+.trend-band p{max-width:30em;margin:var(--s5) 0 0;font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--muted-dark)}
+.trend-band__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6)}
+.trend-band__copy{min-width:0}
+.trend{margin:0;min-width:0}
+.trend[data-reveal],.motion-ready .trend[data-reveal]{opacity:1;transform:none;transition:none}   /* the chart draws itself: the card does not also fade up */
+.trend__card{position:relative;padding:clamp(16px,2.4vw,28px);background:var(--yellow);color:var(--ink);border-radius:var(--r-l);box-shadow:0 44px 80px -32px rgba(39,31,14,.6)}
+.trend__svg{display:block;width:100%;height:auto;overflow:visible}
+.trend__grid line{stroke:rgba(54,44,20,.28);stroke-width:1;stroke-dasharray:3 6}
+.trend__axis{stroke:var(--ink);stroke-width:2}
+.trend__bar{fill:rgba(255,255,255,.55);transform-box:fill-box;transform-origin:50% 100%}
+.trend__bar--last{fill:var(--white)}
+.trend__line{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.trend__dot{fill:var(--ink)}
+.trend__ring{fill:none;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:50% 50%;opacity:0}
+.trend__tag{position:absolute;right:clamp(16px,2.4vw,28px);top:clamp(14px,2vw,24px);padding:6px 14px;border-radius:var(--r-s);background:var(--ink);color:var(--white);font-size:15px;font-weight:700}
+.trend__note{margin-top:var(--s3);font-size:14px;color:var(--muted-dark)}
+@media(max-width:900px){.trend-band__in{grid-template-columns:1fr}.trend{max-width:600px}}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes tr-fade{from{opacity:0}to{opacity:1}}
+  @keyframes tr-grow{from{transform:scaleY(0)}to{transform:none}}
+  @keyframes tr-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes tr-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  @keyframes tr-ping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
+  .motion-ready .trend:not(.is-in) :is(.trend__bar,.trend__dot){opacity:0}
+  .motion-ready .trend:not(.is-in) .trend__line{stroke-dashoffset:1}
+  .motion-ready .trend:not(.is-in) .trend__tag{opacity:0}
+  .trend__bar:nth-of-type(2){--i:1}.trend__bar:nth-of-type(3){--i:2}.trend__bar:nth-of-type(4){--i:3}.trend__bar:nth-of-type(5){--i:4}.trend__bar:nth-of-type(6){--i:5}.trend__bar:nth-of-type(7){--i:6}.trend__bar:nth-of-type(8){--i:7}
+  .trend.is-in .trend__bar{animation:tr-grow .7s var(--ease-out) both;animation-delay:calc(var(--i,0) * .09s)}
+  .trend.is-in .trend__line{animation:tr-draw 1.5s var(--ease-io) .45s both}
+  .trend.is-in .trend__dot{transform-box:fill-box;transform-origin:50% 50%;animation:tr-pop .4s var(--ease-out) 1.85s both}
+  .trend.is-in .trend__ring{animation:tr-ping 1.2s ease-out 1.95s 2 both}
+  .trend.is-in .trend__tag{animation:tr-fade .5s ease 2s both}
+}

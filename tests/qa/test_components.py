@@ -25,7 +25,7 @@ WIDTHS = [(1440, 900, False), (768, 900, False), (390, 844, True)]
 
 # ---- colour maths ---------------------------------------------------------------------------------------------
 def tokens() -> dict[str, str]:
-    return {k: v.upper() for k, v in re.findall(r"--([a-z-]+):\s*(#[0-9A-Fa-f]{6})", read(CSS / "tokens.css"))}
+    return {k: v.upper() for k, v in re.findall(r"--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6})", read(CSS / "tokens.css"))}
 
 
 def lum(hex_: str) -> float:
@@ -45,37 +45,96 @@ def rgb_hex(css: str) -> str:
 
 
 # ---- design doc and tokens ------------------------------------------------------------------------------------
-@pytest.mark.parametrize("fg,bg,documented", [("white", "coral", 3.9), ("butter", "coral", 3.3), ("wine", "coral", 4.7), ("coral-deep", "butter", 5.0),
-                                              ("coral-deep", "white", 5.9), ("white", "coral-mid", 5.4), ("wine", "butter", 15.3)])
+@pytest.mark.parametrize("fg,bg,documented", [("ink", "paper", 13.25), ("ink", "white", 13.75), ("muted", "paper", 6.12), ("gold-deep", "paper", 6.21),
+                                              ("paper", "ink", 13.25), ("paper", "ink-deep", 15.70), ("muted-dark", "ink", 10.36), ("yellow", "ink", 8.91),
+                                              ("ink", "yellow", 8.91), ("ink", "yellow-hover", 10.38), ("yellow", "ink-deep", 10.56), ("red-deep", "paper", 5.59),
+                                              ("white", "red-deep", 5.80), ("ink", "sky", 12.68), ("ink", "blue", 9.89), ("red-deep", "red-tint", 5.06),
+                                              ("red", "paper", 3.14), ("red", "white", 3.26), ("ink", "red", 4.22)])
 def test_contrast_table_in_the_design_doc_is_true(fg, bg, documented):
     t = tokens()
     assert abs(ratio(t[fg], t[bg]) - documented) < 0.06, f"{fg} on {bg} is {ratio(t[fg], t[bg]):.2f}, doc says {documented}"
 
 
+def test_the_design_doc_tokens_match_tokens_css():
+    """Every `--token` | `#HEX` row of the design doc's table is read back from tokens.css, so the doc can never describe a colour the site does not use."""
+    doc = read(ROOT / "docs/DESIGN_SYSTEM.md")
+    rows = re.findall(r"^\| `--([a-z0-9-]+)` \| `(#[0-9A-Fa-f]{6})` \|", doc, re.M)
+    t = tokens()
+    assert len(rows) >= 17, "the table must list every colour token"
+    for name, hexv in rows:
+        assert t.get(name, "").upper() == hexv.upper(), f"--{name}: doc says {hexv}, tokens.css says {t.get(name)}"
+    assert set(t) <= {n for n, _ in rows}, f"colour tokens missing from the doc: {set(t) - {n for n, _ in rows}}"
+
+
 @pytest.mark.parametrize("name,fg,bg", [
-    ("book on coral", "butter", None), ("pilot on coral", "coral-deep", "white"), ("outline on coral", "wine", "coral"),
-    ("book on light", "white", "coral-deep"), ("pilot on light", "butter", "wine"),
-    ("book hover on coral", "coral-deep", "butter-light"), ("pilot hover on coral", "coral-deep", "blush"),
-    ("book hover on light", "white", "coral-dark"), ("pilot hover on light", "butter", "wine-soft"),
-    ("outline hover", "butter", "wine"), ("outline on dark", "butter", "wine"), ("outline on dark hover", "wine", "butter"),
-    ("switch selected", "butter", "wine"), ("switch hover", "wine", "blush"), ("pill butter", "coral-deep", "butter"), ("pill mid", "white", "coral-mid"),
-    ("pill wine", "butter", "wine"), ("pill white", "coral-deep", "white"), ("footer text", "blush", "wine"), ("footer link", "butter", "wine"),
+    ("book", "ink", "yellow"), ("book hover", "ink", "yellow-hover"), ("book on the yellow band", "paper", "ink"), ("book hover on the yellow band", "paper", "ink-deep"),
+    ("pilot on light", "ink", "paper"), ("pilot hover on light", "paper", "ink"), ("pilot on dark", "paper", "ink"), ("pilot hover on dark", "ink", "paper"),
+    ("pilot on card", "ink", "card"), ("switch selected", "paper", "ink"), ("switch hover", "ink", "yellow-tint"), ("faq row hover", "ink", "yellow-tint"),
+    ("footer text", "muted-dark", "ink-deep"), ("footer link", "paper", "ink-deep"), ("footer link hover", "yellow", "ink-deep"),
+    ("chip ok", "ink", "mist"), ("chip warn", "gold-deep", "yellow-tint"), ("chip review", "paper", "ink"),
+    ("link on light", "ink", "paper"), ("link hover", "ink", "yellow-tint"), ("link on dark", "paper", "ink"), ("link hover on dark", "yellow", "ink"),
+    ("nav", "ink", "paper"), ("mobile menu", "paper", "ink-deep"), ("mobile menu last link", "yellow", "ink-deep"),
+    ("back to top", "ink", "yellow"), ("back to top hover", "ink", "yellow-hover"), ("consent button", "ink", "yellow"), ("consent text", "paper", "ink-deep"),
+    ("error text", "red-deep", "paper"), ("error on tint", "red-deep", "red-tint"), ("error on card", "red-deep", "card"), ("error on blue", "red-deep", "sky"),
+    ("label on light", "gold-deep", "paper"), ("label on card", "gold-deep", "card"), ("label on tint", "gold-deep", "mist"), ("label on blue", "gold-deep", "sky"), ("label on dark", "yellow", "ink"),
+    ("figure on dark", "yellow", "ink"), ("muted on dark", "muted-dark", "ink"), ("muted on deep", "muted-dark", "ink-deep"),
+    ("muted on paper", "muted", "paper"), ("muted on card", "muted", "card"), ("muted on mist", "muted", "mist"), ("muted on blue", "muted", "sky"), ("ink on mist", "ink", "mist"), ("ink on blue", "ink", "sky"),
+    ("path tag", "ink", "yellow"), ("slot tag", "ink", "yellow"), ("calc figure", "yellow", "ink"),
+    ("hero text", "ink", "yellow"), ("hero button", "white", "ink"), ("hero button hover", "ink", "white"), ("statement tag", "ink", "yellow"), ("statement ok", "ink", "mist"),
+    ("statement gap", "white", "red-deep"), ("statement flag", "paper", "ink"), ("statement flag figure", "yellow", "ink"), ("statement gap figure", "red-deep", "red-tint"), ("statement caption", "muted", "card"),
+    ("the yellow band text", "ink", "yellow"), ("the final card", "ink", "yellow"), ("postcard text", "ink", "card"), ("lead postcard", "ink", "yellow"),
+    ("postcard number", "yellow", "ink"), ("chart tag", "white", "ink"), ("chart on its card", "ink", "yellow"),
+    ("screen label", "ink", "blue"), ("screen gap tag", "white", "red-deep"), ("screen text", "ink", "paper"), ("screen note", "muted", "paper"),
 ])
 def test_every_button_state_keeps_aa_contrast(name, fg, bg):
     t = tokens()
-    if bg is None:                       # primary button on coral uses butter as its FILL: check its label colour on that fill
-        fg, bg = "coral-deep", "butter"
     assert ratio(t[fg], t[bg]) >= 4.5, f"{name}: {ratio(t[fg], t[bg]):.2f}:1"
 
 
-def test_large_text_pairs_are_really_large():
-    """White/butter on coral (3.9 / 3.3) is only legal for large text: nav (19px 700), brand (36px), hero title, sec--coral headings."""
-    base = read(CSS / "base.css")
-    assert re.search(r"\.nav\{[^}]*font-weight:700;font-size:19px", base), "nav links must stay 19px bold (large text) while white on coral"
-    assert re.search(r"\.brand\{font:400 36px", base)
+def test_the_palette_is_the_owners_six_colours_and_nothing_purple_black_or_navy():
+    """The owner's palette: #F9FBFC (page white), #FFC90C (yellow), #FEDE65 (light yellow), #B9E0FA (light blue), #362C14 (dark brown) and #E86741 (red). White and yellow are the main
+    colours; red and the light blue are secondary. There is no black and no navy: the dark is the brown. Every other token is a tint or shade made from these, kept in the same hue range.
+    Nothing may sit between 255 and 345 degrees of hue with real colour in it, in any stylesheet."""
+    import colorsys
+    t = tokens()
+    assert (t["paper"], t["yellow"], t["yellow-hover"], t["blue"], t["ink"], t["red"]) == ("#F9FBFC", "#FFC90C", "#FEDE65", "#B9E0FA", "#362C14", "#E86741"), "the owner's six"
+    assert t["white"] == "#FFFFFF"
+    hsv = lambda k: colorsys.rgb_to_hsv(*(int(t[k][i:i + 2], 16) / 255 for i in (1, 3, 5)))   # noqa: E731
+    hue = lambda k: hsv(k)[0] * 360   # noqa: E731
+    assert 40 <= hue("yellow") <= 52 and 45 <= hue("yellow-hover") <= 52, "yellows stay yellow"
+    assert hue("red") <= 20 and hue("red-deep") <= 20 and 5 <= hue("red-tint") <= 20, "reds stay red (the owner's red is a warm vermilion)"
+    assert 195 <= hue("blue") <= 215 and 195 <= hue("sky") <= 215, "the light blues stay blue"
+    for k in ("ink", "ink-deep", "ink-2", "ink-3", "muted", "muted-dark"):
+        assert 35 <= hue(k) <= 50, f"{k} is a brown (hue {hue(k):.0f}), not a black or a navy"
+    assert hsv("ink")[2] > 0.2 and t["ink"] not in ("#000000", "#14141B", "#0B0B10"), "no black"
+    for css in CSS.glob("*.css"):
+        for m in re.finditer(r"#([0-9A-Fa-f]{6})\b", read(css)):
+            r, g, b = (int(m.group(1)[i:i + 2], 16) / 255 for i in (0, 2, 4))
+            h, s, v = colorsys.rgb_to_hsv(r, g, b)
+            assert not (255 <= h * 360 <= 345 and s > 0.08 and v > 0.12), f"{css.name}: #{m.group(1)} is purple-ish (hue {h * 360:.0f})"
+        code = re.sub(r"/\*.*?\*/", "", read(css), flags=re.S)                                   # comments may say "no navy"; code may not use it
+        assert not re.search(r"purple|violet|lavender|fuchsia|magenta|plum|orchid|navy|#000\b|#000000|rgba?\(0,\s*0,\s*0", code, re.I), f"{css.name} names or uses a purple, navy or black"
+        assert not re.search(r"rgba\((?:20,20,27|11,11,16|10,10,15),", code), f"{css.name} still uses a near-black overlay"
 
 
-# ---- focus, keyboard, structure -------------------------------------------------------------------------------
+def test_the_red_never_carries_text_and_the_deeper_red_does():
+    """#E86741 is only 3.1:1 on white, fine for a dot, a bar or a border and not for words. Words and white-on-red fills use --red-deep (5.8:1)."""
+    css = "\n".join(read(f) for f in CSS.glob("*.css"))
+    for sel in re.findall(r"([^{}\n]+)\{([^{}]*)\}", css):
+        rule = sel[1]
+        if re.search(r"(?<![-\w])color:var\(--red\)", rule) and "background" not in rule:
+            raise AssertionError(f"text in the plain red: {sel[0].strip()[:80]}")
+        if re.search(r"background(?:-color)?:var\(--red\)", rule):
+            assert not re.search(r"(?<![-\w])color:", rule), f"text on the plain red fill: {sel[0].strip()[:80]}"
+
+
+def test_body_text_is_at_least_16px_and_interactive_things_are_at_least_44px():
+    base, sections = read(CSS / "base.css"), read(CSS / "sections.css")
+    assert re.search(r"body\{[^}]*font-size:17px", base)
+    assert re.search(r"\.btn\{[^}]*min-height:48px", base) and re.search(r"\.nav a\{[^}]*min-height:44px", base)
+    assert re.search(r"\.faq summary\{[^}]*min-height:60px", sections) and re.search(r"\.to-top\{[^}]*width:48px;height:48px", base)
+
+
 def test_no_stylesheet_removes_the_focus_ring_without_replacing_it():
     for css in CSS.glob("*.css"):
         for line in read(css).splitlines():
@@ -85,14 +144,15 @@ def test_no_stylesheet_removes_the_focus_ring_without_replacing_it():
 
 def test_focus_ring_exists_and_switches_colour_on_dark_surfaces():
     base = read(CSS / "base.css")
-    assert re.search(r":focus-visible\{outline:3px solid var\(--wine\)", base)
-    dark = re.search(r"([^\n{]*:focus-visible)\{outline-color:var\(--butter\)\}", base)
-    assert dark and all(s in dark.group(1) for s in (".sec--wine", ".site-footer", ".calc__out"))
+    assert re.search(r":focus-visible\{outline:3px solid var\(--ink\)", base)
+    dark = re.search(r"([^\n{]*:focus-visible)\{outline-color:var\(--yellow\)\}", base)
+    assert dark and all(s in dark.group(1) for s in (".sec--ink", ".sec--deep", ".site-footer", ".calc__out")) and ".hero" not in dark.group(1), "the hero is yellow now: a light surface"
+    assert re.search(r":is\(\.sec--yellow,\.hero\) :focus-visible\{outline-color:var\(--ink\)\}", base), "the ring stays visible on the yellow band and the yellow hero"
 
 
 def test_skip_link_is_first_and_targets_main():
     header = read(THEME / "header.php")
-    assert header.index('class="skip-link"') < header.index("<header") and 'href="#main"' in header and '<main id="main">' in header
+    assert header.index('class="skip-link"') < header.index("<header") and 'href="#main"' in header and '<main id="main"' in header
     assert ".skip-link:focus{top:12px}" in read(CSS / "base.css")
 
 
@@ -106,16 +166,36 @@ def test_dom_order_is_tab_order():
 
 def test_cta_colours_follow_the_surface_without_a_helper_class():
     base = read(CSS / "base.css")
-    assert re.search(r":is\([^)]*\.sec--white[^)]*\.panel[^)]*\) \.btn--book\{background:var\(--coral-deep\);color:var\(--white\)\}", base)
-    assert re.search(r":is\([^)]*\.sec--wine[^)]*\) \.btn--outline\{color:var\(--butter\)", base)
+    assert re.search(r"\.btn--book\{background:var\(--yellow\);color:var\(--ink\)", base), "Book is the yellow fill with an ink label on every surface"
+    assert re.search(r":is\([^)]*\.sec--ink[^)]*\.sec--deep[^)]*\) :is\(\.btn--pilot,\.btn--outline\)\{color:var\(--paper\)", base)
+    assert re.search(r":is\(\.sec--yellow,\.hero\) \.btn--book\{background:var\(--ink\);color:var\(--paper\)", base), "on the yellow band and the yellow hero the fill turns ink"
+
+
+def test_no_stylesheet_uses_transition_all_bounce_or_an_endless_loop_outside_the_hero():
+    for css in CSS.glob("*.css"):
+        text = read(css)
+        assert "transition:all" not in text.replace(" ", ""), f"{css.name}: transition: all animates things nobody meant to animate"
+        for m in re.finditer(r"cubic-bezier\(([^)]*)\)", text):
+            a, b, c, d = (float(x) for x in m.group(1).split(","))
+            assert b <= 1 and d <= 1, f"{css.name}: {m.group(0)} overshoots (a bounce)"
+        if css.name != "hero.css":
+            loops = re.findall(r"animation:([a-z-]+)[^;}]*infinite", text)
+            assert set(loops) <= {"ask-spin"}, f"{css.name}: endless animation outside the hero scene (only the loading spinner may loop): {loops}"
 
 
 # ---- the style guide ------------------------------------------------------------------------------------------
-# Classes that are layout plumbing, hero-only, or JS hooks, deliberately not given their own specimen.
-NOT_SPECIMENS = {"wrap", "sr-only", "site-header", "site-header__in", "site-header__cta", "site-header--hero", "site-footer", "site-footer__grid",
-                 "site-footer__legal", "brand", "nav", "skip-link", "on-light", "on-dark", "hp", "sec", "calc", "tier", "wall__grid", "wall__pills",
+# Classes that are layout plumbing, hero-only, state flags or JS hooks, deliberately not given their own specimen.
+NOT_SPECIMENS = {"wrap", "sr-only", "site-header", "site-header__in", "site-header__cta", "site-footer", "site-footer__grid",
+                 "site-footer__legal", "nav", "skip-link", "on-light", "on-dark", "hp", "sec", "calc", "tier", "wall__grid", "wall__pills",
                  "cards6", "stats", "steps", "form", "faq", "switch", "sec__eyebrow", "sec__lead", "form__msg", "card__link", "card--link",
-                 "btn", "wall__item", "calc__out", "calc__big", "calc__note", "pill", "panel", "step", "stat", "card", "card__kpi", "card__mods", "err"}
+                 "btn", "wall__item", "calc__out", "calc__big", "calc__note", "pill", "panel", "step", "stat", "card", "card__kpi", "card__mods", "err",
+                 "is-in", "is-hidden", "is-match", "motion-ready", "to-top-sentinel", "sec--flush", "sec__head", "sec__center", "sec__note", "steps--3",
+                 "brand__w", "brand__bar", "brand__os", "brand__logo", "mnav", "slot__ph", "slot--scene", "slot--card", "slot--square", "slot--wide", "slot--framed", "slot--portrait",
+                 "is-recommended", "is-over", "is-error", "is-busy", "art", "art-paper", "art-ink", "art-yellow", "art-red", "art-on-ink", "art-gray", "art-dot", "art-ring", "art-line", "art-tick", "art-text", "art-muted", "art-h", "art-b", "art-s",
+                 "art--screen", "art-blue", "art-card", "art-dash", "art-frame", "art-glass", "art-grow", "art-pop", "art-reddeep", "art-ring-red", "art-run", "art-stand", "scr-bars", "scr-rows",
+                 "is-on", "site-footer__main", "deck__track", "deck__pin", "trend-band__in", "trend-band__cta",
+                 "trend__axis", "trend__bar", "trend__bar--last", "trend__card", "trend__dot", "trend__grid", "trend__line", "trend__note", "trend__ring", "trend__svg", "trend__tag", "trend-band__copy",
+                 "page-block", "page-title", "hero", "formwrap"}   # (the art-* and trend__* names are parts of figures: the drawings in an image space and the footer chart, shown by their partials)
 
 
 def test_style_guide_shows_every_component_class_in_the_stylesheets():
@@ -130,8 +210,8 @@ def test_style_guide_shows_every_component_class_in_the_stylesheets():
         generated |= {"btn--book", "btn--pilot"}                                                  # printed by the CTA helper
     unused = sorted(c for c in classes - css_only - generated if c not in guide and c not in NOT_SPECIMENS)
     assert not unused, f"components in CSS with no specimen on the style-guide page: {unused}"
-    for must in ("btn--book", "btn--pilot", "btn--outline", "btn--sm", "pill--butter", "pill--outline", "pill--white", "pill--mid", "pill--wine",
-                 "stat", "switch", "panel", "card", "card--link", "wall__item", "calc__out", "step", "faq", "form", "sec--wine", "sec--coral"):
+    for must in ("btn--book", "btn--pilot", "btn--outline", "btn--sm", "stat", "switch", "panel", "card", "card--link", "card--more", "wall__item", "calc__out", "step", "faq", "form",
+                 "sec--ink", "sec--deep", "sec--yellow", "sec--paper", "sec--tint", "path", "stmt", "go", "ledger", "split", "slot", "sections-nav__card--home", "to-top", "faq__tools", "dcard", "dcard--more", "deck", "deck__dot", "deck__nav", "trend", "trend-band"):
         assert must in guide or must in generated, must
 
 
@@ -207,9 +287,9 @@ def test_keyboard_tabbing_the_style_guide_shows_a_ring_on_every_band_in_dom_orde
     tops = [s["top"] for s in stops[1:] if s["region"] not in ("footer", "consent")]
     assert all(b >= a - 6 for a, b in zip(tops, tops[1:], strict=False)), "tab order jumps backwards on the page"
     assert [s["region"] for s in stops].index("footer") > len(stops) // 2, "footer links must come last"
-    wine = [s for s in stops if s["band"] == "wine"]
-    assert wine and all("248, 237, 160" in s["outline"] or "rgb(248, 237, 160)" in s["outline"] for s in wine), \
-        f"focus ring on the wine band must be butter: {[s['outline'] for s in wine]}"
+    ink = [s for s in stops if s["band"] == "ink"]
+    assert ink and all("201, 162, 74" in s["outline"] for s in ink), \
+        f"focus ring on the ink band must be brass: {[s['outline'] for s in ink]}"
     assert {"book", "pilot"} <= {"book" if "Book" in s["text"] else "pilot" for s in stops if s["cls"].startswith("btn")} | {"pilot"}
 
 
@@ -224,8 +304,8 @@ def test_hover_states_change_and_keep_contrast():
             await page.set_cookies(cookies, BASE)
             await page.goto(f"{BASE}/style-guide/", settle_ms=600)
             for key, sel, nth in [("book-white", "[data-sg-band=white] .btn--book", 0), ("pilot-white", "[data-sg-band=white] .btn--pilot", 0),
-                                  ("book-coral", "[data-sg-band=coral] .btn--book", 0), ("pilot-coral", "[data-sg-band=coral] .btn--pilot", 0),
-                                  ("outline-wine", "[data-sg-band=wine] .btn--outline", 0), ("switch", ".switch button[aria-selected=false]", 0),
+                                  ("book-ink", "[data-sg-band=ink] .btn--book", 0), ("pilot-ink", "[data-sg-band=ink] .btn--pilot", 0),
+                                  ("outline-ink", "[data-sg-band=ink] .btn--outline", 0), ("switch", ".switch button[aria-selected=false]", 0),
                                   ("wallpill", ".wall__pills button[aria-pressed=false]", 0), ("faq", ".faq summary", 0), ("cardlink", ".card--link", 0)]:
                 await page.resting(sel, nth)
                 before = await page.resting(sel, nth)
@@ -234,7 +314,7 @@ def test_hover_states_change_and_keep_contrast():
         return res
 
     res = asyncio.run(go())
-    for key in ("book-white", "pilot-white", "book-coral", "pilot-coral", "outline-wine", "switch", "wallpill"):
+    for key in ("book-white", "pilot-white", "book-ink", "pilot-ink", "outline-ink", "switch", "wallpill"):
         before, after = res[key]
         assert before["bg"] != after["bg"] or before["color"] != after["color"], f"{key}: hover changes nothing"
         bg = after["bg"] if not after["bg"].startswith("rgba(0, 0, 0, 0)") else None
@@ -265,7 +345,7 @@ def test_public_pages_below_the_hero_pass_contrast_overflow_and_tap_targets_at_t
 
 
 @live
-def test_front_page_tab_order_starts_with_skip_link_then_brand_then_the_two_ctas():
+def test_front_page_tab_order_starts_with_skip_link_then_brand_then_the_nav_then_the_two_ctas():
     async def go():
         async with probe.Browser() as b:
             page = await b.new_page(1440, 900)
@@ -275,7 +355,8 @@ def test_front_page_tab_order_starts_with_skip_link_then_brand_then_the_two_ctas
     stops = asyncio.run(go())
     assert stops[0]["cls"].startswith("skip-link")
     assert stops[1]["cls"].startswith("brand")
-    assert [s["text"] for s in stops[2:4]] == ["Book a call", "Request a pilot"]
+    assert [s["text"] for s in stops[2:6]] == ["Services", "Plans by size", "Integrations", "Security and audit"]
+    assert [s["text"] for s in stops[6:8]] == ["Book a call", "Request a pilot"]
     assert all(s["ring"] for s in stops)
 
 

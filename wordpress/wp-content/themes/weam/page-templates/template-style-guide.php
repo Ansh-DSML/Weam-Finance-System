@@ -10,7 +10,7 @@
 defined('ABSPATH') || exit;
 add_filter('wp_robots', fn(array $r) => $r + ['noindex' => true, 'nofollow' => true]);
 get_header();
-$bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter band', 'coral' => 'Coral band', 'wine' => 'Wine band'];
+$bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band', 'ink' => 'Ink band', 'deep' => 'Deep band', 'yellow' => 'Yellow band'];
 ?>
 <section class="sec sec--white sg" id="sg-intro"><div class="wrap">
   <div class="sec__eyebrow">Internal</div>
@@ -21,13 +21,15 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
   <h1 data-sg="h1" style="font-size:clamp(36px,5vw,64px)">Heading one</h1>
   <h2 data-sg="h2">Heading two</h2>
   <h3 data-sg="h3">Heading three</h3>
-  <p data-sg="body">Body copy is Montserrat 17 px on 1.55. <a href="#sg-intro">A link looks like this</a>, and <strong>strong text</strong> is 700.</p>
+  <p data-sg="body">Everything is set in one grotesque family, Schibsted Grotesk: body copy at 17 px on 1.55, headings at weight 700 with tight tracking, figures in the same face. <a href="#sg-intro">A link looks like this</a>, and <strong>strong text</strong> is 600.</p>
   <div class="sec__eyebrow" data-sg="eyebrow">Eyebrow label</div>
   <p class="sec__note" data-sg="note">Small print under a section, for example labels such as "examples from demo data".</p>
 
   <h2 data-sg="colour">Colour</h2>
   <div class="sg__swatches">
-    <?php foreach (['coral' => 'Coral', 'coral-deep' => 'Coral deep', 'coral-mid' => 'Coral mid', 'butter' => 'Butter', 'white' => 'White', 'wine' => 'Wine', 'blush' => 'Blush', 'flag' => 'Flag'] as $k => $label) : ?>
+    <?php foreach (['yellow' => 'Yellow', 'yellow-hover' => 'Yellow hover', 'yellow-tint' => 'Yellow tint', 'gold-deep' => 'Gold (text on white)', 'white' => 'White', 'card' => 'Card', 'paper' => 'Page',
+                   'red' => 'Red (shapes)', 'red-deep' => 'Red (words)', 'red-tint' => 'Red tint', 'blue' => 'Light blue', 'sky' => 'Very light blue',
+                   'ink' => 'Brown (ink)', 'ink-deep' => 'Brown deep', 'ink-2' => 'Brown 2', 'ink-3' => 'Brown 3', 'gray' => 'Gray', 'mist' => 'Mist', 'muted' => 'Muted', 'muted-dark' => 'Muted on dark'] as $k => $label) : ?>
       <div class="sg__swatch" style="background:var(--<?php echo esc_attr($k); ?>)"><span><?php echo esc_html($label); ?></span></div>
     <?php endforeach; ?>
   </div>
@@ -46,18 +48,84 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
 </div></section>
 <?php endforeach; ?>
 
-<section class="sec sec--white" data-sg-section="components"><div class="wrap">
-  <h2>Pills</h2>
-  <div class="sg__row" data-sg="pills">
-    <span class="pill pill--butter" style="opacity:1">Butter</span>
-    <span class="pill pill--outline" style="opacity:1">Outline</span>
-    <span class="pill pill--white" style="opacity:1">White</span>
-    <span class="pill pill--mid" style="opacity:1">Mid</span>
-    <span class="pill pill--wine" style="opacity:1">Wine</span>
+
+<section class="sec sec--paper" data-sg-section="funnel"><div class="wrap">
+  <h2>Brand, plan cards and sections</h2>
+  <p data-sg="brand"><a class="brand" href="#sg-intro" aria-label="weam|FinanceOS home"><span class="brand__w">weam</span><span class="brand__bar" aria-hidden="true">|</span><span class="brand__os">FinanceOS</span></a></p>
+  <div class="paths" data-sg="paths" style="margin-top:24px">
+    <article class="path path--small"><span class="path__tag">100 locations or fewer</span><h3>Plan card</h3><p class="path__lead">One card per plan, never a comparison table.</p>
+      <ul class="path__list"><li>First point</li><li>Second point</li></ul><p class="path__facts"><span>Starts with <b>a pilot</b></span><span>Needs <b>3 to 5 locations</b></span></p>
+      <div class="path__cta"><a class="go" href="#sg-intro">Plan link</a></div></article>
+    <article class="path path--large is-match"><span class="path__tag">Over 100 locations</span><h3>Matched plan card</h3><p class="path__lead">The calculator marks the card that fits.</p>
+      <ul class="path__list"><li>First point</li></ul><div class="path__cta"><?php weam_cta('book', 'style-guide-path-large'); ?></div></article>
   </div>
+  <ul class="sections-nav__grid" data-sg="sections-nav" style="margin-top:24px">
+    <li><a class="sections-nav__card sections-nav__card--home" href="#sg-intro"><strong>Home</strong><span>The Home card always comes first.</span></a></li>
+    <li><a class="sections-nav__card" href="#sg-intro"><strong>Another section</strong><span>One line that says what is there.</span></a></li>
+  </ul>
+  <ul class="checks" data-sg="checks"><li>A tick list for problems and inclusions</li><li>Second item</li></ul>
 </div></section>
 
-<section class="sec sec--blush"><div class="wrap">
+<section class="sec sec--ink" data-sg-section="figures"><div class="wrap">
+  <h2>Figures, links and the plan-page hook</h2>
+  <div class="stats" data-sg="stats-ink"><div class="stat"><b>$129,600</b><h3>Stat on an ink band</h3><small>Illustrative placeholder.</small></div></div>
+  <p class="more" data-sg="go"><a class="go" href="#sg-intro">A go link, with its chevron</a></p>
+  <div class="aud"><div class="aud__grid"><div><h3>Plan page hook band</h3><p class="aud__other"><a class="go" href="#sg-intro">Other plan link</a></p></div><div class="slot slot--scene"><span class="slot__ph"></span></div></div></div>
+</div></section>
+
+<section class="sec hero" data-sg-section="statement" style="padding-block:64px"><div class="wrap">
+  <h2>The hero statement</h2>
+  <figure class="stmt" data-sg="stmt" style="max-width:640px;margin-top:24px"><div class="stmt__bar"><span class="stmt__title">Royalty match, three ways</span><span class="stmt__tag">DEMO DATA</span></div>
+    <ul class="stmt__sources"><li class="src">Source</li><li class="src">Another</li></ul>
+    <div class="stmt__body"><table class="stmt__table"><thead><tr><th scope="col">Unit</th><th scope="col">Reported</th><th scope="col">Recorded</th><th scope="col">Deposited</th><th scope="col">Result</th></tr></thead>
+      <tbody><tr><th scope="row">Unit 12</th><td>$92,400</td><td>$92,400</td><td>$92,400</td><td><span class="res res--ok">Matched</span></td></tr>
+      <tr class="row--gap"><th scope="row">Unit 41</th><td>$184,200</td><td>$196,850</td><td>$196,850</td><td><span class="res res--gap">Gap</span></td></tr></tbody></table></div>
+    <p class="stmt__flag"><b>$12,650 unreported.</b> <span>Royalty owed at 6%: $759.</span></p>
+    <figcaption class="stmt__foot">Made-up figures.</figcaption></figure>
+  <p style="margin-top:20px" data-sg="connect"><button type="button" class="connect"><span class="connect__dot" aria-hidden="true"></span><span>Connect your tools</span></button></p>
+  <ul class="tools" style="position:relative;height:90px;margin-top:20px" data-sg="tool" aria-label="Logo chip specimens"><li class="tool" style="--x:12;--y:50;--r:-4;--i:0"><span>Tool name</span></li><li class="tool" style="--x:40;--y:50;--r:4;--i:1"><span>Another tool</span></li></ul>
+</div></section>
+
+<section class="sec sec--paper" data-sg-section="ledger"><div class="wrap split">
+  <div><h2>Ledger lists</h2><ul class="ledger ledger--plain" data-sg="ledger-plain"><li>A plain line in a ruled list</li><li>A second line</li></ul></div>
+  <div><h2>Answer and checklist</h2><ul class="ledger" data-sg="ledger"><li><b>A heading</b><span>The sentence under it.</span></li></ul><ul class="checks checks--cols" data-sg="checks-cols"><li>One</li><li>Two</li></ul></div>
+</div></section>
+
+<section class="sec sec--white" data-sg-section="how"><div class="wrap">
+  <h2>Three moves: a step beside its screen</h2>
+  <div class="how" data-sg="how"><div class="how__row"><div class="step"><h3>We match</h3><p>Every location is matched three ways.</p></div><figure class="screen"><?php get_template_part('template-parts/step-screen', null, ['kind' => 'match']); ?></figure></div></div>
+</div></section>
+
+<section class="sec sec--white" data-sg-section="slots"><div class="wrap">
+  <h2>Image slots</h2>
+  <div data-sg="slots" style="max-width:960px;margin:0 auto"><?php weam_slot('how-style-guide.png', 'Example wide image', 'wide', 1600, 1000, 'slot--framed'); ?>
+    <div class="slot slot--card"><span class="slot__ph"></span><p class="slot__tag">Add file-name.jpg</p></div><div class="slot slot--square"><span class="slot__ph"></span></div></div>
+  <div class="faq" data-sg="faq-tools"><div class="faq__tools chips"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Group</button></div>
+    <div class="faq__group"><h3>Group heading</h3><details><summary>A question in a group</summary><p>The answer.</p></details></div>
+    <div class="faq__more"><p>The line that says <b>300+</b> other capabilities exist.</p></div></div>
+  <p style="margin-top:24px"><a class="to-top" href="#sg-intro" aria-label="Back to top" style="position:static"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a></p>
+</div></section>
+
+<section class="sec sec--paper deck" data-sg-section="deck"><div class="wrap">
+  <h2>Service postcards</h2>
+  <p class="sec__lead">The services, one big postcard each. The first three (<code>dcard--lead</code>) are yellow. On a tall, wide screen deck.js adds the <code>is-on</code> state and the cards stack up: one in front, the rest behind as empty outlines. Everywhere else they sit one under the other, as here.</p>
+  <ol class="deck__stack" data-sg="dcard">
+    <li class="dcard dcard--lead"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">1</span><h3>Lead service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">One line that says what it does for you.</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">Ask about this</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li><li>A third capability</li></ul></div></li>
+    <li class="dcard"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">4</span><h3>Other service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">An example figure</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
+    <li class="dcard dcard--more"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">+</span><h3>Everything else in the catalogue</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">300+</p><p class="dcard__mods">other capabilities</p></div>
+        <ul class="dcard__lines"><li>Built per brand.</li></ul></div></li>
+  </ol>
+  <nav class="deck__nav" aria-label="Example numbered buttons" style="display:flex;justify-content:center;gap:10px;margin-top:24px" data-sg="deck-nav"><button type="button" class="deck__dot" aria-current="true">1</button><button type="button" class="deck__dot">2</button><button type="button" class="deck__dot">+</button></nav>
+</div></section>
+
+<?php get_template_part('template-parts/footer-trend'); // the footer band: trend-band (words and calls to action) beside trend (the rising chart card) ?>
+
+<section class="sec sec--paper"><div class="wrap">
   <h2>Stat cards</h2>
   <div class="stats" data-sg="stats">
     <div class="stat"><b>12%</b><h3>Example stat</h3><small>Illustrative placeholder, not a claim.</small></div>
@@ -73,20 +141,21 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
     <button role="tab" aria-selected="false" type="button">Not selected</button>
   </div>
   <div class="tier" style="margin-top:28px">
-    <div class="panel"><h3>Panel</h3><p>White panel on a white band, lifted by the red shadow.</p><ul><li>First point</li><li>Second point</li></ul></div>
+    <div class="panel"><h3>Panel</h3><p>White panel on a white band, held by a hairline ring.</p><ul><li>First point</li><li>Second point</li></ul></div>
     <div class="panel"><h3>Panel with CTA</h3><p>The CTA switches to its light-surface colours by itself.</p><?php weam_ctas('style-guide-panel'); ?></div>
   </div>
 </div></section>
 
-<section class="sec sec--butter"><div class="wrap">
+<section class="sec sec--tint"><div class="wrap">
   <h2>Command cards</h2>
   <div class="cards6" data-sg="cards">
     <article class="card"><div class="card__mods">Module A / Module B</div><h3>Card title</h3><div class="card__kpi">Headline KPI</div><ul><li>First capability</li><li>Second capability</li></ul></article>
-    <article class="card card--link"><div class="card__mods">Linked card</div><h3>Card as a link</h3><div class="card__kpi">Lifts on hover</div><ul><li>Whole card reacts</li></ul><a class="card__link" href="#sg-intro">Read more</a></article>
+    <article class="card card--more"><b>300+</b><h3>other capabilities</h3><p>The tile that says how many more exist.</p></article>
+    <article class="card card--link"><div class="card__mods">Linked card</div><h3>Card as a link</h3><div class="card__kpi">Lifts on hover</div><ul><li>Whole card reacts</li></ul><a class="go card__link" href="#sg-intro">Read more</a></article>
   </div>
 </div></section>
 
-<section class="sec sec--blush"><div class="wrap">
+<section class="sec sec--paper"><div class="wrap">
   <h2>Connector wall</h2>
   <p class="sec__lead wall__count">No connectors are live yet. 34 are on request.</p>
   <div class="wall__pills" data-sg="wall-pills"><button type="button" aria-pressed="true">All (34)</button><button type="button" aria-pressed="false">Accounting (7)</button><button type="button" aria-pressed="false">Payroll (5)</button></div>
@@ -103,9 +172,9 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#sg-int">Home</a></li><li><a href="#sg-int">Integrations</a></li><li aria-current="page">Example</li></ol></nav>
   <dl class="int__facts" data-sg="int"><dt>How it syncs</dt><dd>Real-time</dd><dt>Verified in production</dt><dd>January 1, 2026</dd></dl>
   <ul class="int__list"><li>Example item it syncs</li></ul>
-  <figure class="int__shot"><div style="background:var(--blush);height:80px;border-radius:var(--r-card)"></div></figure>
+  <figure class="int__shot"><div style="background:var(--mist);height:80px;border-radius:var(--r-l)"></div></figure>
   <div class="int__body"><p>Free text from the editor.</p></div>
-  <p class="int__note">Example is a trademark of its owner. Weam is not affiliated with or endorsed by them.</p>
+  <p class="int__note">Example is a trademark of its owner. weam|FinanceOS is not affiliated with or endorsed by them.</p>
   <div class="int__ctas"><?php weam_ctas('style-guide-int'); ?></div>
 </div></section>
 
@@ -114,7 +183,7 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
   <p class="pp__kpi"><span class="card__kpi">$6,550 variance caught</span> <span class="pp__kpi-note">Example from demo data, not a customer result.</span></p>
   <div class="pp__block" data-sg="pp"><div class="ba">
     <div class="ba__col ba__col--before"><h3>Before</h3><ul><li>A spreadsheet of checklists</li></ul></div>
-    <div class="ba__col ba__col--after"><h3>With Weam</h3><ul><li>One list of open items</li></ul></div>
+    <div class="ba__col ba__col--after"><h3>With weam|FinanceOS</h3><ul><li>One list of open items</li></ul></div>
   </div></div>
   <div class="sandbox__rules"><div class="field"><label for="sg-rate">Royalty rate (%)</label><input id="sg-rate" type="number" value="6"></div><button type="button" class="sandbox__reset">Reset the example</button></div>
   <div class="sandbox__scroll" tabindex="0" role="region" aria-label="Example results"><table class="sandbox__table" data-sg="sandbox"><thead><tr><th scope="col">Unit</th><th scope="col">Reported</th><th scope="col">Status</th></tr></thead>
@@ -149,31 +218,31 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
   <div class="prose" data-sg="prose"><h2>A heading inside long text</h2><p>Body text for security, about, privacy and terms. A <a href="#">link</a> sits in the text.</p><ul><li>A list item</li><li>Another list item</li></ul><p class="prose__updated">Last updated <time datetime="2026-12-12">12 December 2026</time></p><p class="prose__address">Address line one<br>Address line two</p></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Comparison example" data-sg="compare"><table class="compare"><caption class="sr-only">Comparison example</caption><thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">Option A</th><th scope="col">Option B</th></tr></thead><tbody><tr><th scope="row">A row</th><td>First value</td><td>Second value</td></tr></tbody></table></div>
   <p class="answer">The answer-first paragraph under a page heading: 40 to 60 words that say what the page is, in a form a search engine or an AI assistant can quote.</p>
-  <p class="more"><a href="#">A link that leads on to another page</a></p>
+  <p class="more"><a class="go" href="#">A link that leads on to another page</a></p>
 </div></section>
-<section class="sec sec--blush"><div class="wrap">
+<section class="sec sec--paper"><div class="wrap">
   <h2>Case studies</h2>
   <div class="cs-list" data-sg="cs"><article class="cs"><div class="cs__who">Customer name</div><h3>Story title</h3><p class="cs__result">Headline result</p><a href="#">Read the story</a></article></div>
   <blockquote class="cs__quote"><p>An approved quote, word for word.</p><footer>Name, role</footer></blockquote>
   <div class="empty"><h3>No stories yet</h3><p>The empty state shown while no customer has given permission.</p></div>
 </div></section>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>A centred closing band</h2><p class="ctas ctas--start"><?php weam_ctas('style-guide-band'); ?></p></div></section>
+<section class="sec sec--yellow"><div class="wrap sec__center"><h2>A centred closing band</h2><p class="ctas ctas--start"><?php weam_ctas('style-guide-band'); ?></p></div></section>
 <section class="sec sec--white"><div class="wrap"><h2>Usage-counts choice</h2>
   <p>Shown fixed to the bottom of the screen until a choice is made. Here it is static so it can be reviewed.</p>
   <div class="consent consent--specimen" data-sg="consent"><div class="consent__in"><div class="consent__text"><h3>Your privacy choices</h3><p>Plain words about what is counted and for how long. <a href="#">Privacy notice</a></p></div><div class="consent__actions"><button type="button" class="consent__btn">Accept counts</button><button type="button" class="consent__btn">Decline</button></div></div></div>
 </div></section>
-<section class="sec sec--wine"><div class="wrap">
+<section class="sec sec--ink"><div class="wrap">
   <p>The footer link that reopens the choice, shown on its dark footer colour:</p>
   <button type="button" class="linkbtn">Privacy choices</button>
 </div></section>
-<section class="sec sec--white"><div class="wrap"><h2>Phone menu</h2><details class="mnav" data-sg="mnav"><summary>Menu</summary><nav aria-label="Menu example"><a href="#">Platform</a><a href="#">Solutions by scale</a></nav></details></div></section></section>
+<section class="sec sec--white"><div class="wrap"><h2>Phone menu</h2><details class="mnav" data-sg="mnav"><summary>Menu</summary><nav aria-label="Menu example"><a href="#">Services</a><a href="#">Up to 100 locations</a></nav></details></div></section></section>
 
 <section class="sec sec--white"><div class="wrap">
   <h2>Steps</h2>
   <div class="steps" data-sg="steps"><div class="step"><h3>One</h3><p>Counter number comes from CSS.</p></div><div class="step"><h3>Two</h3><p>Second step.</p></div></div>
 </div></section>
 
-<section class="sec sec--blush"><div class="wrap">
+<section class="sec sec--paper"><div class="wrap">
   <h2>Calculator output</h2>
   <div class="calc" data-sg="calc">
     <div class="calc__in"><div class="calc__field"><label for="sg-range">Slider <output for="sg-range">50</output></label><input id="sg-range" type="range" min="0" max="100" value="50" aria-describedby="sg-range-scale"><div class="calc__scale" id="sg-range-scale"><span>0</span><span>100</span></div></div></div>
@@ -198,7 +267,7 @@ $bands = ['white' => 'White band', 'blush' => 'Blush band', 'butter' => 'Butter 
     <div class="field"><label for="sg-email">Field with an error</label><input id="sg-email" name="e" aria-invalid="true" aria-describedby="sg-email-err" value="not-an-email"><p class="field__err" id="sg-email-err">Enter a work email like name@company.com.</p></div>
     <div class="field"><label for="sg-b">Select</label><select id="sg-b" name="b"><option>One</option><option>Two</option></select></div>
     <div class="field"><label for="sg-c">Text area</label><textarea id="sg-c" name="c"></textarea></div>
-    <div class="field"><label class="check"><input type="checkbox" name="d"><span>A consent checkbox with a clear label.</span></label></div>
+    <div class="field field--check"><label class="check"><input type="checkbox" name="d"><span>A consent checkbox with a clear label.</span></label></div>
     <p class="form__privacy">We use your details to reply to this request. How we handle them is in our <a href="#">privacy notice</a>.</p>
     <button class="btn btn--book" type="submit">Submit</button>
     <div class="form__msg err" role="status">Error message example</div>

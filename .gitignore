@@ -84,3 +84,6 @@ desktop.ini
 
 # The owner's raw logo downloads (large, unlicensed-looking sources): the trimmed copies in logos/tools are what the site uses
 /logos/_originals/
+
+# The owner's list of skills to download: a working note kept beside the project, not part of it
+/website-building-skills*.md

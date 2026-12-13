@@ -30,6 +30,7 @@ add_action('wp_enqueue_scripts', function () {
 
     wp_enqueue_script('weam-config', "$uri/js/config.js", [], weam_asset_ver('js/config.js'), true);      // reads #weam-config: first, so window.WEAM exists for every other script
     wp_enqueue_script('weam-motion', "$uri/js/motion.js", ['weam-config'], weam_asset_ver('js/motion.js'), true);   // reveal on scroll, count-up, back-to-top button, FAQ filter: every page, all optional enhancements
+    wp_enqueue_script('weam-physics', "$uri/js/physics.js", [], weam_asset_ver('js/physics.js'), true);              // springs and momentum: magnetic buttons, throwable hero logos, tilt, scroll lean. Pointer and motion permitting; every page
 
     wp_enqueue_style('weam-tokens', "$uri/css/tokens.css", [], weam_asset_ver('css/tokens.css'));   // holds the self-hosted @font-face rules
     wp_enqueue_style('weam-base', "$uri/css/base.css", ['weam-tokens'], weam_asset_ver('css/base.css'));
@@ -41,6 +42,7 @@ add_action('wp_enqueue_scripts', function () {
     if (is_front_page()) {
         wp_enqueue_style('weam-hero', "$uri/css/hero.css", ['weam-base'], weam_asset_ver('css/hero.css'));
         wp_enqueue_script('weam-hero', "$uri/js/hero.js", ['weam-config'], weam_asset_ver('js/hero.js'), true);
+        wp_enqueue_script('weam-journey', "$uri/js/journey.js", [], weam_asset_ver('js/journey.js'), true);      // the pilot journey: a marker travels the four stops once when first seen
         wp_enqueue_script('weam-calculator', "$uri/js/calculator.js", ['weam-config'], weam_asset_ver('js/calculator.js'), true);
     }
     if (is_front_page() || is_page_template('page-templates/template-platform.php')) {

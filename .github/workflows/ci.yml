@@ -20,7 +20,7 @@ jobs:
     env:
       POSTGRES_TEST_URL: postgresql+psycopg://postgres:ci@localhost:5432/lead_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - uses: shivammathur/setup-php@v2          # the QA tests read the page words through PHP, exactly as WordPress does
@@ -48,7 +48,7 @@ jobs:
   security:                        # known-vulnerable dependencies and committed secrets (Task 11.2)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt pip-audit
@@ -66,7 +66,7 @@ jobs:
     env:
       POSTGRES_TEST_URL: postgresql+psycopg://postgres:ci@localhost:5432/lead_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
@@ -75,14 +75,14 @@ jobs:
   php:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: {php-version: "8.3"}
       - run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
   javascript:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: node --check wordpress/wp-content/themes/weam/assets/js/*.js

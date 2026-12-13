@@ -21,7 +21,7 @@ BASE = os.getenv("GATEWAY_URL")
 live = pytest.mark.skipif(not BASE, reason="GATEWAY_URL not set")
 live_browser = pytest.mark.skipif(not BASE or not probe.find_chrome(), reason="needs GATEWAY_URL and Chrome")
 
-PAGES = ["", "platform/", "solutions/", "integrations/", "security/", "request-a-pilot/", "book-a-call/", "case-studies/", "about/", "privacy/", "terms/"]
+PAGES = ["", "platform/", "solutions/", "solutions/up-to-100-locations/", "solutions/over-100-locations/", "integrations/", "security/", "request-a-pilot/", "book-a-call/", "case-studies/", "about/", "privacy/", "terms/"]
 CARDS = ["royalty-and-fee-engine", "books-ledger-and-payables", "network-radar", "unbilled-work-and-job-margin", "brand-fund-vault", "ai-cfo-assistant"]
 PAGE_DATA = read(THEME / "inc/page-data.php")
 
@@ -33,13 +33,13 @@ php_data = page_data
 
 def test_every_page_has_its_own_search_title_and_description():
     data = php_data()
-    assert set(data) == {p.strip("/") or "home" for p in PAGES}
+    assert set(data) == {p.strip("/").split("/")[-1] or "home" for p in PAGES}
     titles, descs = {}, {}
     for slug, d in data.items():
         t, s = d["seo_title"], d["seo_desc"]
         assert len(t) <= 65, f"{slug}: title is {len(t)} characters, search results cut it at about 60"
         assert 70 <= len(s) <= 165, f"{slug}: description is {len(s)} characters (aim for 120 to 160)"
-        assert slug == "home" or t.endswith(" | Weam"), f"{slug}: title should end with | Weam"
+        assert slug == "home" or t.endswith(" | weam|FinanceOS"), f"{slug}: title should end with | weam|FinanceOS"
         assert t not in titles and s not in descs, f"{slug} repeats the title or description of {titles.get(t) or descs.get(s)}"
         titles[t], descs[s] = slug, slug
 
@@ -98,7 +98,7 @@ def test_the_header_and_footer_menus_come_from_one_helper_with_two_registered_lo
     assert re.search(r"register_nav_menus\(\['primary'.*'footer'", PAGE_DATA)
     assert "wp_get_nav_menu_items" in PAGE_DATA, "an editor-built menu must win over the defaults"
     primary = re.search(r"'primary' => \[(.*?)\],\n", PAGE_DATA, flags=re.S).group(1)
-    assert re.findall(r"\['([^']+)', '/[a-z\-/]+'\]", primary) == ["Platform", "Solutions by scale", "Integrations", "Security and audit"], "the plan fixes the primary menu"
+    assert re.findall(r"\['([^']+)', '/[a-z0-9\-/]+'\]", primary) == ["Up to 100 locations", "Over 100 locations", "Services", "Integrations", "Security"], "the plan fixes the primary menu: flat, five links, the two plans first"
 
 
 def test_the_phone_menu_is_a_details_element_so_it_needs_no_script_and_no_cta_is_added():
@@ -106,7 +106,7 @@ def test_the_phone_menu_is_a_details_element_so_it_needs_no_script_and_no_cta_is
     assert "<details class=\"mnav\">" in header and "<summary>Menu</summary>" in header
     assert header.count('data-cta="pilot"') == 2 and header.count('data-cta="book"') == 1, "the menu adds no third CTA: the pilot link is the same CTA the header hides on phones"
     css = read(THEME / "assets/css/base.css")
-    assert ".site-header--hero .mnav{display:none}" in css, "the landing hero stays minimal"
+    assert ".mnav{display:none}" in css and "@media(max-width:1120px)" in css, "the menu button shows only below the nav breakpoint"
 
 
 def test_the_case_study_gate_is_in_the_plugin_and_the_template_never_bypasses_it():
@@ -183,7 +183,7 @@ def test_cards_and_the_style_guide_have_the_right_titles_and_visibility():
 def test_titles_are_never_cut_off_by_the_page_cache_and_survive_a_cached_request():
     fetch("terms/", nocache=False)
     cached = fetch("terms/", nocache=False)
-    assert "Terms of use | Weam" in cached.text and 'name="description"' in cached.text
+    assert "Terms of use | weam|FinanceOS" in cached.text and 'name="description"' in cached.text
 
 
 @live
@@ -251,12 +251,10 @@ def test_pilot_and_book_pages_keep_their_form_and_promise_no_duration():
 
 
 @live
-def test_solutions_has_the_comparison_table_with_proper_headers():
+def test_solutions_shows_two_separate_plan_cards_and_no_comparison_table():
     html = fetch("solutions/").text
-    assert html.count("<table class=\"compare\"") == 1
-    table = re.search(r"<table class=\"compare\".*?</table>", html, flags=re.S).group(0)
-    assert table.count('scope="col"') == 3 and table.count('scope="row"') == 5 and "<caption class=\"sr-only\">" in table
-    assert 'role="region"' in html and 'tabindex="0"' in html
+    assert "<table" not in html and html.count('data-path="') == 2, "two cards, never a side-by-side table"
+    assert "/solutions/up-to-100-locations/" in html and "/solutions/over-100-locations/" in html
 
 
 @live
@@ -277,16 +275,16 @@ def test_about_shows_contact_details_only_when_they_are_set_and_never_invents_th
 def test_an_editor_can_override_a_pages_title_and_description_and_it_is_escaped():
     page_id = wp_cli("post", "list", "--post_type=page", "--name=terms", "--field=ID").strip().splitlines()[0]
     try:
-        wp_cli("post", "meta", "update", page_id, "_weam_seo_title", 'Own "title" <b>x</b> | Weam')
+        wp_cli("post", "meta", "update", page_id, "_weam_seo_title", 'Own "title" <b>x</b> | weam|FinanceOS')
         wp_cli("post", "meta", "update", page_id, "_weam_seo_desc", 'Own description with "quotes" and <script>')
         html = fetch("terms/").text
         title = re.search(r"<title>(.*?)</title>", html, flags=re.S).group(1)
-        assert title.startswith("Own") and title.endswith("| Weam") and "<b>" not in title and "&lt;b" not in title, "markup in a title must be stripped, never shown or run"
+        assert title.startswith("Own") and title.endswith("| weam|FinanceOS") and "<b>" not in title and "&lt;b" not in title, "markup in a title must be stripped, never shown or run"
         assert "<script>" not in re.search(r"<meta name=\"description\" content=\"([^\"]*)\"", html).group(1)
     finally:
         wp_cli("post", "meta", "delete", page_id, "_weam_seo_title", check=False)
         wp_cli("post", "meta", "delete", page_id, "_weam_seo_desc", check=False)
-    assert "Terms of use | Weam" in fetch("terms/").text
+    assert "Terms of use | weam|FinanceOS" in fetch("terms/").text
 
 
 # ---------------------------------------------------------------- live: case studies need written permission
@@ -325,7 +323,7 @@ def test_a_story_without_permission_is_hidden_and_with_permission_is_shown():
         assert slug_a in listing and slug_h not in listing and slug_f not in listing
         assert "No stories yet" not in listing and 'content="noindex' not in listing, "a list with a story may be indexed"
         title = re.search(r"<title>(.*?)</title>", ok.text).group(1)
-        assert title.endswith("| Weam") and "QA story" in title
+        assert title.endswith("| weam|FinanceOS") and "QA story" in title
     finally:
         for pid in (pid_h, pid_f, pid_a):
             wp_cli("post", "delete", pid, "--force", check=False)

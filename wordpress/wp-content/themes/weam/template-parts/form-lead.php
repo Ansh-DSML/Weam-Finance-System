@@ -10,7 +10,7 @@ $kind    = ($args['kind'] ?? 'book-call') === 'pilot' ? 'pilot' : 'book-call';
 $booking = weam_booking_url();
 $steps   = $kind === 'pilot'
     ? ['We reply to agree which three to five locations to start with.', 'You connect your systems read-only. Nothing is changed in them.', 'You get your own variance report at the end.']
-    : ['We email you to confirm a time.', 'On the call we walk through the platform using your numbers.', 'You decide whether a pilot makes sense.'];
+    : ['We email you to confirm a time.', 'On the call we walk through the service using your numbers.', 'You decide whether a pilot makes sense.'];
 
 /** One labelled field with its own error line. */
 $field = function (string $name, string $label, array $attrs = [], string $tag = 'input', string $hint = '') use ($kind): void {

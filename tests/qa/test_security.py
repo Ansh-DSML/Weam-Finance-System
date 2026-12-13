@@ -176,7 +176,7 @@ def test_every_sentence_on_the_security_page_has_an_owner_and_an_existing_eviden
     register = read(ROOT / "docs/CLAIMS_REGISTER.md")
     rows = []
     for line in register.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]     # \| inside a cell is a literal pipe (the brand is weam|FinanceOS)
         if len(cells) >= 5 and re.fullmatch(r"S\d+", cells[0]):
             rows.append(cells)
     assert rows, "the S-table is missing from docs/CLAIMS_REGISTER.md"

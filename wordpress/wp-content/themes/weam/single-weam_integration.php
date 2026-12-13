@@ -44,7 +44,7 @@ $cat = weam_catalogue();
     <h2>Questions</h2>
     <div class="faq"><?php foreach ($facts['faq'] as [$q, $a]) : ?><details><summary><?php echo esc_html($q); ?></summary><p><?php echo esc_html($a); ?></p></details><?php endforeach; ?></div>
   <?php endif; ?>
-  <p class="int__note"><?php echo esc_html(get_the_title()); ?> is a trademark of its owner. Weam is not affiliated with or endorsed by them.</p>
+  <p class="int__note"><?php echo esc_html(get_the_title()); ?> is a trademark of its owner. weam|FinanceOS is not affiliated with or endorsed by them.</p>
   <div class="int__ctas"><?php weam_ctas('integration'); ?></div>
 </div></section>
 <?php endwhile; get_footer();

@@ -18,7 +18,7 @@ $d = weam_page_data('book-a-call'); ?>
   <div class="page-block"><?php get_template_part('template-parts/form-lead', null, ['kind' => 'book-call']); ?></div>
 </div></section>
 <?php if ($booking) : ?>
-<section class="sec sec--butter" id="schedule"><div class="wrap">
+<section class="sec sec--tint" id="schedule"><div class="wrap">
   <h2>Prefer to choose a time now?</h2>
   <iframe class="booking" src="<?php echo esc_url($booking); ?>" title="Choose a time for a call" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
   <p><a href="<?php echo esc_url($booking); ?>" rel="noopener" target="_blank">Open the scheduling page in a new tab<span class="sr-only"> (opens in a new tab)</span></a></p>

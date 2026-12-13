@@ -30,7 +30,7 @@ get_header(); ?>
   <div class="empty">
     <h2>No stories yet</h2>
     <p>We publish a customer story only when the customer has agreed in writing to the story, their name and the numbers. We have none to show yet, and we will not publish an anonymous or invented one.</p>
-    <p>Until then, you can try the demos on the <a href="<?php echo esc_url(home_url('/platform/')); ?>">platform page</a>, or ask for a pilot on your own locations and see your own numbers.</p>
+    <p>Until then, you can try the demos on the <a href="<?php echo esc_url(home_url('/platform/')); ?>">services page</a>, or ask for a pilot on your own locations and see your own numbers.</p>
     <p class="ctas ctas--start"><?php weam_ctas('case-studies'); ?></p>
   </div>
   <?php endif; ?>

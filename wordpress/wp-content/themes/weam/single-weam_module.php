@@ -2,7 +2,7 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/single-weam_module.php
  * DOES: One product page, /platform/<card>/ (the deep dive behind a command card), built only from the weam_module post: four blocks in a fixed order.
- * HOLDS: Block 1 the live royalty sandbox (cards that have one), the Ask Weam widget (the AI CFO card, only while Settings > Weam switches it on) or a labelled demo table, block 2 before and with Weam, block 3 the feature matrix with the 100-or-fewer /
+ * HOLDS: Block 1 the live royalty sandbox (cards that have one), the Ask FinanceOS widget (the AI CFO card, only while Settings > Weam switches it on) or a labelled demo table, block 2 before and with Weam, block 3 the feature matrix with the 100-or-fewer /
  *       over-100 filter, block 4 the sticky bar with both calls to action; plus the breadcrumb, headline, summary, the example figure from the card and the editor's own text.
  *       A block whose content is empty is left out, so an unfinished card still renders as a clean page.
  */
@@ -16,7 +16,7 @@ while (have_posts()) : the_post();
 <section class="sec sec--white pp" data-weam-product="<?php echo esc_attr($post->post_name); ?>"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-    <li><a href="<?php echo esc_url(home_url('/platform/')); ?>">Platform</a></li>
+    <li><a href="<?php echo esc_url(home_url('/platform/')); ?>">Services</a></li>
     <li aria-current="page"><?php echo esc_html(get_the_title()); ?></li>
   </ol></nav>
   <?php if ($pp['mods'] !== '') : ?><div class="sec__eyebrow"><?php echo esc_html($pp['mods']); ?></div><?php endif; ?>
@@ -26,16 +26,15 @@ while (have_posts()) : the_post();
 </div></section>
 
 <?php if ($pp['sandbox'] === 'royalty') : ?>
-<section class="sec sec--blush pp__block" id="sandbox" data-weam-sandbox aria-labelledby="sandbox-h"><div class="wrap">
-  <div class="sec__eyebrow">Live sandbox</div>
-  <h2 id="sandbox-h">Change a reported figure. See what Weam flags.</h2>
-  <p class="sec__lead">Three units, three sources each. Edit what a franchisee reported and Weam works out the variance and the royalty shortfall, the same way it would on your data.</p>
+<section class="sec sec--paper pp__block" id="sandbox" data-weam-sandbox aria-labelledby="sandbox-h"><div class="wrap">
+  <h2 id="sandbox-h">Change a reported figure. See what we flag.</h2>
+  <p class="sec__lead">Three units, three sources each. Edit what a franchisee reported and we work out the variance and the royalty shortfall, the same way it would on your data.</p>
   <div class="sandbox__rules">
     <div class="field"><label for="sb-royalty">Royalty rate (%)</label><input id="sb-royalty" name="royalty_pct" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="6"></div>
     <div class="field"><label for="sb-tol">Tolerance (%)</label><input id="sb-tol" name="tolerance_pct" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="1"></div>
     <button type="button" class="sandbox__reset" data-sb-reset>Reset the example</button>
   </div>
-  <div class="sandbox__scroll" tabindex="0" role="region" aria-label="Reconciliation results"><table class="sandbox__table" data-sb-table><caption class="sr-only">Reported, system and deposit figures per unit, with the variance Weam finds</caption><tbody><tr><td>Loading the example...</td></tr></tbody></table></div>
+  <div class="sandbox__scroll" tabindex="0" role="region" aria-label="Reconciliation results"><table class="sandbox__table" data-sb-table><caption class="sr-only">Reported, system and deposit figures per unit, with the variance we find</caption><tbody><tr><td>Loading the example...</td></tr></tbody></table></div>
   <p class="sandbox__summary" role="status" aria-live="polite" data-sb-summary></p>
   <details class="sandbox__csv">
     <summary>Try a spreadsheet of your own (demo only)</summary>
@@ -47,8 +46,7 @@ while (have_posts()) : the_post();
 </div></section>
 <?php elseif ($pp['widget'] === 'assistant' && weam_assistant_on()) : get_template_part('template-parts/section-assistant'); ?>
 <?php elseif ($pp['demo']['columns']) : ?>
-<section class="sec sec--blush pp__block" id="demo" aria-labelledby="demo-h"><div class="wrap">
-  <div class="sec__eyebrow">What it looks like</div>
+<section class="sec sec--paper pp__block" id="demo" aria-labelledby="demo-h"><div class="wrap">
   <h2 id="demo-h"><?php echo esc_html($pp['demo_title'] !== '' ? $pp['demo_title'] : 'An example'); ?></h2>
   <div class="sandbox__scroll" tabindex="0" role="region" aria-label="<?php echo esc_attr($pp['demo_title'] !== '' ? $pp['demo_title'] : 'Example'); ?>">
     <table class="demo">
@@ -63,18 +61,16 @@ while (have_posts()) : the_post();
 
 <?php if ($pp['before_after']) : ?>
 <section class="sec sec--white pp__block" id="compare" aria-labelledby="compare-h"><div class="wrap">
-  <div class="sec__eyebrow">Before and with Weam</div>
   <h2 id="compare-h">What changes on Monday morning</h2>
   <div class="ba">
     <div class="ba__col ba__col--before"><h3>Before</h3><ul><?php foreach ($pp['before_after'] as [$b, $a]) : ?><li><?php echo esc_html($b); ?></li><?php endforeach; ?></ul></div>
-    <div class="ba__col ba__col--after"><h3>With Weam</h3><ul><?php foreach ($pp['before_after'] as [$b, $a]) : ?><li><?php echo esc_html($a); ?></li><?php endforeach; ?></ul></div>
+    <div class="ba__col ba__col--after"><h3>With weam|FinanceOS</h3><ul><?php foreach ($pp['before_after'] as [$b, $a]) : ?><li><?php echo esc_html($a); ?></li><?php endforeach; ?></ul></div>
   </div>
 </div></section>
 <?php endif; ?>
 
 <?php if ($pp['matrix']) : ?>
-<section class="sec sec--butter pp__block" id="matrix" data-weam-matrix aria-labelledby="matrix-h"><div class="wrap">
-  <div class="sec__eyebrow">What is included</div>
+<section class="sec sec--tint pp__block" id="matrix" data-weam-matrix aria-labelledby="matrix-h"><div class="wrap">
   <h2 id="matrix-h">Pick your size</h2>
   <div class="switch" role="group" aria-label="Show capabilities for" data-matrix-switch hidden>
     <button type="button" aria-pressed="true" data-tier="all">All</button>
@@ -93,7 +89,7 @@ while (have_posts()) : the_post();
       <?php endforeach; ?></tbody>
     </table>
   </div>
-  <p class="sec__note">Up to 100 locations Weam can be the full finance system. Above 100 it sits on top of the systems you already run.</p>
+  <p class="sec__note">Up to 100 locations we can be the full finance system. Above 100 we sit on top of the systems you already run.</p>
 </div></section>
 <?php endif; ?>
 

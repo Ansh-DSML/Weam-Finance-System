@@ -36,10 +36,10 @@ def test_every_key_page_has_an_answer_first_paragraph_of_40_to_60_words():
         assert 40 <= n <= 60, f"{slug}: the answer paragraph is {n} words"
 
 
-def test_the_what_is_weam_faq_answer_is_40_to_60_words_and_first():
+def test_the_what_is_the_service_faq_answer_is_40_to_60_words_and_first():
     content = read(THEME / "inc/content-data.php")
-    m = re.search(r"function weam_default_faq\(\): array \{\s*return \[\s*\['What is Weam\?', '((?:[^'\\]|\\.)*)'\]", content)
-    assert m, "the first FAQ entry must be 'What is Weam?'"
+    m = re.search(r"function weam_default_faq\(\): array \{.*?return \[\s*\['What is weam\|FinanceOS\?', '((?:[^'\\]|\\.)*)', \$fit\]", content, re.S)
+    assert m, "the first FAQ entry must be 'What is weam|FinanceOS?'"
     assert 40 <= words(m.group(1)) <= 60, words(m.group(1))
 
 
@@ -137,7 +137,7 @@ def test_every_page_has_one_clean_canonical_and_complete_social_cards(path):
     assert meta(head, "og:title", "property") and meta(head, "twitter:title") == meta(head, "og:title", "property")
     assert meta(head, "og:url", "property") == canon[0]
     assert meta(head, "og:type", "property") == "website" and meta(head, "twitter:card") == "summary_large_image"
-    assert meta(head, "og:site_name", "property") == "Weam"
+    assert meta(head, "og:site_name", "property") == "weam|FinanceOS"
     image = meta(head, "og:image", "property")
     assert image and image.endswith("/assets/img/og-default.png") and meta(head, "twitter:image") == image
     assert meta(head, "og:image:width", "property") == "1200" and meta(head, "og:image:height", "property") == "630" and meta(head, "og:image:alt", "property")
@@ -319,7 +319,7 @@ def test_llms_txt_describes_the_site_and_lists_only_pages_that_open():
 def test_llms_txt_uses_the_same_titles_as_the_pages():
     txt = get("llms.txt").text
     for slug in ("security", "solutions", "request-a-pilot"):
-        seo_title = page_data()[slug]["seo_title"].removesuffix(" | Weam")
+        seo_title = page_data()[slug]["seo_title"].removesuffix(" | weam|FinanceOS")
         assert f"[{seo_title}]" in txt, slug
 
 
@@ -379,12 +379,12 @@ def test_the_home_page_has_organization_website_and_the_faq():
     assert t.count("Organization") == 1 and t.count("WebSite") == 1 and "FAQPage" in t
     faq = next(d for d in jsonld(html) if d["@type"] == "FAQPage")
     first = faq["mainEntity"][0]
-    assert first["name"] == "What is Weam?" and 40 <= words(first["acceptedAnswer"]["text"]) <= 60
+    assert first["name"] == "What is weam|FinanceOS?" and 40 <= words(first["acceptedAnswer"]["text"]) <= 60
 
 
 @live
 def test_inner_pages_have_a_breadcrumb_trail_that_matches_the_page():
-    for path, name in (("security/", "Security and audit"), ("about/", "About and contact"), ("solutions/", "Solutions by scale"), ("case-studies/", "Case studies")):
+    for path, name in (("security/", "Security and audit"), ("about/", "About and contact"), ("solutions/", "Plans by size"), ("case-studies/", "Case studies")):
         crumbs = next(d for d in jsonld(get(path).text) if d["@type"] == "BreadcrumbList")["itemListElement"]
         assert [c["position"] for c in crumbs] == [1, 2] and crumbs[0]["name"] == "Home" and crumbs[1]["name"] == name, path
         assert "item" in crumbs[0] and "item" not in crumbs[1], "the last crumb is the current page: no link"
@@ -393,12 +393,12 @@ def test_inner_pages_have_a_breadcrumb_trail_that_matches_the_page():
 @live
 def test_the_platform_page_and_each_card_describe_the_software_without_a_price():
     html = get("platform/").text
-    app = next(d for d in jsonld(html) if d["@type"] == "SoftwareApplication")
-    assert app["name"] == "Weam" and app["applicationCategory"] == "FinanceApplication" and len(app["featureList"]) == 6
+    app = next(d for d in jsonld(html) if d["@type"] == "Service")
+    assert app["name"] == "weam|FinanceOS" and app["serviceType"] and len(app["hasOfferCatalog"]["itemListElement"]) == 6 and app["provider"]["name"] == "Weam"
     for card in CARDS:
         blocks = jsonld(get(f"platform/{card}/").text)
         kinds = [b["@type"] for b in blocks]
-        assert "SoftwareApplication" in kinds and "BreadcrumbList" in kinds, card
+        assert "Service" in kinds and "BreadcrumbList" in kinds, card
         crumbs = next(b for b in blocks if b["@type"] == "BreadcrumbList")["itemListElement"]
         assert [c["name"] for c in crumbs][:2] == ["Home", "Platform"]
 

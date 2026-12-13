@@ -20,5 +20,5 @@ defined('ABSPATH') || exit; get_header(); ?>
   <?php endif; ?>
   <div class="prose page-block"><?php the_content(); ?></div>
 </div></section>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>See what Weam finds in your numbers</h2><p class="ctas"><?php weam_ctas('case-study'); ?></p></div></section>
+<section class="sec sec--yellow"><div class="wrap sec__center"><h2>See what we find in your numbers</h2><p class="ctas"><?php weam_ctas('case-study'); ?></p></div></section>
 <?php endwhile; get_footer();

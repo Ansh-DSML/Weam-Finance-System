@@ -30,8 +30,8 @@ class Weam_CPT {
     /** meta key => [label, type] for the product page (the deep-dive under /platform/<card>/) */
     public const PRODUCT_FIELDS = [
         '_weam_sandbox'      => ['Live sandbox (type royalty for the royalty sandbox, leave empty for none)', 'text'],
-        '_weam_widget'       => ['Ask Weam widget (type assistant to show it here when it is switched on in Settings > Weam, leave empty for none)', 'text'],
-        '_weam_before_after' => ['Before and with Weam, one pair per line as: Before | With Weam', 'textarea'],
+        '_weam_widget'       => ['Ask FinanceOS widget (type assistant to show it here when it is switched on in Settings > Weam, leave empty for none)', 'text'],
+        '_weam_before_after' => ['Before and with weam|FinanceOS, one pair per line as: Before | With weam|FinanceOS', 'textarea'],
         '_weam_matrix'       => ['Feature matrix, one per line as: Feature | small, large or both (small = 100 locations or fewer, large = over 100)', 'textarea'],
         '_weam_demo_title'   => ['Demo visual: title', 'text'],
         '_weam_demo'         => ['Demo visual: a table, one row per line, cells separated by |; the first line is the header; a cell like meter:72 shows a 0-100 meter', 'textarea'],

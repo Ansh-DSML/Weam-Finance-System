@@ -24,7 +24,7 @@ class Weam_Schema {
     /** Home: WebSite. Inner pages and case studies: a trail from Home. /platform/: the product itself. */
     public static function pages(): void {
         if (is_front_page()) {
-            self::emit(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Weam', 'url' => home_url('/'), 'description' => 'Live financial intelligence for multi-location and franchise brands.']);
+            self::emit(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'weam|FinanceOS', 'url' => home_url('/'), 'description' => 'A finance service for franchise and multi-location brands.']);
             return;
         }
         if (is_post_type_archive('weam_case_study')) {
@@ -36,11 +36,15 @@ class Weam_Schema {
         if ($post->post_type === 'weam_case_study') {
             self::emit(self::breadcrumbs([['Home', home_url('/')], ['Case studies', (string) get_post_type_archive_link('weam_case_study')], [get_the_title($post), '']]));
         } elseif ($post->post_type === 'page') {
-            self::emit(self::breadcrumbs([['Home', home_url('/')], [get_the_title($post), '']]));
+            $trail = [['Home', home_url('/')]];
+            if ($post->post_parent) { $trail[] = [get_the_title($post->post_parent), (string) get_permalink($post->post_parent)]; }     // a plan page sits under Solutions
+            self::emit(self::breadcrumbs([...$trail, [get_the_title($post), '']]));
             if ($post->post_name === 'platform') {
-                self::emit(['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Weam', 'url' => get_permalink($post), 'applicationCategory' => 'FinanceApplication',
-                            'operatingSystem' => 'Web', 'description' => 'Live financial intelligence for multi-location and franchise brands.', 'provider' => self::provider(),
-                            'featureList' => array_values(array_map(static fn ($c): string => get_the_title($c), get_posts(['post_type' => 'weam_module', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'menu_order', 'order' => 'ASC'])))]);
+                $offers = array_values(array_map(static fn ($c): array => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => get_the_title($c)]],
+                                                 get_posts(['post_type' => 'weam_module', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'menu_order', 'order' => 'ASC'])));
+                self::emit(['@context' => 'https://schema.org', '@type' => 'Service', 'name' => 'weam|FinanceOS', 'url' => get_permalink($post), 'serviceType' => 'Finance intelligence for franchise and multi-location brands',
+                            'description' => 'A finance service for franchise and multi-location brands.', 'provider' => self::provider(),
+                            'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => 'Services', 'itemListElement' => $offers]]);
             }
         }
     }
@@ -64,11 +68,11 @@ class Weam_Schema {
         if (!is_singular('weam_module')) { return; }
         $post = get_queried_object();
         if (!$post instanceof \WP_Post) { return; }
-        self::emit(self::breadcrumbs([['Home', home_url('/')], ['Platform', home_url('/platform/')], [get_the_title($post), '']]));
+        self::emit(self::breadcrumbs([['Home', home_url('/')], ['Services', home_url('/platform/')], [get_the_title($post), '']]));
         $defaults = (array) apply_filters('weam_seo_defaults', [], $post);
         $summary = trim(wp_strip_all_tags((string) ($defaults['desc'] ?? '')));
-        $app = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Weam ' . get_the_title($post), 'url' => get_permalink($post),
-                'applicationCategory' => 'FinanceApplication', 'operatingSystem' => 'Web', 'provider' => self::provider()];
+        $app = ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => get_the_title($post), 'url' => get_permalink($post),
+                'serviceType' => 'Finance intelligence for franchise and multi-location brands', 'provider' => self::provider()];
         if ($summary !== '') { $app['description'] = $summary; }
         self::emit($app);
     }
@@ -80,14 +84,14 @@ class Weam_Schema {
         $facts = Weam_CPT::integration_facts($post->ID);
         $name  = get_the_title($post);
         $app   = [
-            '@context' => 'https://schema.org', '@type' => 'SoftwareApplication',
-            'name' => 'Weam connector for ' . $name, 'url' => get_permalink($post),
-            'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web',
+            '@context' => 'https://schema.org', '@type' => 'Service',
+            'name' => 'weam|FinanceOS connector for ' . $name, 'url' => get_permalink($post),
+            'serviceType' => 'Integration',
             'provider' => ['@type' => 'Organization', 'name' => 'Weam', 'url' => home_url('/')],
         ];
         $summary = trim(wp_strip_all_tags(get_the_excerpt($post)));
         if ($summary !== '') { $app['description'] = $summary; }
-        if ($facts['syncs']) { $app['featureList'] = $facts['syncs']; }
+        if ($facts['syncs']) { $app['description'] = trim(($app['description'] ?? '') . ' Syncs: ' . implode(', ', $facts['syncs']) . '.'); }
         self::emit($app);
         self::emit(self::breadcrumbs([['Home', home_url('/')], ['Integrations', home_url('/integrations/')], [$name, '']]));
     }
@@ -96,7 +100,7 @@ class Weam_Schema {
         $data = [
             '@context' => 'https://schema.org', '@type' => 'Organization',
             'name' => 'Weam', 'url' => home_url('/'),
-            'description' => 'Live financial intelligence for multi-location and franchise brands.',
+            'description' => 'A finance service for franchise and multi-location brands.',
         ];
         $email = class_exists('Weam_Settings') ? sanitize_email((string) Weam_Settings::get('contact_email')) : '';
         if (is_email($email)) { $data['contactPoint'] = ['@type' => 'ContactPoint', 'email' => $email, 'contactType' => 'sales']; }

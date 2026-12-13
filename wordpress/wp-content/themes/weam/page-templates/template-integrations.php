@@ -18,5 +18,5 @@ get_header(); ?>
   <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
 </div></section>
 <?php get_template_part('template-parts/section-integrations-wall'); ?>
-<section class="sec sec--butter"><div class="wrap sec__center"><h2>Do not see your tool?</h2><p class="ctas"><?php weam_ctas('integrations'); ?></p></div></section>
+<section class="sec sec--yellow"><div class="wrap sec__center"><h2>Do not see your tool?</h2><p class="ctas"><?php weam_ctas('integrations'); ?></p></div></section>
 <?php get_footer();

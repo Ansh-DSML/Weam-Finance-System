@@ -1,0 +1,72 @@
+<?php
+/**
+ * FILE: wordpress/wp-content/themes/weam/page-templates/template-audience.php
+ * DOES: Page template for the two plan pages (/solutions/up-to-100-locations/ and /solutions/over-100-locations/). Each page is its own funnel: hook, the problem at that size,
+ *       what you get, how it starts, what is included, the questions asked at that size, and the close.
+ * HOLDS: All words come from weam_page_data($slug) (h1, lede, answer, pain, gets, steps, includes, faq, other). Two CTAs in the hook band and two at the close.
+ *       Includes the plan page's own FAQPage JSON-LD (only the questions printed on the page) and one image space (the scene) beside the hook.
+ */
+/* Template Name: Plan by size */
+defined('ABSPATH') || exit;
+$slug = (string) get_post_field('post_name', get_queried_object_id());
+$d = weam_page_data($slug);
+$ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(static fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $d['faq'] ?? [])];
+get_header(); ?>
+<section class="sec sec--ink aud"><div class="wrap aud__grid">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
+      <li><a href="<?php echo esc_url(home_url('/solutions/')); ?>">Plans by size</a></li>
+      <li><span aria-current="page"><?php echo esc_html(get_the_title()); ?></span></li>
+    </ol></nav>
+    <h1><?php echo esc_html($d['h1'] ?? get_the_title()); ?></h1>
+    <p class="sec__lead"><?php echo esc_html($d['lede'] ?? ''); ?></p>
+    <p class="ctas ctas--start"><?php weam_ctas('plan-hero'); ?></p>
+  </div>
+  <div><?php weam_slot((string) ($d['slot'] ?? 'plan-scene.jpg'), (string) ($d['slot_alt'] ?? ''), 'scene', 1200, 800, 'slot--framed'); ?></div>
+</div></section>
+
+<section class="sec sec--paper"><div class="wrap split">
+  <div>
+    <h2><?php echo esc_html($d['pain_h'] ?? ''); ?></h2>
+    <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
+    <ul class="ledger ledger--plain">
+      <?php foreach ($d['pain'] ?? [] as $line) : ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?>
+    </ul>
+  </div>
+  <div>
+    <h2><?php echo esc_html($d['gets_h'] ?? ''); ?></h2>
+    <ul class="ledger">
+      <?php foreach ($d['gets'] ?? [] as [$h, $x]) : ?><li><b><?php echo esc_html($h); ?></b><span><?php echo esc_html($x); ?></span></li><?php endforeach; ?>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec sec--white"><div class="wrap">
+  <div class="sec__head"><h2><?php echo esc_html($d['steps_h'] ?? ''); ?></h2></div>
+  <div class="steps steps--3">
+    <?php foreach ($d['steps'] ?? [] as [$h, $x]) : ?><div class="step"><h3><?php echo esc_html($h); ?></h3><p><?php echo esc_html($x); ?></p></div><?php endforeach; ?>
+  </div>
+</div></section>
+
+<section class="sec sec--tint"><div class="wrap">
+  <div class="sec__head"><h2><?php echo esc_html($d['includes_h'] ?? ''); ?></h2></div>
+  <ul class="checks checks--cols">
+    <?php foreach ($d['includes'] ?? [] as $line) : ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?>
+  </ul>
+  <p class="sec__note">Plus <?php echo (int) weam_catalogue_floor(); ?>+ other capabilities in our catalogue, built per brand. The catalogue is a working draft of what we can build, not a list of live features.</p>
+</div></section>
+
+<section class="sec sec--paper faq"><div class="wrap">
+  <div class="sec__head"><h2>Questions at your size</h2></div>
+  <?php foreach ($d['faq'] ?? [] as $q) : ?><details><summary><?php echo esc_html($q[0]); ?></summary><p><?php echo esc_html($q[1]); ?></p></details><?php endforeach; ?>
+</div></section>
+<script type="application/ld+json"><?php echo wp_json_encode($ld, JSON_UNESCAPED_SLASHES); ?></script>
+
+<section class="sec sec--yellow"><div class="wrap sec__center">
+  <h2><?php echo esc_html($d['close_h'] ?? ''); ?></h2>
+  <p class="sec__lead"><?php echo esc_html($d['close'] ?? ''); ?></p>
+  <p class="ctas"><?php weam_ctas('plan-close'); ?></p>
+  <?php if (!empty($d['other'])) : ?><p class="aud__other"><a class="go" href="<?php echo esc_url(home_url($d['other'][1])); ?>"><?php echo esc_html($d['other'][0]); ?></a></p><?php endif; ?>
+</div></section>
+<?php get_footer();

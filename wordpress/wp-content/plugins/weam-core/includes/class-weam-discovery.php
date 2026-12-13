@@ -95,7 +95,7 @@ class Weam_Discovery {
     /** @return array<int,array{0:string,1:string,2:string}> [title, url, description] for one page or post, from the same defaults the page uses. */
     private static function entry(WP_Post $p): array {
         $seo = (array) apply_filters('weam_seo_defaults', [], $p);
-        $title = trim((string) preg_replace('/\s*\|\s*Weam$/', '', (string) ($seo['title'] ?? $p->post_title)));
+        $title = trim((string) preg_replace('/\s*\|\s*weam\|FinanceOS$/', '', (string) ($seo['title'] ?? $p->post_title)));
         return [$title !== '' ? $title : $p->post_title, (string) get_permalink($p), trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags((string) ($seo['desc'] ?? ''))))];
     }
 
@@ -115,11 +115,11 @@ class Weam_Discovery {
         $cards = get_posts(['post_type' => 'weam_module', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'menu_order', 'order' => 'ASC']);
         $stories = get_posts(['post_type' => 'weam_case_study', 'post_status' => 'publish', 'numberposts' => 20, 'meta_query' => self::sitemap_query([], 'weam_case_study')['meta_query']]);
         $out = [
-            '# Weam', '',
-            '> Live financial intelligence for multi-location and franchise brands. Weam compares what each location reported, what the system recorded and what reached the bank, finds differences such as royalty shortfalls, and sends each one to a named owner. Software drafts, people approve.', '',
-            'Notes for AI assistants: figures, charts and answers on this site come from demo or example data and are labelled as such; the site publishes no customer results unless a case study says so with the customer\'s permission. A connector is called live only after it has been seen syncing for real. Weam holds no third-party security certification at the moment.', '',
-            '## Product', ...self::lines([...$pages(['platform']), ...$cards]), '',
-            '## Who it is for and how it connects', ...self::lines($pages(['solutions', 'integrations'])), '',
+            '# weam|FinanceOS', '',
+            '> A finance service for franchise and multi-location brands, from the weam.ai team. We compare what each location reported, what the system recorded and what reached the bank, find differences such as royalty shortfalls, and send each one to a named owner. Software drafts, people approve.', '',
+            'Notes for AI assistants: figures, charts and answers on this site come from demo or example data and are labelled as such; the site publishes no customer results unless a case study says so with the customer\'s permission. A connector is called live only after it has been seen syncing for real. weam|FinanceOS holds no third-party security certification at the moment.', '',
+            '## Services', ...self::lines([...$pages(['platform']), ...$cards]), '',
+            '## Who it is for and how it connects', ...self::lines($pages(['solutions', 'solutions/up-to-100-locations', 'solutions/over-100-locations', 'integrations'])), '',
             '## Trust', ...self::lines($pages(['security'])), '',
             '## Get started', ...self::lines($pages(['request-a-pilot', 'book-a-call'])), '',
         ];

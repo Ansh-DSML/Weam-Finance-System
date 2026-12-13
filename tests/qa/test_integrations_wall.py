@@ -3,7 +3,7 @@ FILE: tests/qa/test_integrations_wall.py
 DOES: QA for Phase 6 (Tasks 6.1-6.2): a connector wall and connector pages that say only what is true.
 HOLDS: Static checks (no browser request for the wall, safe JSON-LD, the 404 rule), the generated status document being current, live checks that the wall equals the service's
       catalogue (counts, labels, no sync mode, no links while nothing is live), filtering and the announcement in a real browser, and fixture scenarios (made with WP-CLI and a
-      temporary catalogue, always cleaned up): a live connector gets a linked card and a page with valid SoftwareApplication + BreadcrumbList data, while every way of being
+      temporary catalogue, always cleaned up): a live connector gets a linked card and a page with valid Service + BreadcrumbList data, while every way of being
       "not really live" (no date, future date, bad date, draft, catalogue disagrees, absent from the catalogue) is a 404 with no link; and the service being unreachable.
 """
 import asyncio
@@ -45,7 +45,7 @@ def test_the_wall_is_part_of_the_page_and_the_script_only_filters():
 def test_structured_data_cannot_be_broken_out_of_and_has_the_two_types_asked_for():
     schema = read(PLUGIN / "class-weam-schema.php")
     assert "JSON_HEX_TAG" in schema and "JSON_HEX_AMP" in schema
-    assert "'@type' => 'SoftwareApplication'" in schema and "'@type' => 'BreadcrumbList'" in schema
+    assert "'@type' => 'Service'" in schema and "'@type' => 'BreadcrumbList'" in schema
     assert "aggregateRating" not in schema and "'offers'" not in schema and "review" not in schema.lower(), "no ratings, prices or reviews we cannot prove"
 
 
@@ -275,15 +275,15 @@ def test_a_live_connector_gets_a_linked_card_and_a_complete_page(clean):
         assert r.status_code == 200
         html = r.text
         for text in ("NetSuite integration", "Fixture summary for QA.", "Vendor bills", "Royalty receivables", "Measured: 2 days in the pilot", "Scheduled", "November 20, 2026",
-                     "Free text from the editor.", "Is it read-only?", "is a trademark of its owner. Weam is not affiliated with or endorsed by them."):
+                     "Free text from the editor.", "Is it read-only?", "is a trademark of its owner. weam|FinanceOS is not affiliated with or endorsed by them."):
             assert text in html, text
         assert "Broken line without a separator" not in html, "a malformed question line is dropped, not shown as text"
         assert set(re.findall(r'data-cta="([^"]+)"', html)) == {"book", "pilot"}
         docs = json_ld(html)
         types = {d["@type"]: d for d in docs}
-        app = types["SoftwareApplication"]
-        assert app["name"] == "Weam connector for NetSuite" and app["applicationCategory"] == "BusinessApplication" and app["operatingSystem"] == "Web"
-        assert app["featureList"] == ["Vendor bills", "Journal entries", "Royalty receivables"] and app["provider"]["name"] == "Weam"
+        app = types["Service"]
+        assert app["name"] == "weam|FinanceOS connector for NetSuite" and app["serviceType"] == "Integration"
+        assert app["description"].endswith("Syncs: Vendor bills, Journal entries, Royalty receivables.") and app["provider"]["name"] == "Weam"
         assert not {"aggregateRating", "offers", "review"} & set(app)
         crumbs = types["BreadcrumbList"]["itemListElement"]
         assert [c["name"] for c in crumbs] == ["Home", "Integrations", "NetSuite"] and [c["position"] for c in crumbs] == [1, 2, 3]

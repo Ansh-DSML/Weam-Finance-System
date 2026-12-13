@@ -148,7 +148,7 @@ Signed-in editors, `wp-admin` and WordPress's own query parameters bypass the ca
 
 ### 3.2 The hero (pure front end, no network call)
 
-The hero is a **before and an after** that the visitor starts. Before: no picture, only seven tool logos floating on the yellow field (each drifting on its own slow path, and paused whenever the hero is off screen), and the headline "Seven tools. No two numbers agree." Press **Connect your tools** and the logos shake and fly to the middle of the stage, the royalty **statement** opens from that point like a lens and builds (three systems that should agree, and the one unit where they do not). Everything on the statement is made-up demo data and labelled so. The calls to action are on screen from the first paint in both states. The sequence is pure CSS (about 4.4 seconds from the press, only for visitors who have not asked for reduced motion); `hero.js` only swaps state classes, announces the result to screen readers and fires two events.
+The hero is a **before and an after** that the visitor starts. Before: no picture, only seven tool logos floating on the yellow field (each drifting on its own slow path, and paused whenever the hero is off screen), and the headline "Every tool tells a different story." (with a mouse the logos can be picked up and thrown) Press **Connect your tools** and the logos shake and fly to the middle of the stage, the royalty **statement** opens from that point like a lens and builds (three systems that should agree, and the one unit where they do not). Everything on the statement is made-up demo data and labelled so. The calls to action are on screen from the first paint in both states. The sequence is pure CSS (about 4.9 seconds from the press, only for visitors who have not asked for reduced motion); `hero.js` only swaps state classes, announces the result to screen readers and fires two events.
 
 ```text
 first paint            BEFORE: seven logos floating on the yellow, pain headline, both CTAs, Connect button
@@ -164,7 +164,7 @@ first paint            BEFORE: seven logos floating on the yellow, pain headline
 1.0 - 2.4 s            old headline lifts away, new headline rises; the statement opens from the middle like a lens
         |
         v
-1.5 - 4.4 s            AFTER: three rows rise in (Unit 12, Unit 41, Unit 77), a scan line passes, Unit 41 turns red:
+1.5 - 4.9 s            AFTER: three rows rise in (Unit 12, Unit 41, Unit 77), a scan line passes, Unit 41 turns red:
                        reported 184,200 against recorded and deposited 196,850; flag bar: 12,650 unreported, 759 owed, sent to its owner
         |
         v
@@ -300,7 +300,7 @@ hours reclaimed / quarter = locations x 12 min x 3 months / 60 x automation shar
 suggested button          = "Request a pilot" when expected leakage >= $50,000, otherwise "Book a call"
 ```
 
-The figures are shown as a **range** (1-3% leakage, 50-85% automation), never a single promise. Every assumption has an owner and an evidence slot in [docs/CALCULATOR_ASSUMPTIONS.md](docs/CALCULATOR_ASSUMPTIONS.md). The scenario lives in the URL *hash*, not the query string, so a shared link restores it without ever fragmenting the page cache.
+The figures are shown as a **range** (0.5-1.5% leakage, 50-85% automation), never a single promise. Every assumption has an owner and an evidence slot in [docs/CALCULATOR_ASSUMPTIONS.md](docs/CALCULATOR_ASSUMPTIONS.md). The scenario lives in the URL *hash*, not the query string, so a shared link restores it without ever fragmenting the page cache.
 
 ### 3.6 The connector wall
 

@@ -207,6 +207,26 @@ def link_repo_into_wordpress() -> None:
         subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
 
 
+def git_bash() -> str | None:
+    """Git for Windows' bash, never the WSL launcher. `bash` on PATH is often C:\\Windows\\System32\\bash.exe (or the WindowsApps stub), which only starts a
+    Linux distribution: with none installed it dies with "execvpe(/bin/bash) failed". So look for Git's own copy first and refuse the launchers."""
+    def is_launcher(path: str) -> bool:
+        low = path.lower().replace("/", "\\")
+        return "\\windows\\system32\\" in low or "\\windowsapps\\" in low
+
+    roots = [Path(os.environ.get(v, "")) / "Git" for v in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "LOCALAPPDATA") if os.environ.get(v)]
+    git = shutil.which("git")
+    if git:                                           # <root>\cmd\git.exe, <root>\bin\git.exe or <root>\mingw64\bin\git.exe
+        roots.insert(0, Path(git).resolve().parent.parent)
+        roots.insert(1, Path(git).resolve().parent.parent.parent)
+    for root in roots:
+        for rel in ("bin/bash.exe", "usr/bin/bash.exe"):
+            if (root / rel).is_file():
+                return str(root / rel)
+    found = shutil.which("bash")
+    return found if found and not is_launcher(found) else None
+
+
 def cmd_setup(_: argparse.Namespace) -> int:
     for tool in (php(), TOOLS / "nginx" / "nginx.exe", TOOLS / "wp-cli.phar", WP / "wp-settings.php"):
         if not tool.exists():
@@ -232,7 +252,11 @@ def cmd_setup(_: argparse.Namespace) -> int:
         if r.returncode:
             print(r.stderr)
             return 1
-    bash = shutil.which("bash") or r"C:\Program Files\Git\bin\bash.exe"
+    bash = git_bash()
+    if not bash:
+        print("Git for Windows is needed: setup runs infra/wordpress/bootstrap.sh with its bash. Install it from https://git-scm.com/download/win and run setup again.\n"
+              "(Windows also ships a bash.exe that is only the WSL launcher; with no Linux installed it fails with 'execvpe(/bin/bash) failed', so it is never used.)")
+        return 1
     bindir = TOOLS / "bin"
     bindir.mkdir(exist_ok=True)
     (bindir / "wp").write_text(f'#!/bin/sh\nexec "{fwd(php())}" -d memory_limit=512M "{fwd(TOOLS / "wp-cli.phar")}" "$@"\n', newline="\n")

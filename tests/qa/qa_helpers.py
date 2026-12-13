@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {".venv", ".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", "node_modules", ".claude"}
-SKIP_SUFFIX = {".db", ".pyc", ".woff2", ".woff", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
+SKIP_SUFFIX = {".db", ".pyc", ".woff2", ".woff", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".ico"}
 
 
 # The lead service's admin routes are a 404 at the public gateway (Phase 11): tests that read them go to the service on its own loopback port.
@@ -32,7 +32,20 @@ def walk_repo() -> list[Path]:
         if p.name in {".env"} or p.suffix in SKIP_SUFFIX or p.name.endswith(".db-journal"):
             continue
         out.append(p)
-    return sorted(out)
+    ignored = _git_ignored([p for p in out if len(p.relative_to(ROOT).parts) == 1])
+    return sorted(p for p in out if p not in ignored)
+
+
+def _git_ignored(paths: list[Path]) -> set[Path]:
+    """Root files a .gitignore rule covers (private inputs such as the capability catalogue PDF). They are never committed, so they need no entry in docs/FILE_GUIDE.md."""
+    import subprocess
+    if not paths:
+        return set()
+    try:
+        r = subprocess.run(["git", "check-ignore", "-z", "--stdin"], input="\0".join(p.name for p in paths), capture_output=True, text=True, cwd=ROOT, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {ROOT / name for name in r.stdout.split("\0") if name}
 
 
 def rel(p: Path) -> str:
@@ -124,7 +137,7 @@ def page_data() -> dict[str, dict]:
     code = ("define('ABSPATH','x'); function esc_html($s){return $s;} function esc_attr($s){return $s;} function esc_url($s){return $s;} function home_url($p=''){return $p;} "
             "function sanitize_title($s){return $s;} function sanitize_email($s){return $s;} function is_email($s){return true;} function wp_strip_all_tags($s){return $s;} "
             "function add_action(){} function add_filter(){} function register_nav_menus(){} function get_nav_menu_locations(){return [];} "
-            "require " + json.dumps((theme / "inc/page-data.php").as_posix()) + "; $o=[]; foreach (['home','platform','solutions','integrations','security','request-a-pilot','book-a-call','case-studies','about','privacy','terms'] as $s) { $o[$s]=weam_page_data($s); } echo json_encode($o);")
+            "require " + json.dumps((theme / "inc/page-data.php").as_posix()) + "; $o=[]; foreach (['home','platform','solutions','up-to-100-locations','over-100-locations','integrations','security','request-a-pilot','book-a-call','case-studies','about','privacy','terms'] as $s) { $o[$s]=weam_page_data($s); } echo json_encode($o);")
     r = subprocess.run([php, "-r", code], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)

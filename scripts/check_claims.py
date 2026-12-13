@@ -41,7 +41,7 @@ class Claim:
 def parse(text: str) -> list[Claim]:
     rows = []
     for line in text.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]     # \| inside a cell is a literal pipe (the brand is weam|FinanceOS)
         if len(cells) >= 6 and cells[0].isdigit():
             rows.append(Claim(int(cells[0]), *cells[1:6]))
     return rows

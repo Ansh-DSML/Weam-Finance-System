@@ -18,6 +18,10 @@ id_rsa*
 id_ed25519*
 secrets/
 
+# ------------------------------------------------------------------------------------------------ private inputs placed in the repo root
+# The capability catalogue names prospect brands and holds internal pitch notes: it is read to write the site's FAQ and must never be published with `git add .`.
+/Weam_Finance_Intelligence_Capability_Catalogue*.pdf
+
 # ------------------------------------------------------------------------------------------------ python
 .venv/
 venv/
@@ -77,3 +81,6 @@ Thumbs.db
 desktop.ini
 ~$*
 *.tmp
+
+# The owner's raw logo downloads (large, unlicensed-looking sources): the trimmed copies in logos/tools are what the site uses
+/logos/_originals/

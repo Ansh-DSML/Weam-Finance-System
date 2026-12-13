@@ -212,3 +212,30 @@ def test_cmd_up_checks_ports_before_it_spawns_anything():
     src = (ROOT / "scripts/local_stack.py").read_text(encoding="utf-8")
     up = src[src.index("def cmd_up"):src.index("def cmd_down")]
     assert up.index("free_ports_or_explain(wanted)") < up.index("spawn("), "ports are checked before the first process is started"
+
+
+def test_setup_never_uses_the_wsl_bash_launcher(monkeypatch, tmp_path):
+    """`bash` on a normal Windows PATH is System32\\bash.exe, the WSL launcher: with no Linux installed it fails with execvpe(/bin/bash). setup must use Git's own bash."""
+    git_root = tmp_path / "Git"
+    (git_root / "bin").mkdir(parents=True)
+    (git_root / "cmd").mkdir()
+    (git_root / "bin" / "bash.exe").write_text("")
+    (git_root / "cmd" / "git.exe").write_text("")
+    launcher = r"C:\Windows\System32\bash.exe"
+    monkeypatch.setattr(ls.shutil, "which", lambda name: {"bash": launcher, "git": str(git_root / "cmd" / "git.exe")}.get(name))
+    assert ls.git_bash() == str(git_root / "bin" / "bash.exe"), "Git's bash wins over the launcher that is first on PATH"
+    monkeypatch.setattr(ls.shutil, "which", lambda name: {"bash": launcher}.get(name))      # no Git found by PATH
+    for var in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        monkeypatch.setenv(var, str(tmp_path / "nowhere"))
+    assert ls.git_bash() is None, "the launcher is refused, not used as a fallback"
+    monkeypatch.setattr(ls.shutil, "which", lambda name: {"bash": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\bash.exe"}.get(name))
+    assert ls.git_bash() is None
+    src = (ROOT / "scripts/local_stack.py").read_text(encoding="utf-8")
+    assert 'shutil.which("bash")' not in src[src.index("def cmd_setup"):src.index("def relax_snippets")], "setup asks git_bash(), never PATH"
+
+
+def test_bootstrap_finds_existing_draft_pages_so_setup_can_run_twice():
+    """WordPress's post_status=any leaves drafts out, so the draft style guide was created again on every run. The lookups must name every status."""
+    sh = read("infra/wordpress/bootstrap.sh")
+    assert "--post_status=any" not in sh
+    assert sh.count("--post_status=publish,draft,pending,private,future --name=") == 2, "both lookups (a page by slug, and an old slug to rename) name the statuses"

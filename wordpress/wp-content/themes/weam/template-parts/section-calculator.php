@@ -1,7 +1,7 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/section-calculator.php
- * DOES: Home section 6: the interactive leakage and hours-saved calculator.
+ * DOES: Home section 7: the interactive leakage and hours-saved calculator.
  * HOLDS: Four sliders (each with a readable value, min/max scale and a screen-reader value text), the result panel (expected figure, likely range, hours, best way in),
  *       a "How this is calculated" disclosure, and both calls to action (the suggested one is highlighted). The panel starts with the default scenario already written
  *       in, so nothing flashes or jumps; the maths happens in the calculator service and calculator.js only calls it. The default figures here must equal the service's
@@ -16,9 +16,9 @@ $sliders = [
 ];
 $scale = fn(string $name, $v): string => $name === 'avg_unit_revenue' ? '$' . number_format((int) $v) : ($name === 'royalty_rate_pct' ? $v . '%' : (string) $v);
 ?>
-<section class="sec sec--blush" id="calculator"><div class="wrap" data-weam-calc>
-  <div class="sec__eyebrow">Try it with your numbers</div>
-  <h2>What could be slipping through?</h2>
+<section class="sec sec--tint" id="calculator"><div class="wrap" data-weam-calc>
+  <div class="sec__head"><h2>What could be slipping through?</h2>
+  <p class="sec__lead">Move four sliders. See an estimate for your network.</p></div>
   <div class="calc">
     <div class="calc__in">
       <?php foreach ($sliders as [$name, $label, $min, $max, $step, $val, $shown, $unit]) : $id = "c-$name"; ?>

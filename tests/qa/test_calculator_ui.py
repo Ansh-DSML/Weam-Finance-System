@@ -11,6 +11,8 @@ import asyncio
 import json
 import os
 import re
+import shutil
+import subprocess
 import time
 
 import httpx
@@ -49,6 +51,52 @@ def test_script_writes_with_textcontent_only_and_calls_the_cacheable_get():
     assert "/calculator/estimate?" in js and "method: 'POST'" not in js
     assert "AbortController" in js and "mine !== seq" in js, "a late answer must not overwrite a newer one"
     assert "aria-valuetext" in js and "IntersectionObserver" in js and "replaceState" in js
+
+
+LOCAL_HARNESS = """
+const w = {}; globalThis.window = w; globalThis.document = {querySelector: () => null};
+require(process.argv[1]);
+const grid = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+console.log(JSON.stringify(grid.map(g => w.weamCalcLocal(g[0], g[1], g[2], g[3]))));
+"""
+
+
+def local_estimates(grid):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node not installed")
+    r = subprocess.run([node, "-e", LOCAL_HARNESS, str(THEME / "assets/js/calculator.js")], input=json.dumps(grid), capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-500:]
+    return json.loads(r.stdout)
+
+
+def test_the_in_page_estimate_equals_the_service_for_every_slider_position_that_matters():
+    """When the service does not answer, the page works the figure out itself. It must give the service's numbers and words exactly, rounding included
+    (the service rounds half up in Decimal; the page uses whole-number arithmetic), so the two can never disagree."""
+    locs = [1, 5, 10, 25, 73, 99, 100, 101, 120, 265, 333, 499, 500, 2000]
+    sales = [100000, 500000, 900000, 1250000, 1750000, 3000000, 10000000]
+    rates = [0.5, 3, 3.5, 4.5, 6, 6.5, 12, 15]
+    days = [1, 5, 11, 20, 21, 30, 60]
+    grid = [[loc, s, r, d] for loc in locs for s in sales[:: 2 if loc > 500 else 1] for r in rates[::2] for d in days[::3]]
+    grid += [[25, 900000, 6, 20], [5, 900000, 6, 10], [15, 900000, 6, 25]] + [[loc, 900000, 6, d] for loc in range(1, 61) for d in (5, 10, 15, 20, 25, 30)]
+    got = local_estimates(grid)
+    assert len(got) == len(grid) and len(grid) > 500
+    for (loc, s, r, d), mine in zip(grid, got, strict=True):
+        want = expect(locations=loc, avg_unit_revenue=s, royalty_rate_pct=r, close_days=d)
+        for key in ("annual_leakage_usd", "annual_leakage_low_usd", "annual_leakage_high_usd", "hours_reclaimed_per_quarter", "hours_reclaimed_low", "hours_reclaimed_high",
+                    "recommended_path", "recommended_path_label", "recommended_cta", "disclaimer"):
+            assert mine[key] == want[key], (loc, s, r, d, key, mine[key], want[key])
+        assert mine["formula"] == want["formula"], (loc, s, r, d)
+
+
+def test_the_page_falls_back_to_its_own_estimate_when_the_service_does_not_answer():
+    js = read(THEME / "assets/js/calculator.js")
+    assert "function localEstimate" in js and "window.weamCalcLocal" in js
+    assert re.search(r"\.then\(function \(j\) \{ return \{ j: j, local: false \}; \}, function \(\) \{ return \{ j: localEstimate\(", js), "a network error or a bad status gives the local estimate"
+    assert "Worked out on this page because the live service did not answer." in js and "data-source" in js
+    assert "unavailable right now" not in js, "the sliders always move the figure now: there is no dead end message"
+    assert "mine !== seq" in js, "a local answer is just as subject to 'a newer move wins'"
+    assert "innerHTML" not in js
 
 
 def test_calc_used_event_carries_inputs_only():
@@ -210,21 +258,24 @@ def test_a_slow_old_answer_never_overwrites_a_newer_one():
 
 
 @live_browser
-def test_a_failing_service_shows_a_message_and_the_next_move_recovers():
+def test_a_failing_service_still_moves_the_figure_and_the_next_answer_takes_over():
     async def go():
         async with probe.Browser() as b:
             p = await open_home(b)
             await p.evaluate("window.__real = window.fetch.bind(window); window.fetch = () => Promise.reject(new Error('offline'));")
             await slide(p, locations=222)
-            assert await p.wait_for("/unavailable/.test(document.querySelector('[data-weam-calc] [data-out=note]').textContent)", 4000)
+            local_ok = await settled(p, money(expect(locations=222)["annual_leakage_usd"]))
+            note_local = await p.evaluate(f"({TEXT})('note')")
+            source = await p.evaluate("document.querySelector('[data-weam-calc]').getAttribute('data-source')")
             busy = await p.evaluate("document.querySelector('[data-weam-calc]').hasAttribute('aria-busy')")
             await p.evaluate("window.fetch = window.__real")
             await slide(p, locations=250)
             ok = await settled(p, money(expect(locations=250)["annual_leakage_usd"]))
             note = await p.evaluate(f"({TEXT})('note')")
-            return busy, ok, note
-    busy, ok, note = run(go())
-    assert busy is False and ok and "unavailable" not in note and "Illustrative" in note
+            return local_ok, note_local, source, busy, ok, note
+    local_ok, note_local, source, busy, ok, note = run(go())
+    assert local_ok and source == "page" and "Worked out on this page" in note_local, "offline: the figure still follows the slider, and says where it came from"
+    assert busy is False and ok and "Worked out on this page" not in note and "Illustrative" in note, "the service's answer replaces the local one"
 
 
 @live_browser
@@ -234,8 +285,9 @@ def test_a_server_error_status_is_handled_like_a_network_failure():
             p = await open_home(b)
             await p.evaluate("window.fetch = () => Promise.resolve(new Response('{}', {status: 503}));")
             await slide(p, locations=77)
-            return await p.wait_for("/unavailable/.test(document.querySelector('[data-weam-calc] [data-out=note]').textContent)", 4000)
-    assert run(go())
+            return await settled(p, money(expect(locations=77)["annual_leakage_usd"])), await p.evaluate(f"({TEXT})('note')")
+    ok, note = run(go())
+    assert ok and "Worked out on this page" in note
 
 
 @live_browser

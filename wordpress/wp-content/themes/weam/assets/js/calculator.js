@@ -4,10 +4,40 @@
  * HOLDS: Debounced GET /api/v1/calculator/estimate (cacheable at the gateway), readable slider values with screen-reader value text, the result persisting in the
  *       address (#calc=locations,sales,royalty,days: a hash, so the page cache is untouched), a polite announcement once the visitor stops moving a slider, the "how this
  *       is calculated" steps, highlighting of the suggested call to action (both carry ?locations=N), and the calc_used event (inputs only, no personal data).
- *       The first request waits until the section is near the screen: most visitors never get there.
+ *       The first request waits until the section is near the screen: most visitors never get there. If the service does not answer (it is down, or the network drops), the same
+ *       maths runs on the page (localEstimate, whole-number arithmetic so it rounds exactly like the service's Decimal code; a test compares the two over a grid) and the note says so,
+ *       so the sliders always move the figure. The service stays the source of truth: its answer replaces the local one as soon as it is back.
  */
 (function () {
   'use strict';
+
+  /* ---- the same estimate as services/calculator, for when the service does not answer. Settings are the service defaults (docs/CALCULATOR_ASSUMPTIONS.md). ---- */
+  var SET = { under: 2, underLow: 1, underHigh: 3, minutes: 12, share: 70, shareLow: 50, shareHigh: 85, pilotUsd: 50000, baseClose: 20, labels: { full_system: 'All-in-one finance system', overlay: 'Intelligence layer on top of your systems' } };
+  function div(n, d) { return Math.floor((2 * n + d) / (2 * d)); }              // round half up, for whole numbers (the service uses ROUND_HALF_UP)
+  function usd(n) { return '$' + n.toLocaleString('en-US'); }
+  function localEstimate(locations, sales, ratePct, closeDays) {
+    var loc = Math.round(locations), s = Math.round(sales), r3 = Math.round(ratePct * 1000), days = Math.round(closeDays);
+    function leak(u) { return div(loc * s * r3 * u, 10000000); }                  // locations x sales x rate% x unreported%
+    function hrs(sh) { return div(loc * SET.minutes * 3 * sh * days, 60 * 100 * SET.baseClose); }
+    var base = div(loc * s * r3, 100000), exp = leak(SET.under), lo = leak(SET.underLow), hi = leak(SET.underHigh);
+    var h = hrs(SET.share), hl = hrs(SET.shareLow), hh = hrs(SET.shareHigh), path = loc <= 100 ? 'full_system' : 'overlay';
+    return {
+      annual_leakage_usd: exp, annual_leakage_low_usd: lo, annual_leakage_high_usd: hi,
+      hours_reclaimed_per_quarter: h, hours_reclaimed_low: hl, hours_reclaimed_high: hh,
+      recommended_path: path, recommended_path_label: SET.labels[path], recommended_cta: exp >= SET.pilotUsd ? 'pilot' : 'book',
+      formula: [
+        { label: 'Royalties your brand should collect each year', value: loc.toLocaleString('en-US') + ' locations x ' + usd(s) + ' sales x ' + ratePct + '% = ' + usd(base) },
+        { label: 'Share assumed to go unreported', value: SET.under + '% (range ' + SET.underLow + '% to ' + SET.underHigh + '%)' },
+        { label: 'Annual leakage', value: usd(base) + ' x ' + SET.under + '% = ' + usd(exp) + ' (range ' + usd(lo) + ' to ' + usd(hi) + ')' },
+        { label: 'Manual reconciliation time', value: SET.minutes + ' minutes per location per month, scaled by your ' + days + '-day close against a ' + SET.baseClose + '-day reference' },
+        { label: 'Share Weam can automate', value: SET.share + '% (range ' + SET.shareLow + '% to ' + SET.shareHigh + '%)' },
+        { label: 'Hours reclaimed per quarter', value: h + ' (range ' + hl + ' to ' + hh + ')' }
+      ],
+      disclaimer: 'Illustrative estimate assuming ' + SET.under + '% of royalty-bearing sales go unreported. Your real figure comes from the pilot.'
+    };
+  }
+  window.weamCalcLocal = localEstimate;                                           // read by the test that checks it against the service
+
   var root = document.querySelector('[data-weam-calc]');
   if (!root) return;
   var base = (window.WEAM && window.WEAM.apiBase) || '/api/v1';
@@ -81,18 +111,20 @@
 
   var seq = 0, timer, announceTimer, usedTimer, lastUsed = 0, touched = false;
   function fetchEstimate(announce) {
-    var mine = ++seq, q = NAMES.map(function (n) { return n + '=' + encodeURIComponent(val(n)); }).join('&'), locations = val('locations');
+    var mine = ++seq, q = NAMES.map(function (n) { return n + '=' + encodeURIComponent(val(n)); }).join('&'), locations = val('locations'), sales = val('avg_unit_revenue'), rate = val('royalty_rate_pct'), days = val('close_days');
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     root.setAttribute('aria-busy', 'true');
     fetch(base + '/calculator/estimate?' + q, { signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) {
+      .then(function (j) { return { j: j, local: false }; }, function () { return { j: localEstimate(locations, sales, rate, days), local: true }; })   // no answer: work it out here
+      .then(function (res) {
         if (mine !== seq) return;                                   // a newer slider position already asked: this answer is out of date
-        var sentence = render(j, locations);
+        var sentence = render(res.j, locations);
+        root.setAttribute('data-source', res.local ? 'page' : 'service');
+        if (res.local) out.note.textContent += ' Worked out on this page because the live service did not answer.';
         if (announce) { clearTimeout(announceTimer); announceTimer = setTimeout(function () { out.announce.textContent = sentence; }, 700); }
-        if (touched) used(j);
+        if (touched) used(res.j);
       })
-      .catch(function () { if (mine === seq) out.note.textContent = 'Estimate is unavailable right now. Please try again.'; })
       .then(function () { if (mine === seq) root.removeAttribute('aria-busy'); });
   }
   function used(j) {                                               // one event per burst of slider use, never more than one every 30 s; inputs only

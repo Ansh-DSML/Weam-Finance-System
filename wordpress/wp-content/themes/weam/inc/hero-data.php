@@ -9,15 +9,15 @@ defined('ABSPATH') || exit;
 
 function weam_hero_sources(): array {
  // The seven tools the owner supplied logos for. They float on the stage and, on Connect, fly to its centre (50, 50), where the statement opens; the order sets the stagger.
- // x and y are percentages of the stage, scattered so no two are near each other and none sits on the edge; r is the tilt in degrees.
+ // x and y are percentages of the stage, scattered so no two logo boxes can touch (28 apart across or 16 apart down) and none sits on the edge; r is the tilt in degrees.
  return [
-  ['slug'=>'servicetitan','name'=>'ServiceTitan','x'=>20,'y'=>18,'r'=>-6],
-  ['slug'=>'quickbooks','name'=>'QuickBooks','x'=>56,'y'=>12,'r'=>4],
-  ['slug'=>'xero','name'=>'Xero','x'=>84,'y'=>30,'r'=>7],
-  ['slug'=>'sage-intacct','name'=>'Sage Intacct','x'=>36,'y'=>46,'r'=>-4],
-  ['slug'=>'netsuite','name'=>'NetSuite','x'=>72,'y'=>58,'r'=>-5],
-  ['slug'=>'housecall-pro','name'=>'Housecall Pro','x'=>16,'y'=>76,'r'=>5],
-  ['slug'=>'jobber','name'=>'Jobber','x'=>50,'y'=>86,'r'=>-7],
+  ['slug'=>'servicetitan','name'=>'ServiceTitan','x'=>18,'y'=>14,'r'=>-6],
+  ['slug'=>'quickbooks','name'=>'QuickBooks','x'=>58,'y'=>10,'r'=>4],
+  ['slug'=>'xero','name'=>'Xero','x'=>82,'y'=>31,'r'=>7],
+  ['slug'=>'sage-intacct','name'=>'Sage Intacct','x'=>36,'y'=>37,'r'=>-4],
+  ['slug'=>'netsuite','name'=>'NetSuite','x'=>74,'y'=>58,'r'=>-5],
+  ['slug'=>'housecall-pro','name'=>'Housecall Pro','x'=>17,'y'=>63,'r'=>5],
+  ['slug'=>'jobber','name'=>'Jobber','x'=>46,'y'=>85,'r'=>-7],
  ];
 }
 

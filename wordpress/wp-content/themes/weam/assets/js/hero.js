@@ -14,7 +14,7 @@
   var stmt = hero.querySelector('[data-hero-console]');
   var announce = hero.querySelector('[data-hero-announce]');
   if (!btn || !label || !stmt) return;
-  var RUN_MS = 4600;                       // the press to the end of the statement's last step in hero.css (1.5 s lens + 2.9 s statement, plus a little)
+  var RUN_MS = 4900;                       // the press to the end of the statement's last step in hero.css (1.5 s lens + 2.9 s for the statement + the flag's half second)
   var BACK_MS = 1500;                      // the way home
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var state = 'before', busy = false, completed = false;

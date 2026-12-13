@@ -70,7 +70,7 @@ def test_markup_has_one_h1_one_live_region_a_real_table_and_a_connect_button():
     assert re.search(r'class="sr-only" role="status" aria-live="polite" data-hero-announce', php)
     assert '<table class="stmt__table">' in php and "<caption" in php and php.count('scope="col"') == 5 and 'scope="row"' in php
     assert re.search(r'class="hero__sun" aria-hidden="true"', php), "the sun is decoration"
-    assert "DEMO DATA" in php and "Made-up figures" in php
+    assert "Demo data" in php and "Made-up figures" in php
     assert re.search(r'<button type="button" class="connect" data-hero-connect>', php), "Connect is a real button"
     assert "data-hero-label" in php and "Connect your tools" in php and "stmt__replay" not in php
     assert "weam_ctas('hero')" in php, "the two calls to action are in the hero from the first paint, not behind an animation"
@@ -84,7 +84,8 @@ def test_the_before_is_only_seven_floating_tool_logos_no_picture_no_map_no_ring(
     assert not (THEME / "assets/img/hero-before.jpg").exists(), "and so is the file: nothing unused is served"
     assert re.search(r'<ul class="tools" aria-hidden="true">', php), "the floating logos are decoration: the real list of tools is in the statement"
     assert php.count('class="tool"') == 1 and "foreach ($src as $i => $t)" in php
-    for gone in ('class="links"', "links__p", "before__hub", "before__tag", "<svg"):
+    assert php.count("<svg") == 1 and '<svg class="stmt__ring"' in php, "the one drawing in the hero is the pen ring round the gap on the statement"
+    for gone in ('class="links"', "links__p", "before__hub", "before__tag"):
         assert gone not in php, f"{gone} must not come back"
     css = read(THEME / "assets/css/hero.css")
     for gone in (".links", "before__hub", "before__tag", "before__img", "l-draw", "b-flash", "b-drain", "linear-gradient(rgba("):
@@ -151,10 +152,10 @@ def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_lo
     assert all(5 <= float(p[1]) <= 12 for p in params), "slow drifts, 5 to 12 seconds a loop"
     assert all(max(abs(int(v)) for v in p[3:]) <= 20 for p in params), "a drift of at most 20 px, so a logo never covers his face"
     t0 = float(re.search(r"\.stmt\{--t0:([\d.]+)s", css).group(1))
-    assert re.search(r"\.stmt\.is-run \.stmt__flag\{animation:h-rise \.5s var\(--ease-out\) calc\(var\(--t0\) \+ 2\.4s\) both\}", motion), "the last step"
+    assert re.search(r"\.stmt\.is-run \.stmt__flag\{animation:h-rise \.5s var\(--ease-out\) calc\(var\(--t0\) \+ 2\.9s\) both\}", motion), "the last step"
     js = read(THEME / "assets/js/hero.js")
     run_ms = int(re.search(r"RUN_MS\s*=\s*(\d+)", js).group(1))
-    last_end = t0 + 2.4 + 0.5
+    last_end = t0 + 2.9 + 0.5
     assert last_end * 1000 <= run_ms <= last_end * 1000 + 600, f"the button waits {run_ms} ms but the sequence ends at {last_end * 1000:.0f} ms"
     for body in re.findall(r"@keyframes [\w-]+\{(.*?)\}\s*(?=@keyframes|\.|\}|$)", motion, re.S):
         assert not re.search(r"(?<![-\w])(width|height|top|left|right|bottom|margin|padding)\s*:", body), "animate transform, opacity, colour, filter and clip-path, never layout"
@@ -182,7 +183,7 @@ def test_subtitle_never_drops_below_large_text_size():
 
 def test_the_statement_fits_a_phone_without_scrolling_sideways():
     css = read(THEME / "assets/css/hero.css")
-    assert "table-layout:fixed" in css and "@media(max-width:520px){" in css and ".stmt__table{font-size:13px}" in css.split("@media(max-width:520px){")[1]
+    assert "table-layout:fixed" in css and "@media(max-width:520px){" in css and ".stmt__table{font-size:14px}" in css.split("@media(max-width:520px){")[1]
     assert re.search(r"@media\(max-width:960px\)\{\s*\.hero__in\{grid-template-columns:1fr\}", css), "one column below 960 px"
     assert "container-type:size" in css, "the logos are placed in container units, so they meet in the middle at every width"
 

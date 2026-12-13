@@ -10,7 +10,7 @@ Production code: `template-parts/hero-connect.php`, `assets/css/hero.css` (plus 
 
 The product's one idea is that a finance team sees several systems that should agree and finds the place where they do not. The hero tells it as a **before and an after**, and the visitor makes the change happen.
 
-* **Before (first paint).** No picture: only seven tool logos (ServiceTitan, QuickBooks, Xero, Sage Intacct, NetSuite, Housecall Pro, Jobber) floating on the yellow field, scattered so they look random, each tilted a little and a slightly different size. The headline is the pain: "Seven tools. No two numbers agree." A **Connect your tools** button sits under the stage.
+* **Before (first paint).** No picture: only seven tool logos (ServiceTitan, QuickBooks, Xero, Sage Intacct, NetSuite, Housecall Pro, Jobber) floating on the yellow field, scattered so they look random, each tilted a little and a slightly different size. The headline: "Every tool tells a different story." The seven logos are large and scattered so that no two can touch, and with a mouse any of them can be picked up and thrown (see `physics.js`). A **Connect your tools** button sits under the stage.
 * **After (on press).** The logos shake, then fly to the middle of the stage together, the royalty statement opens from that point like a lens, and the headline becomes "Stop losing royalty you never see." The button becomes **See it before**, which plays the way back.
 
 Connect is a demo control. It is not a third call to action: the two real calls to action (Book a call, Request a pilot) are in the page flow from the first paint in both states.
@@ -21,13 +21,13 @@ Layout at 1440 px: a yellow field with a pale sun rising behind the stage (no gr
 
 | Part | Content |
 |---|---|
-| Title bar | "Royalty match, three ways" and the tag DEMO DATA |
+| Title bar | "Royalty statement" and a "Demo data" stamp |
 | Source chips | The same seven tools (a logo if one exists, otherwise the name) |
 | Table | Unit 12: reported, recorded and deposited all $92,400, Matched. Unit 41: reported $184,200, recorded $196,850, deposited $196,850, Gap. Unit 77: all $148,650, Matched. |
 | Flag bar | "$12,650 unreported at Unit 41." and "Royalty owed at 6%: $759. Sent to its owner." |
 | Caption | "Reported by the franchisee, recorded in the job system, deposited at the bank. Made-up figures." |
 
-The Unit 41 figures come from `weam_demo_match()`; the arithmetic is 196,850 - 184,200 = 12,650 and 6 percent of that is 759. Rows 35 and 36 of `docs/CLAIMS_REGISTER.md` record them as demo data. The floating logos and the line "Seven tools. No two numbers agree." make no claim about any customer.
+The Unit 41 figures come from `weam_demo_match()`; the arithmetic is 196,850 - 184,200 = 12,650 and 6 percent of that is 759. Rows 35 and 36 of `docs/CLAIMS_REGISTER.md` record them as demo data. The floating logos and the line "Every tool tells a different story." make no claim about any customer.
 
 ## Sequence (pure CSS, timings from the press of Connect)
 
@@ -37,7 +37,7 @@ The Unit 41 figures come from `weam_demo_match()`; the arithmetic is 196,850 - 1
 | 0.6 to 1.8 s | The logos fly to the middle of the stage together and fade into it. |
 | 1.0 to 1.6 s | The old headline lifts away; at 1.5 s the new one rises. |
 | 1.3 to 2.4 s | The statement opens from the middle like a lens (a circular clip-path), where the logos met. |
-| 1.5 to 4.4 s | The statement builds: chips, three rows with a scan line, the Unit 41 highlight, then the flag bar. |
+| 1.5 to 4.9 s | The statement builds: chips, three rows with a scan line, a hand-drawn red ring round the Unit 41 gap, then the flag bar. |
 
 "See it before" reverses it in about 1.5 s. Before the press, and on the way back, the logos **float**: each one drifts on its own slow path (6 to 10 s a loop, at most 20 px, a different speed and start point for every logo, so they never move in step). That drift is the only thing that repeats, it exists only for visitors who allow motion, and it pauses while the hero is off screen or the browser tab is hidden (`hero.js` sets `is-paused`). Pressing Connect or See it before scales down slightly under the finger (`.96`).
 

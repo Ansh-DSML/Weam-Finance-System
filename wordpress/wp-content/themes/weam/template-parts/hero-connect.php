@@ -12,6 +12,8 @@ $m    = weam_demo_match();
 $usd  = static fn (int $n): string => '$' . number_format($n);
 $rows = weam_hero_rows();
 $src  = weam_hero_sources();
+$gi   = 0;                                                      // the row the hand-drawn ring goes round: the first unit with a gap
+foreach ($rows as $k => $r) { if ($r['gap'] > 0) { $gi = (int) $k; break; } }
 $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is owed. The exception goes to its owner.', 'Unit 41', $usd($m['gap']), $usd($m['royalty']));
 ?>
 <section class="hero is-before" data-weam-hero aria-labelledby="hero-title">
@@ -19,8 +21,8 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
   <span class="hero__sun" aria-hidden="true"></span>
   <div class="wrap hero__in">
     <div class="hero__copy">
-      <h1 id="hero-title" class="hl"><span class="hl__b">Seven tools. No two numbers agree.</span> <span class="hl__a">Stop losing royalty you never see.</span></h1>
-      <p class="hero__sub hl"><span class="hl__b">Your job system, your books and your bank each tell a different story, and the royalty gap hides in between. Press connect and watch them line up.</span> <span class="hl__a">weam|FinanceOS is a finance service for franchise and multi-location brands. We connect the tools you already run, match every location to its bank deposits and give each gap a named owner.</span></p>
+      <h1 id="hero-title" class="hl"><span class="hl__b">Every tool tells a different story.</span> <span class="hl__a">Stop losing royalty you never see.</span></h1>
+      <p class="hero__sub hl"><span class="hl__b">Your job system, your books and your bank each keep their own count, and the royalty gap hides in between. Press connect and watch them line up.</span> <span class="hl__a">weam|FinanceOS is a finance service for franchise and multi-location brands. We connect the tools you already run, match every location to its bank deposits and give each gap a named owner.</span></p>
       <div class="hero__cta"><?php weam_ctas('hero'); ?></div>
       <ul class="hero__facts">
         <li>Read-only connections</li>
@@ -32,14 +34,14 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
     <div class="stage" data-hero-stage>
       <div class="stage__frame">
       <figure class="stmt" data-hero-console data-summary="<?php echo esc_attr($sum); ?>">
-        <div class="stmt__bar"><span class="stmt__title">Royalty match, three ways</span><span class="stmt__tag">DEMO DATA</span></div>
+        <div class="stmt__bar"><span class="stmt__title">Royalty statement</span><span class="stmt__tag">Demo data</span></div>
         <ul class="stmt__sources" aria-label="Tools read in this example">
           <?php foreach ($src as $i => $t) :
               $logo = weam_logo_url('tools', $t['slug']); ?>
-            <li class="src" style="--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="<?php echo esc_attr($t['name']); ?>" height="16" loading="eager"><?php else : ?><?php echo esc_html($t['name']); ?><?php endif; ?></li>
+            <li class="src" style="--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="<?php echo esc_attr($t['name']); ?>" height="30" loading="eager"><?php else : ?><?php echo esc_html($t['name']); ?><?php endif; ?></li>
           <?php endforeach; ?>
         </ul>
-        <div class="stmt__body">
+        <div class="stmt__body" style="--g:<?php echo (int) $gi; ?>">
           <span class="stmt__scan" aria-hidden="true"></span>
           <table class="stmt__table">
             <caption class="sr-only">Reported, recorded and deposited sales for three units, with the result of the match</caption>
@@ -56,6 +58,7 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
               <?php endforeach; ?>
             </tbody>
           </table>
+          <svg class="stmt__ring" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M40 14C90 4 230 2 292 14C318 20 316 46 286 52C230 62 90 62 36 54C6 48 8 20 44 12C70 8 110 6 150 6"/></svg>
         </div>
         <p class="stmt__flag"><b><?php echo esc_html($usd($m['gap'])); ?> unreported at Unit 41.</b> <span>Royalty owed at 6%: <?php echo esc_html($usd($m['royalty'])); ?>. Sent to its owner.</span></p>
         <figcaption class="stmt__foot">Reported by the franchisee, recorded in the job system, deposited at the bank. Made-up figures.</figcaption>
@@ -65,14 +68,13 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
         <ul class="tools" aria-hidden="true">
           <?php foreach ($src as $i => $t) :
               $logo = weam_logo_url('tools', $t['slug']); ?>
-            <li class="tool" style="--x:<?php echo (int) $t['x']; ?>;--y:<?php echo (int) $t['y']; ?>;--r:<?php echo (int) $t['r']; ?>;--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="" height="30" loading="eager"><?php else : ?><span><?php echo esc_html($t['name']); ?></span><?php endif; ?></li>
+            <li class="tool" style="--x:<?php echo (int) $t['x']; ?>;--y:<?php echo (int) $t['y']; ?>;--r:<?php echo (int) $t['r']; ?>;--i:<?php echo (int) $i; ?>"><?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="" height="44" loading="eager"><?php else : ?><span><?php echo esc_html($t['name']); ?></span><?php endif; ?></li>
           <?php endforeach; ?>
         </ul>
       </div>
       </div>
 
       <div class="stage__bar">
-        <p class="stage__note hl"><span class="hl__b">Seven tools, seven versions of the truth.</span> <span class="hl__a">One match. Every gap has an owner.</span></p>
         <button type="button" class="connect" data-hero-connect><span class="connect__dot" aria-hidden="true"></span><span data-hero-label>Connect your tools</span></button>
       </div>
     </div>

@@ -9,7 +9,7 @@
 .sec{padding:clamp(72px,9vw,128px) 0}
 .sec--paper{background:var(--paper)}
 .sec--white{background:var(--card)}
-.sec--tint{background:var(--sky)}
+.sec--tint{background:var(--blue)}
 .sec--ink{background:var(--ink);color:var(--paper)}
 .sec--deep{background:var(--ink-deep);color:var(--paper)}
 .sec--yellow{background:var(--yellow);color:var(--ink)}
@@ -30,26 +30,28 @@
 
 /* the two plan cards: one for each size of brand, never compared in a table. The second is ink so the two read as two different things at a glance. */
 .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5)}
-.path{display:flex;flex-direction:column;gap:var(--s4);padding:clamp(28px,3.4vw,48px);background:var(--card);border:1px solid var(--gray);border-radius:var(--r-l);transition:box-shadow var(--dur-base) var(--ease-soft)}
-.path--large{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.path{display:flex;flex-direction:column;gap:var(--s4);padding:clamp(28px,3.4vw,48px);background:var(--ink);border:1px solid var(--ink);border-radius:var(--r-l);color:var(--paper);transition:box-shadow var(--dur-base) var(--ease-soft)}   /* both plans are the same dark card: neither blends into the page, neither pulls the eye from the other */
 .path__tag{align-self:flex-start;padding:6px 12px;border-radius:var(--r-s);background:var(--yellow);color:var(--ink);font:650 14px/1.2 var(--font)}
 .path h3{font-size:clamp(28px,3vw,40px);line-height:1.04;letter-spacing:-.035em}
-.path__lead{margin:0;color:var(--muted);font-size:18px}
-.path--large .path__lead{color:var(--muted-dark)}
+.path__lead{margin:0;color:var(--muted-dark);font-size:18px}
 .path__list,.checks{margin:0;padding:0;list-style:none;display:grid;gap:var(--s3)}
 .path__list li,.checks li{position:relative;padding-left:24px}
 .path__list li::before,.checks li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--yellow)}
-.path__facts{margin:0;padding:var(--s4) 0 0;border-top:1px solid var(--gray);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);font-size:15px;color:var(--muted)}
-.path--large .path__facts{border-top-color:var(--ink-3);color:var(--muted-dark)}
-.path__facts b{display:block;font-size:17px;color:var(--ink)}
-.path--large .path__facts b{color:var(--paper)}
+.path__facts{margin:0;padding:var(--s4) 0 0;border-top:1px solid var(--ink-3);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);font-size:15px;color:var(--muted-dark)}
+.path__facts b{display:block;font-size:17px;color:var(--paper)}
+.path a:hover{background-color:transparent;color:var(--yellow)}
+.path :focus-visible{outline-color:var(--yellow)}
 .path__cta{margin-top:auto;padding-top:var(--s2)}
-.path.is-match{box-shadow:0 0 0 3px var(--yellow)}
+.path.is-match{box-shadow:0 0 0 4px var(--yellow)}
 .path.is-match .path__tag::after{content:" (your size)"}
 .checks{max-width:62ch}
 .checks--cols{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s7)}
 
 /* the figure row: three numbers side by side, divided by hairlines. Real or labelled-example figures only, each with its footnote. */
+.qlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.qlist__item{padding-top:var(--s5);border-top:6px solid var(--ink);font:700 clamp(26px,3.1vw,44px)/1.06 var(--font);letter-spacing:-.04em;text-wrap:balance}
+@media(max-width:900px){.qlist{grid-template-columns:1fr;gap:var(--s6)}}
+.sec--yellow .go{background-image:linear-gradient(var(--ink),var(--ink))}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--gray)}
 .stat{padding:var(--s6) var(--s6) var(--s6) 0;border-right:1px solid var(--gray)}
 .stat+.stat{padding-left:var(--s6)}
@@ -89,6 +91,12 @@
 .sec--ink .card,.sec--deep .card{border-top-color:var(--ink-3);color:var(--paper)}
 .sec--ink .card p,.sec--deep .card p,.sec--ink .card__mods,.sec--deep .card__mods{color:var(--muted-dark)}
 .sec--ink .card__kpi,.sec--deep .card__kpi{color:var(--yellow)}
+.sec--tint .sec__lead{color:var(--ink)}
+.sec--tint .go{background-image:linear-gradient(var(--ink),var(--ink))}
+.sec--tint .card:not(.card--more){padding:var(--s5);border:2px solid var(--ink);border-radius:var(--r-l);background:var(--white);box-shadow:6px 6px 0 var(--ink)}
+.sec--tint .card:not(.card--more) p,.sec--tint .card:not(.card--more) .card__mods{color:var(--ink-2)}
+.sec--tint .calc__in,.sec--tint .calc__out{border:2px solid var(--ink)}
+.sec--tint .calc__scale{color:var(--ink-2)}
 .card--more{border-top:0;padding:var(--s6);border-radius:var(--r-l);background:var(--yellow);color:var(--ink);justify-content:center}
 .card--more b{font:700 clamp(60px,6.4vw,96px)/.92 var(--font);letter-spacing:-.055em}
 .card--more h3{font-size:22px}
@@ -155,10 +163,16 @@
 .art-ink{fill:var(--ink)}
 .art-blue{fill:var(--blue)}
 .art-reddeep{fill:var(--red-deep)}
-.art-frame{fill:var(--white);stroke:var(--ink);stroke-width:3}
+.art-frame{fill:var(--white);stroke:var(--ink);stroke-width:4}
 .art-glass{fill:var(--paper)}
-.art-card{fill:var(--white);stroke:var(--gray);stroke-width:1.5}
-.art-stand{fill:var(--gray);stroke:var(--ink);stroke-width:2}
+.art-card{fill:var(--white);stroke:var(--ink);stroke-width:2}
+.art-stand{fill:var(--paper)}
+.art-edge{stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.art-flow line{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
+.art-flow polygon{fill:var(--ink)}
+.art-eye{fill:var(--white);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.art-tick-ink{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.art-lead{stroke:var(--ink);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
 .art-ring-red{fill:none;stroke:var(--red);stroke-width:3;opacity:.45}
 .art-dash{stroke-dasharray:4 6}
 .art-dash.art-red{fill:var(--red-tint);stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
@@ -167,7 +181,7 @@
 .art-red{fill:var(--red)}
 .art-dot{fill:var(--white);opacity:.7}
 .art-ring{fill:none;stroke:var(--ink);stroke-width:3}
-.art-line{stroke:var(--gray);stroke-width:1.5}
+.art-line{stroke:rgba(54,44,20,.28);stroke-width:1.5}
 .art-tick{fill:none;stroke:var(--white);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .art-text{fill:var(--ink);font-size:20px}
 .art-muted{fill:var(--muted);font-size:16px}
@@ -185,9 +199,10 @@
 .how__row .screen{grid-column:2;grid-row:1}
 .how__row:nth-child(even) .step{grid-column:2}
 .how__row:nth-child(even) .screen{grid-column:1}
-.how .step p{max-width:36ch;font-size:clamp(17px,1.5vw,20px);line-height:1.5}
+.how .step{border-top-color:var(--yellow)}
+.how .step p{max-width:36ch;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--paper)}
 .how .step h3{font-size:clamp(28px,3vw,40px)}
-.screen{margin:0;padding:clamp(14px,2.6vw,36px);border-radius:var(--r-l);background:var(--sky)}
+.screen{margin:0;padding:clamp(14px,2.6vw,36px);border-radius:var(--r-l);background:var(--yellow)}
 .screen .art--screen{position:static;display:block;width:100%;height:auto}
 .screen[data-reveal],.motion-ready .screen[data-reveal]{opacity:1;transform:none;transition:none}   /* the chart draws itself: the panel does not also fade up */
 
@@ -418,7 +433,6 @@
 .dcard{position:relative;display:flex;flex-direction:column;gap:clamp(24px,3.4vw,52px);padding:clamp(26px,4.6vw,68px);background:var(--card);border:2px solid var(--ink);border-radius:var(--r-l);box-shadow:var(--shadow-card)}
 .dcard__head{display:flex;align-items:center;gap:clamp(14px,1.6vw,22px)}
 .dcard__head h3{font-size:clamp(28px,4vw,56px);line-height:1.04;letter-spacing:-.04em}
-.dcard__no{flex:none;display:grid;place-items:center;width:clamp(48px,4.6vw,68px);aspect-ratio:1;border-radius:50%;background:var(--yellow);color:var(--ink);font:700 clamp(22px,2.2vw,32px)/1 var(--font)}
 .dcard__body{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:start}
 .dcard__lead{display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start}
 .dcard__kpi{margin:0;font:700 clamp(26px,3.1vw,46px)/1.1 var(--font);letter-spacing:-.04em;text-wrap:balance}
@@ -429,26 +443,48 @@
 .dcard__lines li:first-child{padding-top:0}
 .dcard__lines li:last-child{border-bottom:0;padding-bottom:0}
 .dcard--lead{background:var(--yellow);border-color:var(--ink)}
-.dcard--lead .dcard__no{background:var(--ink);color:var(--yellow)}
 .dcard--lead .dcard__mods{color:var(--ink)}
 .dcard--lead .dcard__lines{border-left-color:rgba(54,44,20,.4)}
 .dcard--lead .dcard__lines li{border-bottom-color:rgba(54,44,20,.28)}
-.dcard--more{background:var(--sky);border-color:var(--ink)}
-.dcard--more .dcard__no{background:var(--ink);color:var(--white)}
-.dcard--more .dcard__mods{color:var(--ink)}
-.dcard--more .dcard__lines{border-left-color:var(--blue)}
-.dcard--more .dcard__lines li{border-bottom-color:var(--blue)}
+/* the cards after the three leads each take their own colour from the palette, so the deck is never a row of white cards on a white page */
+.dcard--blue{background:var(--blue);color:var(--ink)}
+.dcard--sun{background:var(--yellow-hover);color:var(--ink)}
+.dcard--ink,.dcard--more{background:var(--ink);color:var(--paper)}
+.dcard--red{background:var(--red-deep);color:var(--white)}
+.dcard--blue .dcard__mods,.dcard--sun .dcard__mods{color:var(--ink)}
+.dcard--ink .dcard__mods,.dcard--more .dcard__mods{color:var(--muted-dark)}
+.dcard--red .dcard__mods{color:var(--white)}
+.dcard--ink .dcard__kpi,.dcard--more .dcard__kpi{color:var(--yellow)}
+.dcard--blue .dcard__lines,.dcard--sun .dcard__lines{border-left-color:rgba(54,44,20,.4)}
+.dcard--blue .dcard__lines li,.dcard--sun .dcard__lines li{border-bottom-color:rgba(54,44,20,.3)}
+.dcard--ink .dcard__lines,.dcard--more .dcard__lines{border-left-color:var(--ink-3)}
+.dcard--ink .dcard__lines li,.dcard--more .dcard__lines li{border-bottom-color:var(--ink-3)}
+.dcard--red .dcard__lines{border-left-color:rgba(255,255,255,.55)}
+.dcard--red .dcard__lines li{border-bottom-color:rgba(255,255,255,.35)}
+.dcard--blue .go,.dcard--sun .go{background-image:linear-gradient(var(--ink),var(--ink))}
+.dcard--red .go{background-image:linear-gradient(var(--white),var(--white))}
+.dcard--ink a:hover,.dcard--more a:hover{background-color:transparent;color:var(--yellow)}
+.dcard--red a:hover{background-color:transparent;color:var(--yellow-tint)}
+:is(.dcard--ink,.dcard--more,.dcard--red) :focus-visible{outline-color:var(--yellow)}
 .deck__nav{display:none}
 @media(max-width:760px){.dcard__body{grid-template-columns:1fr}.dcard__lines{padding:var(--s4) 0 0;border-left:0;border-top:2px dashed var(--gray)}.dcard--lead .dcard__lines{border-top-color:rgba(54,44,20,.4)}}
 
 /* the deck itself: only when deck.js has switched it on (a tall, wide, motion-friendly screen). The cards behind the front one show only their outline. */
 .deck.is-on{--step:54vh;--step:54svh;--pin-h:calc(100vh - var(--header-h));--pin-h:calc(100svh - var(--header-h))}
 .deck.is-on .deck__track{height:calc(var(--pin-h) + (var(--n,9) - 1) * var(--step))}
-.deck.is-on .deck__pin{position:sticky;top:var(--header-h);height:var(--pin-h);display:flex;flex-direction:column;justify-content:center;gap:var(--s4)}
+.deck.is-on .deck__pin{position:sticky;top:var(--header-h);min-height:var(--pin-h);display:flex;flex-direction:column;justify-content:center;gap:var(--s4)}
 .deck.is-on .deck__stack{display:grid;gap:0;padding-top:46px}
 .deck.is-on .dcard{grid-area:1/1;min-height:calc(var(--pin-h) - 46px - 44px - 16px - 28px);justify-content:center;transform-origin:50% 0;box-shadow:none;transition:transform .7s var(--ease-out),opacity .5s var(--ease-soft),background-color .5s var(--ease-soft),border-color .5s var(--ease-soft),box-shadow .7s var(--ease-out),visibility 0s linear .7s}
 .deck.is-on .dcard>*{transition:opacity .35s var(--ease-soft)}
+.deck .sec__note{margin-top:var(--s7)}
+@supports (height:1svh){
+  .deck.is-on .dcard{padding:clamp(22px,min(4.6vw,6.4svh),68px);gap:clamp(16px,min(3.4vw,4svh),52px)}
+  .deck.is-on .dcard__head h3{font-size:clamp(26px,min(4vw,7svh),56px)}
+  .deck.is-on .dcard__kpi{font-size:clamp(24px,min(3.1vw,5.2svh),46px)}
+  .deck.is-on .dcard__lines li{padding:clamp(8px,min(1.3vw,1.8svh),18px) 0;font-size:clamp(16px,min(1.5vw,2.6svh),21px)}
+}
 .deck.is-on .dcard[data-pos="0"]{z-index:10;transform:none;box-shadow:var(--shadow-card);transition-delay:0s}
+@supports (transition-timing-function:linear(0,1)){.deck.is-on .dcard{transition:transform 1s var(--spring-soft),opacity .5s var(--ease-soft),background-color .5s var(--ease-soft),border-color .5s var(--ease-soft),box-shadow .7s var(--ease-out),visibility 0s linear .7s}}
 .deck.is-on .dcard[data-pos="-1"]{z-index:11;transform:translateY(90px) scale(1.03);opacity:0;visibility:hidden;pointer-events:none}
 .deck.is-on .dcard:is([data-pos="1"],[data-pos="2"],[data-pos="3"],[data-pos="4"]){background:var(--paper);box-shadow:none;transition-delay:0s,0s,0s,0s,0s,0s}
 .deck.is-on .dcard:not([data-pos="0"])>*{opacity:0}
@@ -457,9 +493,11 @@
 .deck.is-on .dcard[data-pos="3"]{z-index:7;transform:translateY(-42px) scale(.955);border-color:rgba(54,44,20,.3)}
 .deck.is-on .dcard[data-pos="4"]{z-index:6;transform:translateY(-42px) scale(.955);opacity:0;pointer-events:none}
 .deck.is-on .deck__nav{display:flex;justify-content:center;gap:10px}
-.deck__dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--white);color:var(--ink);font:700 16px/1 var(--font);cursor:pointer;transition:background-color var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-soft)}
-.deck__dot:hover{background:var(--yellow-tint)}
-.deck__dot[aria-current="true"]{background:var(--yellow);transform:scale(1.1)}
+.deck__dot{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.deck__dot::before{content:"";width:14px;height:14px;border-radius:999px;border:2px solid var(--ink);background:var(--white);transition:width .45s var(--ease-out),background-color var(--dur-fast) var(--ease-soft)}
+.deck__dot:hover::before{background:var(--yellow-tint)}
+.deck__dot[aria-current="true"]::before{width:36px;background:var(--yellow)}
+@supports (transition-timing-function:linear(0,1)){.deck__dot::before{transition:width var(--dur-spring) var(--spring),background-color var(--dur-fast) var(--ease-soft)}}
 @media (prefers-reduced-motion:reduce){.deck.is-on .dcard,.deck.is-on .dcard>*{transition:none}}
 
 /* the three screens beside "Three moves": bars and timelines grow once when first seen. Lines and bars grow from zero; nothing bounces, nothing fades up. Content is complete without script. */
@@ -479,3 +517,40 @@
   .screen.is-in .art-run{animation:art-across 1s var(--ease-out) calc(.2s + var(--i,0) * .12s) both}
   .screen.is-in .art-pop{animation:art-appear .45s ease 1.1s both}
 }
+
+/* ---- the pilot journey (section-pilot-path.php, journey.js): a marker travels a winding road through four stops and changes shape at each. Without script the four stops simply stand in a row, all lit. ---- */
+.route{position:relative;padding-top:var(--s2)}
+.route__svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.route__road,.route__done{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route__road{stroke:var(--ink-3);stroke-width:4;stroke-dasharray:1 12}
+.route__done{stroke:var(--yellow);stroke-width:6}
+.route__stops{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s6)}
+.route__stop h3{margin:var(--s4) 0 var(--s2);font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--paper);transition:color var(--dur-base) var(--ease-soft)}
+.route__stop p{margin:0;max-width:30ch;font-size:clamp(17px,1.4vw,19px);line-height:1.5;color:var(--paper)}
+.route__stop.is-lit h3{color:var(--yellow)}
+.route__node,.route__rider{display:grid;place-items:center;width:76px;height:76px;border-radius:50%}
+.route__node{background:var(--ink-deep);border:3px solid var(--yellow);color:var(--yellow)}
+.route__node svg,.route__g{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.route.is-live .route__stop:not(.is-lit) .route__node{border-style:dashed;border-color:var(--ink-3);color:var(--muted-dark);transform:scale(.92)}
+.route__stop.is-lit .route__node{animation:route-pop var(--dur-base) var(--ease-out) both}
+.route__rider{position:absolute;left:0;top:0;z-index:2;display:none;pointer-events:none;will-change:transform}
+.route.is-live .route__rider{display:grid}
+.route__core{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--yellow);border:3px solid var(--ink-deep);color:var(--ink);box-shadow:0 0 0 5px var(--yellow),0 14px 26px -10px rgba(39,31,14,.7)}
+.route__g{position:absolute;left:50%;top:50%;margin:-17px 0 0 -17px;opacity:0;transform:scale(.3) rotate(-30deg);transition:opacity var(--dur-fast) var(--ease-soft),transform var(--dur-base) var(--ease-out)}
+.route__rider[data-form="1"] .route__g--1,.route__rider[data-form="2"] .route__g--2,.route__rider[data-form="3"] .route__g--3,.route__rider[data-form="4"] .route__g--4{opacity:1;transform:none}
+.route__replay{margin-top:var(--s5);min-height:44px;padding:0 var(--s4);border:2px solid var(--yellow);border-radius:var(--r-pill);background:transparent;color:var(--yellow);font:650 16px/1 var(--font);cursor:pointer;transition:background-color var(--dur-fast) var(--ease-soft),color var(--dur-fast) var(--ease-soft)}
+.route__replay:hover{background:var(--yellow);color:var(--ink)}
+.route__replay:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.route__replay[hidden]{display:none}
+@keyframes route-pop{from{transform:scale(.7)}to{transform:none}}
+@supports (transition-timing-function:linear(0,1)){
+  .route__stop.is-lit .route__node{animation:route-pop var(--dur-spring) var(--spring) both}
+  .route__g{transition:opacity var(--dur-fast) var(--ease-soft),transform var(--dur-spring) var(--spring)}
+}
+@media (max-width:760px){
+  .route__stops{grid-template-columns:1fr;gap:var(--s7)}
+  .route__stop{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:var(--s4);align-items:start}
+  .route__node{grid-row:1/3}
+  .route__stop h3{margin:var(--s2) 0 var(--s1)}
+}
+@media (prefers-reduced-motion:reduce){.route *{transition:none!important;animation:none!important}}

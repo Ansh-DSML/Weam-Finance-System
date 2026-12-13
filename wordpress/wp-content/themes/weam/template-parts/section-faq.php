@@ -13,7 +13,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =>
 $groups = weam_faq_groups($faq);
 ?>
 <section class="sec sec--paper faq" id="faq"><div class="wrap">
-  <div class="sec__head">
+  <div class="sec__head" data-lag>
     <h2>Questions finance leaders ask</h2>
     <p class="sec__lead"><?php echo (int) count($faq); ?> straight answers, including what we do not do.</p>
   </div>

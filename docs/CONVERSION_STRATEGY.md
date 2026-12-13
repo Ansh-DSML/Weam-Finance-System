@@ -6,7 +6,7 @@ Finance leaders do not shop for "accounting software"; they react to **money the
 
 | Step | Visitor state | What we show | Psychology |
 |---|---|---|---|
-| **Leak** | "Is this my problem?" | Hero, leak strip, one concrete number ($129,600 illustrative) | loss aversion, specificity |
+| **Leak** | "Is this my problem?" | Hero, leak strip (three plain questions, no figure) | loss aversion, specificity |
 | **Look** | "Show me, with my stack." | Connect-your-tools hero moment, two-tier switcher, command cards, wall, calculator | self-segmentation, effort-free proof, curiosity |
 | **Lift** | "What do I do next, safely?" | Pilot path, trust pillars, FAQ, two CTAs | risk reversal, commitment ladder |
 
@@ -22,7 +22,7 @@ Both buttons are always visible. The page only changes **which one is emphasised
 | # | Section | Job | Proof object | Numbers shown | Action |
 |---|---|---|---|---|---|
 | 1 | Hero v2 | stop the scroll, show the idea | the connect sequence, demo dashboard | 24 tools, `$2.41M` demo | both CTAs after the sequence |
-| 2 | Leak strip | make the pain concrete | formula footnote | `$129,600/yr`, 3-way, same day | scroll |
+| 2 | Leak strip | make the pain concrete | formula footnote | three questions the brand cannot answer today | scroll |
 | 3 | Two tiers | segment by size | two panels | 100 / over 100 | Pilot (small) or Call (large) |
 | 4 | Six command cards | explain scope without a module list | KPI per card | `$6,550`, `$42,800`, 140 units, 0% commingling | card links |
 | 5 | Integrations wall | kill "will it work with ours" | logos + sync label | N live / M on request | Call |

@@ -6,7 +6,7 @@
  */
 defined('ABSPATH') || exit; ?>
 <section class="sec sec--tint" id="trust"><div class="wrap">
-  <div class="sec__head">
+  <div class="sec__head" data-lag>
     <h2>AI drafts. People approve.</h2>
     <p class="sec__lead">Money never moves on software alone, and every figure traces back to its source.</p>
   </div>

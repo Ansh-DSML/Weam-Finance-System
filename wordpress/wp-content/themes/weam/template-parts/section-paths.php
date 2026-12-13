@@ -6,12 +6,12 @@
  */
 defined('ABSPATH') || exit; ?>
 <section class="sec sec--paper" id="scale"><div class="wrap">
-  <div class="sec__head">
+  <div class="sec__head" data-lag>
     <h2>Pick your size. See your plan.</h2>
     <p class="sec__lead">Two plans for two kinds of network. Each stands on its own, so you only read the one that is yours.</p>
   </div>
   <div class="paths">
-    <article class="path" id="path-small" data-path="small">
+    <article class="path" id="path-small" data-path="small" data-tilt>
       <span class="path__tag">Up to 100 locations</span>
       <h3>We run your whole finance system</h3>
       <p class="path__lead">Leave the spreadsheets behind. One ledger with the royalty, fund and risk checks already built in.</p>
@@ -23,7 +23,7 @@ defined('ABSPATH') || exit; ?>
       <p class="path__facts"><span>Starts with<b>a pilot</b></span><span>Needs<b>3 to 5 locations</b></span></p>
       <div class="path__cta"><a class="go" href="<?php echo esc_url(home_url('/solutions/up-to-100-locations/')); ?>">See the plan for up to 100 locations</a></div>
     </article>
-    <article class="path path--large" id="path-large" data-path="large">
+    <article class="path" id="path-large" data-path="large" data-tilt>
       <span class="path__tag">Over 100 locations</span>
       <h3>We sit on top of what you run</h3>
       <p class="path__lead">Keep your ERP, CRM and field-service tools. We connect them, reconcile every location and flag what they miss.</p>

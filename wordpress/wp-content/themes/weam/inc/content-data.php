@@ -2,19 +2,15 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/inc/content-data.php
  * DOES: Supplies the copy and numbers for the home-page sections: from wp-admin posts when they exist, from the arrays below otherwise.
- * HOLDS: weam_command_cards(), weam_faq() and weam_faq_groups() (read weam_module / weam_faq posts, fall back to the defaults), the default arrays, the leak stats, the demo three-way match,
+ * HOLDS: weam_command_cards(), weam_faq() and weam_faq_groups() (read weam_module / weam_faq posts, fall back to the defaults), the default arrays, the three leak questions (weam_leak_questions()), the demo three-way match,
  *       the trust pillars, the lead services (weam_lead_services()), the Sections navigator list (weam_sections(), Home first), and weam_seed_content(),
  *       which creates the posts from the defaults and fills in missing product page fields and card links (idempotent: never overwrites an editor's changes).
  *       Every number here is listed in docs/CLAIMS_REGISTER.md and must be verified before launch.
  */
 defined('ABSPATH') || exit;
 
-function weam_leak_stats(): array {
-    return [
-        ['big' => '$129,600', 'title' => 'a year of unreported royalty', 'note' => 'Illustrative: 120 units x $900K sales x 6% royalty x 2% under-reporting.'],
-        ['big' => '3-way', 'title' => 'live match on every unit', 'note' => 'Franchisee report vs job system vs bank and card deposits.'],
-        ['big' => 'Same day', 'title' => 'instead of a 30-day close', 'note' => 'Target for event-driven ingestion. Confirm per customer in the pilot.'],
-    ];
+function weam_leak_questions(): array {
+    return ['Which location reported less than it sold?', 'Which deposit landed short?', 'Who owns the difference?'];
 }
 
 /** The demo three-way match drawn on the home page: one made-up unit. Gap = recorded minus reported; royalty at 6% of the gap. Listed in the claims register as demo data. */

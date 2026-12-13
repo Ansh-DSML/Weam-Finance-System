@@ -2,7 +2,7 @@
  * FILE: wordpress/wp-content/themes/weam/assets/js/deck.js
  * DOES: Turns the postcard stack in the services section into a scroll deck: as the visitor scrolls, the card in front is replaced by the next one, and the rest wait behind it as outlines.
  * HOLDS: A switch that only turns the deck on for a tall, wide screen where motion is allowed (otherwise the page keeps its plain stack of cards, which is complete on its own); one scroll listener that
- *       works out which card is in front and writes data-pos on every card (-1 gone, 0 front, 1 to 4 waiting as empty outlines) only when that changes; numbered buttons that scroll to a card (so a keyboard user is never
+ *       works out which card is in front and writes data-pos on every card (-1 gone, 0 front, 1 to 4 waiting as empty outlines) only when that changes; one dot button per card (named for screen readers, no numbers drawn) that scrolls to a card (so a keyboard user is never
  *       tied to the mouse wheel); tabindex -1 on links in cards that are not in front, so Tab never lands on something hidden. No inline style, no library, no network request.
  */
 (function () {

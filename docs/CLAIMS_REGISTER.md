@@ -4,9 +4,9 @@ Nothing in the **Status** column is "verified" yet. A claim stays out of product
 
 | # | Claim / number | Where used | Status now | Evidence needed | Safe wording if unproven |
 |---|---|---|---|---|---|
-| 1 | `$129,600` a year lost (120 units, $900K, 6%, 2%) | leak strip, calculator default | illustrative arithmetic | source for the 2% under-reporting assumption | "Illustrative: if 2% of royalty-bearing sales went unreported" (already in the footnote) |
-| 2 | "3-way live match" | hero subtitle, leak strip, cards | product behaviour to confirm | working demo against a real pilot | "Reconciles reports against jobs and deposits" |
-| 3 | "Same day instead of a 30-day close" | leak strip | target, not measured | measured close time in a pilot | "Aims to cut month-end close from weeks to days" |
+| 1 | `$64,800` a year lost (120 units, $900K, 6%, 1%), the calculator's opening figure | calculator default (the leak strip no longer quotes any figure) | illustrative arithmetic | source for the 1% under-reporting assumption | "Illustrative estimate assuming 1% of royalty-bearing sales go unreported" (already in the note under the figure) |
+| 2 | "3-way live match" | hero subtitle, cards | product behaviour to confirm | working demo against a real pilot | "Reconciles reports against jobs and deposits" |
+| 3 | "Same day instead of a 30-day close" | no longer on the site (the leak strip is three questions now) | target, not measured | measured close time in a pilot | "Aims to cut month-end close from weeks to days" |
 | 4 | `$2.41M`, `1,284`, `37` on the hero screen | hero | demo data | n/a | screen is labelled DEMO DATA |
 | 5 | `$6,550` variance (5.2%) | command card, sandbox | demo data | n/a | label as example |
 | 6 | `$42,800` never invoiced | command card | demo data | n/a | label as example |
@@ -25,7 +25,7 @@ Nothing in the **Status** column is "verified" yet. A claim stays out of product
 | 19 | Case study numbers / quotes | not used until a customer approves in writing | none yet | signed customer approval | do not publish placeholders |
 | 20 | "0% commingling" (brand fund vault KPI) | command card | unverified product claim | ledger design review plus a demo showing segregated sub-ledgers | "Segregated fund sub-ledger" without a number |
 | 21 | "13-week cash view" / "Rolling 13-week cash forecast" | command card | feature to confirm as shipped | forecast working in a pilot | "Cash forecast" until shipped |
-| 22 | Calculator: 2% of royalty-bearing sales go unreported (range 1% to 3%) | calculator, leak strip | assumption chosen by us; the range is a judgement, not data | at least one real data point (pilot reconciliation or customer interview) written under *Evidence* in `docs/CALCULATOR_ASSUMPTIONS.md` | "Illustrative estimate assuming 2% of royalty-bearing sales go unreported. Your real figure comes from the pilot." (already shown with the range) |
+| 22 | Calculator: 1% of royalty-bearing sales go unreported (range 0.5% to 1.5%) | calculator | assumption chosen by us; the range is a judgement, not data | at least one real data point (pilot reconciliation or customer interview) written under *Evidence* in `docs/CALCULATOR_ASSUMPTIONS.md` | "Illustrative estimate assuming 1% of royalty-bearing sales go unreported. Your real figure comes from the pilot." (already shown with the range) |
 | 23 | Calculator: 12 minutes of manual reconciliation per location per month | calculator ("how this is calculated") | assumption | time study with a finance team (or two customer interviews) | shown as an assumption in the working; never as a measured fact |
 | 24 | Calculator: 70% of that time can be automated (range 50% to 85%) | calculator ("how this is calculated") | assumption | measured automation rate from a pilot | shown as an assumption with its range |
 | 25 | Product page demo data: unbilled jobs add up to $42,800, 140 demo units with health scores, fund balances, three-entity close table | `/platform/<card>/` demo tables | invented demo figures, labelled "Demo data, not customer results" on every page | an anonymised pilot dataset with the customer's written approval, or keep the label | shown with the label; the card figures and the table totals are kept equal by a test |

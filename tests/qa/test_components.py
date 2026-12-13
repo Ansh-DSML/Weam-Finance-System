@@ -192,7 +192,7 @@ NOT_SPECIMENS = {"wrap", "sr-only", "site-header", "site-header__in", "site-head
                  "is-in", "is-hidden", "is-match", "motion-ready", "to-top-sentinel", "sec--flush", "sec__head", "sec__center", "sec__note", "steps--3",
                  "brand__w", "brand__bar", "brand__os", "brand__logo", "mnav", "slot__ph", "slot--scene", "slot--card", "slot--square", "slot--wide", "slot--framed", "slot--portrait",
                  "is-recommended", "is-over", "is-error", "is-busy", "art", "art-paper", "art-ink", "art-yellow", "art-red", "art-on-ink", "art-gray", "art-dot", "art-ring", "art-line", "art-tick", "art-text", "art-muted", "art-h", "art-b", "art-s",
-                 "art--screen", "art-blue", "art-card", "art-dash", "art-frame", "art-glass", "art-grow", "art-pop", "art-reddeep", "art-ring-red", "art-run", "art-stand", "scr-bars", "scr-rows",
+                 "art-edge", "art-eye", "art-flow", "art-lead", "art-tick-ink", "is-lit", "is-live", "art--screen", "art-blue", "art-card", "art-dash", "art-frame", "art-glass", "art-grow", "art-pop", "art-reddeep", "art-ring-red", "art-run", "art-stand", "scr-bars", "scr-rows",
                  "is-on", "site-footer__main", "deck__track", "deck__pin", "trend-band__in", "trend-band__cta",
                  "trend__axis", "trend__bar", "trend__bar--last", "trend__card", "trend__dot", "trend__grid", "trend__line", "trend__note", "trend__ring", "trend__svg", "trend__tag", "trend-band__copy",
                  "page-block", "page-title", "hero", "formwrap"}   # (the art-* and trend__* names are parts of figures: the drawings in an image space and the footer chart, shown by their partials)

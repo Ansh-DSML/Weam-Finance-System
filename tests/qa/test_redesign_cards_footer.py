@@ -98,12 +98,15 @@ def test_leads_sort_first_even_when_the_editor_orders_the_posts_differently():
     assert [c["slug"] for c in cards][:2] == ["churn-prediction", "revenue-forecasting"] and not any(c["is_lead"] for c in cards[2:]), "a deleted royalty post never breaks the list"
 
 
-def test_the_deck_markup_is_nine_numbered_postcards_a_jump_nav_and_the_footnote():
+def test_the_deck_markup_is_nine_postcards_a_jump_nav_of_plain_dots_and_the_footnote():
     html = php("require '" + (THEME / "inc/content-data.php").as_posix() + "'; require '" + (THEME / "inc/template-tags.php").as_posix() + "'; "
                "function sanitize_title($s){return strtolower(preg_replace('/[^A-Za-z0-9]+/','-',$s));} function post_type_exists($t){return false;} "
                "include '" + (THEME / "template-parts/section-command-cards.php").as_posix() + "';")
-    assert html.count("data-dcard") == 9 and html.count('class="dcard__no"') == 9 and html.count("deck__dot") == 9
-    assert re.findall(r'class="dcard__no" aria-hidden="true">([^<]+)<', html) == ["1", "2", "3", "4", "5", "6", "7", "8", "+"], "eight services in a real order, then the catalogue"
+    assert html.count("data-dcard") == 9 and html.count("deck__dot") == 9 and "dcard__no" not in html, "no numbers on the cards: the services are a set, not a sequence"
+    assert not re.search(r'<button[^>]*class="deck__dot"[^>]*>[^<]+</button>', html), "the nav dots carry no numerals or plus sign: the name is in aria-label"
+    assert len(re.findall(r'<button[^>]*class="deck__dot"[^>]*aria-label="[^"]+"', html)) == 9
+    tones = re.findall(r'class="dcard dcard--(blue|ink|sun|red)"', html)
+    assert tones == ["blue", "ink", "sun", "red", "blue"] and html.count("dcard dcard--more") == 1, "the cards after the leads each take their own palette colour, never one repeated white"
     assert html.count("dcard--lead") == 3, "the three leads are the yellow postcards"
     assert "Six services" not in html and "One team" not in html, "the old heading is gone: there are more than six now"
     assert 'data-deck' in html and "data-deck-track" in html and "data-deck-pin" in html and "data-deck-nav hidden" in html, "the nav is hidden until script switches the deck on"
@@ -300,7 +303,7 @@ def test_each_screen_is_a_described_picture_with_no_number_money_or_claim(kind):
 
 def test_the_three_screens_say_what_each_move_does():
     connect, match, assign = screen("connect"), screen("match"), screen("assign")
-    assert "Read-only" in connect and "Nothing is replaced. Nothing is written back." in connect and connect.count("Linked") == 4 and "Linking" in connect
+    assert "Read-only" in connect and "Nothing is replaced. Nothing is written back." in connect and 'Read-only glass' in connect and 'weam|FinanceOS' in connect and 'Your tools' in connect and connect.count("art-flow") >= 1
     assert "Demo data" in match and "Reported" in match and "Recorded" in match and "Deposited" in match and ">Gap<" in match and match.count("art-grow") == 9
     assert assign.count("art-card") == 3 and "Owner named" in assign and "Escalation clock" in assign and "Escalates" in assign
 
@@ -308,7 +311,7 @@ def test_the_three_screens_say_what_each_move_does():
 def test_how_it_works_is_vertical_one_row_per_move_each_with_its_screen():
     html = php("require '" + (THEME / "inc/content-data.php").as_posix() + "'; function get_template_part($slug, $name = null, $args = []){ echo '[screen:' . $args['kind'] . ']'; } "
                "include '" + (THEME / "template-parts/section-how.php").as_posix() + "';")
-    assert html.count('class="how__row"') == 3 and html.count("<figure class=\"screen\" data-reveal>") == 3
+    assert html.count('class="how__row"') == 3 and html.count("<figure class=\"screen\" data-reveal data-tilt>") == 3
     assert re.findall(r"\[screen:(\w+)\]", html) == ["connect", "match", "assign"]
     assert "Three moves. Nothing to rip out." in html and "how__shot" not in html and "slot" not in html, "no image space here any more"
     css = read(CSS / "sections.css")

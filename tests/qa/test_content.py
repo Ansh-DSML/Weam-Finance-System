@@ -87,21 +87,15 @@ def test_every_figure_in_the_copy_is_in_the_claims_register():
 
 
 def test_hero_screen_and_cards_are_labelled_as_demo_or_example():
-    assert "DEMO DATA" in read(THEME / "template-parts/hero-connect.php")
+    assert "Demo data" in read(THEME / "template-parts/hero-connect.php")
     assert "examples from demo data, not customer results" in read(THEME / "template-parts/section-command-cards.php")
-    assert "Illustrative:" in read(THEME / "inc/content-data.php")
+    assert "Illustrative" in read(THEME / "template-parts/section-calculator.php")
 
 
-def test_leak_strip_headline_equals_what_the_calculator_service_computes_from_its_footnote():
+def test_the_calculator_default_view_equals_what_the_service_computes():
     from calculator_service.config import Settings
     from calculator_service.logic import estimate
     from calculator_service.schemas import EstimateIn
-    data = read(THEME / "inc/content-data.php")
-    note = re.search(r"'note' => '(Illustrative: [^']+)'", data).group(1)
-    units, sales, royalty, under = (float(x) for x in re.search(r"(\d+) units x \$(\d+)K sales x (\d+)% royalty x (\d+)% under-reporting", note).groups())
-    assert units * sales * 1000 * royalty / 100 * under / 100 == 129600
-    big = re.search(r"'big' => '(\$[\d,]+)'", data).group(1)
-    assert big == "$129,600"
     calc = read(THEME / "template-parts/section-calculator.php")
     rows = re.findall(r"\['(locations|avg_unit_revenue|royalty_rate_pct|close_days)', '[^']+', [\d.]+, [\d.]+, [\d.]+, ([\d.]+), '([^']+)'", calc)
     assert len(rows) == 4, "the four slider rows in section-calculator.php must be readable"
@@ -110,8 +104,23 @@ def test_leak_strip_headline_equals_what_the_calculator_service_computes_from_it
     assert shown == {"locations": "120", "avg_unit_revenue": "$900,000", "royalty_rate_pct": "6%", "close_days": "20"}, "the printed default labels must match the slider values"
     result = estimate(EstimateIn(locations=int(defaults["locations"]), avg_unit_revenue=defaults["avg_unit_revenue"],
                                  royalty_rate_pct=defaults["royalty_rate_pct"], close_days=int(defaults["close_days"])), Settings())
-    assert result["annual_leakage_usd"] == 129600, "the calculator's default view must reproduce the headline number"
-    assert f"{under:g}% of royalty-bearing" in result["disclaimer"], "footnote assumption and service assumption must agree"
+    assert result["annual_leakage_usd"] == 64800, "the default scenario is 120 units x $900K x 6% x 1%"
+    big = re.search(r'data-out="leak">(\$[\d,]+)<', calc).group(1)
+    assert big == f"${result['annual_leakage_usd']:,}", "the figure printed before any script runs must equal the service's answer"
+    rng = re.search(r'data-out="range">Likely range (\$[\d,]+) to (\$[\d,]+)<', calc).groups()
+    assert rng == (f"${result['annual_leakage_low_usd']:,}", f"${result['annual_leakage_high_usd']:,}")
+    note = re.search(r'data-out="note">([^<]+)<', calc).group(1)
+    assert note.strip().rstrip(".") == result["disclaimer"].rstrip("."), "the printed note must be the service's own disclaimer"
+
+
+def test_the_leak_strip_quotes_no_figure_and_asks_three_questions():
+    strip = read(THEME / "template-parts/section-leak-strip.php")
+    data = read(THEME / "inc/content-data.php")
+    qs = re.search(r"function weam_leak_questions\(\): array\s*\{\s*return \[(.*?)\];", data, re.S).group(1)
+    assert len(re.findall(r"'[^']+\?'", qs)) == 3
+    words = re.sub(r"<\?php.*?\?>|<[^>]*>", " ", strip.split("?>", 1)[1], flags=re.S)
+    assert not re.search(r"[$%]|\d", qs + words), "the leak strip must not quote any figure (the owner asked for none)"
+    assert "weam_leak_stats" not in strip + data
 
 
 # ---- the launch gate ---------------------------------------------------------------------------------------------

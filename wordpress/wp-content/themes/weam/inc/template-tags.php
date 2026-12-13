@@ -67,3 +67,17 @@ function weam_slot(string $file, string $alt, string $shape = '', int $w = 800, 
     }
     echo '</figure>';
 }
+
+/**
+ * The drawing inside each stop of the pilot journey (section-pilot-path.php), as the inner markup of a 24 by 24 SVG: a link, a clock running back, three lines becoming one, a finished report.
+ * Fixed shapes only, never visitor input, so it is safe to print as it is.
+ */
+function weam_route_glyph(int $i): string {
+    $g = [
+        '<rect x="2.5" y="8" width="11" height="8" rx="4"/><rect x="10.5" y="8" width="11" height="8" rx="4"/>',
+        '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.2l3 1.8"/>',
+        '<path d="M3 5h5l7 7M3 12h12M3 19h5l7-7"/><path d="M15 12h6"/>',
+        '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/><path d="M9 16.2l2 2 4-4"/>',
+    ];
+    return $g[$i] ?? '';
+}

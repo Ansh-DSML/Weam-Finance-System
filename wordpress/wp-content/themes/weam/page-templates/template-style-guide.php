@@ -56,7 +56,7 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
     <article class="path path--small"><span class="path__tag">100 locations or fewer</span><h3>Plan card</h3><p class="path__lead">One card per plan, never a comparison table.</p>
       <ul class="path__list"><li>First point</li><li>Second point</li></ul><p class="path__facts"><span>Starts with <b>a pilot</b></span><span>Needs <b>3 to 5 locations</b></span></p>
       <div class="path__cta"><a class="go" href="#sg-intro">Plan link</a></div></article>
-    <article class="path path--large is-match"><span class="path__tag">Over 100 locations</span><h3>Matched plan card</h3><p class="path__lead">The calculator marks the card that fits.</p>
+    <article class="path is-match"><span class="path__tag">Over 100 locations</span><h3>Matched plan card</h3><p class="path__lead">The calculator marks the card that fits.</p>
       <ul class="path__list"><li>First point</li></ul><div class="path__cta"><?php weam_cta('book', 'style-guide-path-large'); ?></div></article>
   </div>
   <ul class="sections-nav__grid" data-sg="sections-nav" style="margin-top:24px">
@@ -68,6 +68,7 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
 
 <section class="sec sec--ink" data-sg-section="figures"><div class="wrap">
   <h2>Figures, links and the plan-page hook</h2>
+  <ul class="qlist" data-sg="qlist"><li class="qlist__item">A question in big type</li><li class="qlist__item">A second question</li></ul>
   <div class="stats" data-sg="stats-ink"><div class="stat"><b>$129,600</b><h3>Stat on an ink band</h3><small>Illustrative placeholder.</small></div></div>
   <p class="more" data-sg="go"><a class="go" href="#sg-intro">A go link, with its chevron</a></p>
   <div class="aud"><div class="aud__grid"><div><h3>Plan page hook band</h3><p class="aud__other"><a class="go" href="#sg-intro">Other plan link</a></p></div><div class="slot slot--scene"><span class="slot__ph"></span></div></div></div>
@@ -96,6 +97,21 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
   <div class="how" data-sg="how"><div class="how__row"><div class="step"><h3>We match</h3><p>Every location is matched three ways.</p></div><figure class="screen"><?php get_template_part('template-parts/step-screen', null, ['kind' => 'match']); ?></figure></div></div>
 </div></section>
 
+<section class="sec sec--deep" data-sg-section="route"><div class="wrap">
+  <h2>The pilot journey</h2>
+  <p class="sec__lead">Four stops on a winding road; one marker travels it and changes shape at each stop. journey.js draws the road and moves the marker once, when the section is first seen. Here it is as it looks without script: every stop lit. The marker has four shapes, one per stop (<code>route__g--1</code>, <code>route__g--2</code>, <code>route__g--3</code>, <code>route__g--4</code>); <code>data-form</code> on it picks which one shows. On the home page the stops start dashed (<code>is-live</code>) and light up (<code>is-lit</code>) as the marker arrives.</p>
+  <div class="route" data-sg="route">
+    <svg class="route__svg" aria-hidden="true" focusable="false"><path class="route__road" d=""/><path class="route__done" d=""/></svg>
+    <ol class="route__stops">
+      <?php foreach (['Connect', 'Back-fill', 'Reconcile', 'Report'] as $i => $h) : ?>
+        <li class="route__stop is-lit"><span class="route__node" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><?php echo weam_route_glyph($i); ?></svg></span><h3><?php echo esc_html($h); ?></h3><p>One line on what happens at this stop.</p></li>
+      <?php endforeach; ?>
+    </ol>
+    <span class="route__rider" aria-hidden="true" data-form="2"><span class="route__core"><?php foreach ([1, 2, 3, 4] as $n) : ?><svg class="route__g route__g--<?php echo (int) $n; ?>" viewBox="0 0 24 24" focusable="false"><?php echo weam_route_glyph($n - 1); ?></svg><?php endforeach; ?></span></span>
+    <button type="button" class="route__replay">Play the journey again</button>
+  </div>
+</div></section>
+
 <section class="sec sec--white" data-sg-section="slots"><div class="wrap">
   <h2>Image slots</h2>
   <div data-sg="slots" style="max-width:960px;margin:0 auto"><?php weam_slot('how-style-guide.png', 'Example wide image', 'wide', 1600, 1000, 'slot--framed'); ?>
@@ -108,19 +124,28 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
 
 <section class="sec sec--paper deck" data-sg-section="deck"><div class="wrap">
   <h2>Service postcards</h2>
-  <p class="sec__lead">The services, one big postcard each. The first three (<code>dcard--lead</code>) are yellow. On a tall, wide screen deck.js adds the <code>is-on</code> state and the cards stack up: one in front, the rest behind as empty outlines. Everywhere else they sit one under the other, as here.</p>
+  <p class="sec__lead">The services, one big postcard each. The first three (<code>dcard--lead</code>) are yellow; after them each card takes its own palette colour (<code>dcard--blue</code>, <code>dcard--ink</code>, <code>dcard--sun</code>, <code>dcard--red</code>), every one with high-contrast text. On a tall, wide screen deck.js adds the <code>is-on</code> state and the cards stack up: one in front, the rest behind as empty outlines. Everywhere else they sit one under the other, as here.</p>
   <ol class="deck__stack" data-sg="dcard">
-    <li class="dcard dcard--lead"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">1</span><h3>Lead service</h3></div>
-      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">One line that says what it does for you.</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">Ask about this</a></div>
-        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li><li>A third capability</li></ul></div></li>
-    <li class="dcard"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">4</span><h3>Other service</h3></div>
+    <li class="dcard dcard--lead"><div class="dcard__head"><h3>Lead service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">One line that says what it does for you.</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
+    <li class="dcard dcard--blue"><div class="dcard__head"><h3>Light blue service</h3></div>
       <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">An example figure</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
         <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
-    <li class="dcard dcard--more"><div class="dcard__head"><span class="dcard__no" aria-hidden="true">+</span><h3>Everything else in the catalogue</h3></div>
-      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">300+</p><p class="dcard__mods">other capabilities</p></div>
-        <ul class="dcard__lines"><li>Built per brand.</li></ul></div></li>
+    <li class="dcard dcard--ink"><div class="dcard__head"><h3>Brown service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">An example figure</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
+    <li class="dcard dcard--sun"><div class="dcard__head"><h3>Light yellow service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">An example figure</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
+    <li class="dcard dcard--red"><div class="dcard__head"><h3>Deep red service</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">An example figure</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
+    <li class="dcard dcard--more"><div class="dcard__head"><h3>Everything else in the catalogue</h3></div>
+      <div class="dcard__body"><div class="dcard__lead"><p class="dcard__kpi">300+</p><p class="dcard__mods">Module one, module two</p><a class="go dcard__link" href="#sg-intro">See it work</a></div>
+        <ul class="dcard__lines"><li>A capability on its own ruled line</li><li>A second capability</li></ul></div></li>
   </ol>
-  <nav class="deck__nav" aria-label="Example numbered buttons" style="display:flex;justify-content:center;gap:10px;margin-top:24px" data-sg="deck-nav"><button type="button" class="deck__dot" aria-current="true">1</button><button type="button" class="deck__dot">2</button><button type="button" class="deck__dot">+</button></nav>
+  <nav class="deck__nav" aria-label="Example dot buttons" style="display:flex;justify-content:center;gap:10px;margin-top:24px" data-sg="deck-nav"><button type="button" class="deck__dot" aria-label="Current card" aria-current="true"></button><button type="button" class="deck__dot" aria-label="Another card"></button><button type="button" class="deck__dot" aria-label="Another card"></button></nav>
 </div></section>
 
 <?php get_template_part('template-parts/footer-trend'); // the footer band: trend-band (words and calls to action) beside trend (the rising chart card) ?>

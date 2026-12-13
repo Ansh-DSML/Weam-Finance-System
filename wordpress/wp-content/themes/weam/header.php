@@ -1,12 +1,12 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/header.php
- * DOES: Prints the document head and the site header (wordmark, nav, the two CTAs, and a Menu button on phones).
- * HOLDS: A skip-to-content link (first tab stop), on the front page the header gets the --hero modifier so only the wordmark and the two CTAs show.
+ * DOES: Prints the document head and the site header (the weam|FinanceOS wordmark, nav, the two CTAs, and a Menu button on phones).
+ * HOLDS: A skip-to-content link (first tab stop), the top-of-page anchor (id="top" on the body, the target of the back-to-top button), a sentinel the script watches to
+ *       show that button, and the wordmark: the owner's weam logo (or the plain word if the file is missing), a hairline, and FinanceOS in a regular-weight Times-style serif.
  *       The nav comes from weam_render_menu('primary') (an editor-built menu or the defaults); on phones a details element (no script) shows the same links.
  */
 defined('ABSPATH') || exit;
-$logo = weam_logo_url('company', 'weam');
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -14,14 +14,13 @@ $logo = weam_logo_url('company', 'weam');
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body id="top" <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header<?php echo is_front_page() ? ' site-header--hero' : ''; ?>">
+<span class="to-top-sentinel" data-top-sentinel aria-hidden="true"></span>
+<header class="site-header">
   <div class="site-header__in">
-    <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Weam home">
-      <?php if ($logo) : ?><img src="<?php echo esc_url($logo); ?>" alt="Weam"><?php else : ?>weam<?php endif; ?>
-    </a>
+    <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="weam|FinanceOS home"><?php echo weam_brand_mark(); ?><span class="brand__bar" aria-hidden="true"></span><span class="brand__os">FinanceOS</span></a>
     <nav class="nav" aria-label="Primary"><?php weam_render_menu('primary'); ?></nav>
     <div class="site-header__cta">
       <a class="btn btn--book btn--sm" data-cta="book" data-where="header" href="<?php echo esc_url(weam_cta_url('book')); ?>">Book a call</a>
@@ -33,4 +32,4 @@ $logo = weam_logo_url('company', 'weam');
     </details>
   </div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">

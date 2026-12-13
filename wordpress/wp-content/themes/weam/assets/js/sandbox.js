@@ -36,7 +36,7 @@
   function head(cols) { var tr = el('tr'); cols.forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; tr.appendChild(th); }); var h = el('thead'); h.appendChild(tr); return h; }
   var COLS = ['Unit', 'Reported', 'System', 'Deposits', 'Variance', 'Status', 'Royalty shortfall'];
   var FILE_COLS = ['Unit', 'Evidence used', 'Variance', 'Status', 'Royalty shortfall'];
-  function caption() { return el('caption', 'sr-only', 'Reported, system and deposit figures per unit, with the variance Weam finds'); }
+  function caption() { return el('caption', 'sr-only', 'Reported, system and deposit figures per unit, with the variance weam|FinanceOS finds'); }
 
   function build(units) {
     var body = el('tbody');

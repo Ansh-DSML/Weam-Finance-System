@@ -1,7 +1,7 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/section-integrations-wall.php
- * DOES: Home section 5 and the /integrations/ page: the connector wall, written into the page on the server so it works without JavaScript and search engines can read it.
+ * DOES: The /integrations/ page only (the home page no longer shows it): the connector wall, written into the page on the server so it works without JavaScript and search engines can read it.
  * HOLDS: An honest count line (how many are live, in beta, on request), category buttons (shown by integrations.js, which only hides and shows items), one card per connector with
  *       its label ("On request", "Beta", or its sync mode when live and verified), a link to the connector's page only when it is live and has one, and a plain message when the
  *       catalogue cannot be read. No browser request to the service is made.
@@ -10,8 +10,7 @@ defined('ABSPATH') || exit;
 $cat = weam_catalogue();
 ?>
 <section class="sec sec--white" id="integrations"><div class="wrap" data-weam-wall>
-  <div class="sec__eyebrow">Integrations</div>
-  <h2>The tools you already pay for</h2>
+  <div class="sec__head"><h2>Every connector and where it stands</h2></div>
 <?php if ($cat === null) : ?>
   <p class="wall__empty">The connector list is not available right now. Tell us your stack on the call and we confirm what connects and when.</p>
 <?php else : ?>

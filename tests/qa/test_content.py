@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 import pytest
-from qa_helpers import ROOT, load_script, read, wp_cli
+from qa_helpers import ROOT, find_php, load_script, read, wp_cli
 
 probe = load_script("browser_probe")
 claims = load_script("check_claims")
@@ -33,7 +33,7 @@ def site_sources():
 
 # ---- 3.1 claims discipline -------------------------------------------------------------------------------------
 FORBIDDEN = [
-    (r"\b70\s*\+", "'70+' connectors (the register says it is NOT used)"), (r"\b324\b", "324 capabilities"), (r"\b23 modules\b", "23 modules"),
+    (r"\b70\s*\+", "'70+' connectors (the register says it is NOT used)"), (r"\b324\b", "324 capabilities (the site says '300+', as a floor)"),
     (r"SOC ?[12]|SOC-aligned", "SOC claim"), (r"ISO ?27001", "ISO 27001"), (r"\bHIPAA\b", "HIPAA"), (r"\bPCI\b", "PCI"),
     (r"GDPR[- ]compliant|fully compliant", "compliance claim"), (r"\bcertified\b", "certified"), (r"\bguarantee[sd]?\b", "guarantee"),
     (r"24-36 months", "backfill promise"), (r"in 14 days|14-day", "14-day promise"), (r"110 hours", "110 hours"),
@@ -141,49 +141,42 @@ def test_claims_register_is_well_formed_and_the_gate_reports_the_open_items(caps
     assert claims.main(["--launch"]) == (1 if claims.blockers(rows) else 0), "--launch must fail while any site claim lacks evidence"
 
 
-# ---- 3.2 tabs --------------------------------------------------------------------------------------------------
-def test_tier_switcher_markup_and_script_follow_the_tabs_pattern():
-    php = read(THEME / "template-parts/section-two-tiers.php")
+# ---- 3.2 the two plan cards ------------------------------------------------------------------------------------
+def test_catalogue_counts_are_a_floor_and_always_called_a_catalogue():
+    """The capability catalogue is a working draft. The site may say "300+" and "23 modules" only as a catalogue figure, never as a count of live features."""
+    for f in site_sources():
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"\b23 modules\b", text.replace("\n", " ")) and "content-data.php" not in f.as_posix():
+            assert re.search(r"catalogue", text, re.I), f"{f.name} says '23 modules' without naming the catalogue"
+    data = read(THEME / "inc/content-data.php")
+    assert re.search(r"function weam_catalogue_floor\(\): int \{\s*return 300;", data), "the floor must stay below the catalogue's real count (324 in the December 2026 draft)"
+    assert "working draft" in read(THEME / "template-parts/section-command-cards.php"), "the catalogue is described as a working draft next to the figure"
+
+
+def test_two_plan_cards_sit_right_after_the_hero_and_are_never_tabs_or_a_table():
+    php = read(THEME / "template-parts/section-paths.php")
     assert "<script" not in php, "no inline script: a strict Content-Security-Policy must be possible"
-    assert re.search(r'id="tab-small" data-tier="small" aria-selected="true" aria-controls="tier-small" tabindex="0"', php)
-    assert re.search(r'id="tab-large" data-tier="large" aria-selected="false" aria-controls="tier-large" tabindex="-1"', php)
+    assert php.count('data-path="small"') == 1 and php.count('data-path="large"') == 1
+    assert "role=\"tab\"" not in php and "<table" not in php
+    assert "/solutions/up-to-100-locations/" in php and "/solutions/over-100-locations/" in php
+    assert php.count('class="go"') == 2, "each card carries exactly one link, to its own plan page: no second action, nothing nested"
+    front = read(THEME / "front-page.php")
+    parts = re.findall(r"'((?:hero-connect|section-[a-z-]+))'", front)
+    assert parts[:2] == ["hero-connect", "section-paths"], parts
+    assert parts == ["hero-connect", "section-paths", "section-leak-strip", "section-how", "section-command-cards",
+                     "section-calculator", "section-pilot-path", "section-trust", "section-faq", "section-final-cta"], "the funnel order is part of the design"
+    assert "section-team" not in front and "section-integrations-wall" not in front, "the owner removed the team and the tools wall from the home page"
     js = read(THEME / "assets/js/tiers.js")
-    for key in ("ArrowRight", "ArrowLeft", "Home", "End", "size", "weam:calc-input"):
+    for key in ("data-path", "size", "weam:calc-input", "is-match"):
         assert key in js
 
 
-@live_browser
+@live
 @pytest.mark.parametrize("path", ["/", "/solutions/"])
-def test_tabs_work_with_the_keyboard_and_start_from_the_url(path):
-    async def go():
-        out = {}
-        async with probe.Browser() as b:
-            page = await b.new_page(1280, 900)
-            await page.goto(f"{BASE}{path}?nocache=1", settle_ms=800)
-            state = "JSON.stringify({sel: [...document.querySelectorAll('[role=tab]')].map(t => t.getAttribute('aria-selected')), tab: [...document.querySelectorAll('[role=tab]')].map(t => t.tabIndex), hidden: [...document.querySelectorAll('[role=tabpanel]')].map(p => p.hidden), focus: document.activeElement.id})"
-            out["start"] = json.loads(await page.evaluate(state))
-            await page.evaluate("document.getElementById('tab-small').scrollIntoView({block: 'center'}); document.getElementById('tab-small').focus()")
-            await page.press("ArrowRight")
-            out["right"] = json.loads(await page.evaluate(state))
-            await page.press("ArrowRight")
-            out["wrap"] = json.loads(await page.evaluate(state))
-            await page.press("End")
-            out["end"] = json.loads(await page.evaluate(state))
-            await page.press("Home")
-            out["home"] = json.loads(await page.evaluate(state))
-            await page.goto(f"{BASE}{path}?size=large&nocache=1", settle_ms=800)
-            out["size_large"] = json.loads(await page.evaluate(state))
-            await page.goto(f"{BASE}{path}?size=small&nocache=1", settle_ms=800)
-            out["size_small"] = json.loads(await page.evaluate(state))
-        return out
-
-    r = asyncio.run(go())
-    assert r["start"] == {"sel": ["true", "false"], "tab": [0, -1], "hidden": [False, True], "focus": ""}
-    assert r["right"] == {"sel": ["false", "true"], "tab": [-1, 0], "hidden": [True, False], "focus": "tab-large"}
-    assert r["wrap"]["sel"] == ["true", "false"] and r["wrap"]["focus"] == "tab-small", "arrow keys wrap around"
-    assert r["end"]["focus"] == "tab-large" and r["home"]["focus"] == "tab-small"
-    assert r["size_large"]["sel"] == ["false", "true"] and r["size_large"]["hidden"] == [True, False]
-    assert r["size_small"]["sel"] == ["true", "false"]
+def test_both_plan_cards_are_in_the_page_and_each_links_to_its_own_plan(path):
+    html = httpx.get(f"{BASE}{path}?nocache=1").text
+    assert html.count('data-path="small"') == 1 and html.count('data-path="large"') == 1 and 'role="tab"' not in html
+    assert "/solutions/up-to-100-locations/" in html and "/solutions/over-100-locations/" in html
 
 
 @live_browser
@@ -269,16 +262,52 @@ def test_faq_json_ld_matches_the_visible_questions_and_answers_exactly():
 
 
 # ---- 3.3 content lives in wp-admin -----------------------------------------------------------------------------
+def default_faq() -> list[list[str]]:
+    """The built-in FAQ as [question, answer, group], read by PHP itself so the test sees exactly what the site sees (skips where PHP is not installed)."""
+    import json
+    import subprocess
+
+    php = find_php()
+    if not php:
+        pytest.skip("PHP not installed")
+    code = "define('ABSPATH','x'); require " + json.dumps((THEME / "inc/content-data.php").as_posix()) + "; echo json_encode(weam_default_faq());"
+    r = subprocess.run([php, "-r", code], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def default_faq_count() -> int:
+    return len(default_faq())
+
+
+def test_the_faq_has_at_least_thirty_questions_in_named_groups_and_each_answer_is_direct():
+    faq = default_faq()
+    assert len(faq) >= 30, len(faq)
+    assert len({g for _, _, g in faq}) == 7, "seven topical groups"
+    for q, a, _g in faq:
+        assert q.endswith("?"), q
+        assert 8 <= len(a.split()) <= 75, f"answer is {len(a.split())} words: {q}"
+        assert "\u2014" not in a and "\u2013" not in a, f"dash in {q}"
+    questions = [q for q, _, _ in faq]
+    assert len(set(questions)) == len(questions), "no repeated question"
+    for must in ("What does it cost?", "Do you hold a security certification?", "Who approves money movement?", "Do you move money or file our taxes?"):
+        assert must in questions, must
+    flat = " ".join(a for _, a, _ in faq).lower()
+    for limit in ("licensed partners", "cpa", "near real time", "per client need", "not yet"):
+        assert limit in flat, f"the honest limit '{limit}' must be stated in the FAQ"
+    assert "guarantee" not in flat and "will lower" not in flat
+
+
 def home_html():
     return httpx.get(f"{BASE}/?nocache=1").text
 
 
 @live
-def test_home_shows_six_cards_and_five_questions_from_posts():      # the fifth, "What is Weam?", is the answer-first one (Task 10.3)
+def test_home_shows_six_cards_and_every_default_question_from_posts():      # the first, "What is weam|FinanceOS?", is the answer-first one (Task 10.3)
     assert wp_cli("post", "list", "--post_type=weam_module", "--post_status=publish", "--format=count") == "6"
-    assert wp_cli("post", "list", "--post_type=weam_faq", "--post_status=publish", "--format=count") == "5"
+    assert wp_cli("post", "list", "--post_type=weam_faq", "--post_status=publish", "--format=count") == str(default_faq_count())
     page = home_html()
-    assert page.count('class="card') >= 6 and faq_section(page).count("<details") == 5
+    assert page.count("data-dcard") == 7 and faq_section(page).count("<details") == default_faq_count(), "six service postcards and the catalogue card"
 
 
 @live
@@ -325,7 +354,7 @@ def test_when_no_posts_exist_the_built_in_defaults_are_used_and_the_seed_restore
     try:
         wp_cli("post", "delete", *ids, "--force")
         page = home_html()
-        assert faq_section(page).count("<details") == 5 and "Royalty and fee engine" in page and "Brand fund vault" in page, "fallback arrays must keep the page whole"
+        assert faq_section(page).count("<details") == default_faq_count() and "Royalty and fee engine" in page and "Brand fund vault" in page, "fallback arrays must keep the page whole"
     finally:
         wp_cli("eval", "echo weam_seed_content();")
     assert wp_cli("post", "list", "--post_type=weam_module", "--post_status=publish", "--format=count") == "6"

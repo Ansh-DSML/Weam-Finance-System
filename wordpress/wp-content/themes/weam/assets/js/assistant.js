@@ -1,6 +1,6 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/assistant.js
- * DOES: The Ask Weam widget: suggested questions, a typed question, the answer with its citations, and plain messages when something goes wrong.
+ * DOES: The Ask FinanceOS widget: suggested questions, a typed question, the answer with its citations, and plain messages when something goes wrong.
  * HOLDS: One question at a time (the buttons wait while one is being answered, with a visible "Working on it..." note), a 3 to 500 character check before anything is sent, a 15 second limit per request, answers and
  *       citations written with textContent only, the conversation kept in the page and nowhere else (no storage), the last ten exchanges, focus left in the input so a keyboard
  *       user can keep typing, and one assistant_question event per question carrying only the intent, the mode and where the question came from (never its text).
@@ -31,7 +31,7 @@
   function problem(code) {
     if (code === 429) return 'That is a lot of questions in a short time. Please wait a minute and try again.';
     if (code === 413 || code === 422) return 'Please ask in 3 to 500 characters.';
-    return 'Ask Weam is unavailable right now. Please try again.';
+    return 'Ask FinanceOS is unavailable right now. Please try again.';
   }
 
   function render(question, j) {

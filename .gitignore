@@ -77,3 +77,9 @@ Thumbs.db
 desktop.ini
 ~$*
 *.tmp
+
+# local tool output
+.gstack/
+
+# private input: names prospect brands and holds internal pitch notes, never publish
+/Weam_Finance_Intelligence_Capability_Catalogue*.pdf

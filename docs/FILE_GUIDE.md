@@ -13,6 +13,7 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `.gitignore` | Tells git which files never to commit. | Secrets and environments (only `.env.example` is kept), Python virtualenv and tool caches, databases and runtime state, backups, WordPress uploads and caches, editor and OS junk including OneDrive files. |
 | `LICENSE` | The licence the code is released under. | The MIT License text and the copyright line. |
 | `README.md` | Front door of the repository: what this is, how it is built and how a visit flows through it. | Architecture and flow diagrams (plain text in code blocks, so they show in every viewer), the service table, the gateway limits and caches, security and data ownership, repository layout, how to run it with and without Docker, testing, CI, project status with what needs a person, and an index of the docs. |
+| `website-building-skills (1).md` | The owner's list of website-building skills to download and review for the redesign. | Skill names by source. The skills themselves are kept outside the repository and none is installed (see `docs/REDESIGN_SKILL_REVIEW.md`). |
 | `docker-compose.yml` | Runs the whole stack locally: gateway, WordPress, databases, six services and a mail catcher. | Service definitions, networks, volumes and health checks. WordPress at http://localhost:8080, Mailhog at http://localhost:8025. |
 | `pyproject.toml` | Central configuration for pytest, ruff and mypy. | pytest paths (puts every service on the import path), ruff rules and line length, mypy basics. |
 | `requirements.txt` | Lists every Python package the project needs, with tested minimum versions. | Runtime libraries for the microservices (FastAPI, SQLAlchemy, pandas...) and the dev tools (pytest, ruff, mypy). One file feeds both the local virtual environment and the Docker images. |
@@ -38,7 +39,9 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `ENV_VARIABLES.md` | Describes every environment variable: meaning, default, which service reads it, secret or not. | One table of all variables grouped by area, plus rules for handling secrets. |
 | `EXECUTION_PLAN.md` | The full build plan: 14 phases broken into tasks, subtasks and checklists, with variables and connections for each task. | Phase goals and exit criteria, 40+ tasks with owners and sizes, a variable inventory, a release checklist and a risk table. |
 | `FILE_GUIDE.md` | Documents every folder and every file in the project: what it does and what it holds. | Generated table grouped by folder. Regenerate with the project generator whenever files are added. |
-| `HERO_V2_SPEC.md` | Specification of the landing hero so design, front-end and QA agree on behaviour. | Scene anatomy, the five stages with timings, responsive rules, accessibility, performance budget, how to add logos. |
+| `HERO_V2_SPEC.md` | Specification of the landing hero (before, Connect, after) so design, front-end and QA agree on behaviour. | The two states and the sequence with timings, the Connect and "See it before" button, responsive rules, accessibility, the no-script and reduced-motion behaviour, performance budget. |
+| `IMAGE_SLOTS.md` | Tells the owner which picture goes in which image space, its size, and which motion it gets. | One table of the two spaces (each shows a drawing until a real file is supplied), the motion recipes, the picture rules, and how to add one. |
+| `REDESIGN_SKILL_REVIEW.md` | Records how the downloaded design skills were reviewed for the weam\|FinanceOS redesign and which advice was used or refused. | Skills used, skills not used and why, the safety findings, the design decisions each one produced. |
 | `SKILLS_PLAYBOOK.md` | Maps your list of Claude Code website skills onto the phases of this project so you know which to run when. | A phase-by-phase table of skills, the order to run them, and the ones to avoid because they would fight this architecture. |
 | `CONTRIBUTING.md` | How to branch, commit and open a pull request in this repo. | Branch prefixes (feat, fix, content, chore), local quality commands, the tested documentation rules, ownership. |
 | `STRESS_TESTS.md` | Register of the 'what if 100,000 people open the site' reviews: traffic model, method, measurements and fixes per task. | Traffic assumptions, how to run loadtest.py, results tables, bugs found by load, open items. |
@@ -74,11 +77,12 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 ### `logos/company`
 
-*Weam's own logo (weam.svg).*
+*Weam's own logo (weam.avif).*
 
 | File | What it does | What it holds |
 |---|---|---|
-| `.gitkeep` | Keeps the company folder in git while it is empty. | Nothing. Put weam.svg (the Weam logo) here. |
+| `.gitkeep` | Keeps the company folder in git. | Nothing. |
+| `weam.avif` | Weam's own logo, shown in the header and footer wordmark. | The owner's file: a black wordmark with a purple dot on a transparent background, for light surfaces only. Copied into the theme by `scripts/sync-logos.ps1`. |
 
 ### `logos/tools`
 
@@ -139,30 +143,27 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 ### `wordpress/wp-content/themes/weam/assets/css`
 
-*Theme stylesheets, loaded in order: tokens, base, hero, sections.*
+*Theme stylesheets, loaded in order: tokens, base, hero, sections (hero-nojs only inside a noscript tag).*
 
 | File | What it does | What it holds |
 |---|---|---|
-| `base.css` | Resets, typography, buttons, header and footer, shared by every page. | Body defaults, the two CTA styles with hover/focus/active and surface-aware colours, skip link, focus rings per surface, header and footer layout, reduced-motion guard. |
-| `hero.css` | Styles and keyframes for the Hero v2 scene. | Stage classes a..e, tiles, monitor, bills, pills, a subtitle that stays large text, reduced-motion rules. |
+| `base.css` | Resets, typography, buttons, header and footer, shared by every page. | Body defaults, the two CTA styles, the wordmark (logo, hairline, FinanceOS in a regular-weight serif), the footer band with its rising royalty chart, the back-to-top button and the reduced-motion guard. |
+| `hero.css` | Styles for the home hero as a before and an after: the yellow field with the rising pale sun, the swapping headlines, and the stage. | The royalty statement card, the seven tool logos floating on the yellow (no picture; each on its own slow path, the only thing that repeats, paused off screen), the Connect button, and the whole sequence in CSS (shake, logos flying to the middle, the statement opening like a lens, then building) inside prefers-reduced-motion:no-preference. |
+| `hero-nojs.css` | Shows the finished "after" state when JavaScript is off. | Loaded only from a noscript tag: hides the floating logos and the Connect button, shows the second headline and the statement. No animation. |
 | `sections.css` | Layout and component styles for home sections and inner pages. | Bands, stat cards, switch, panels, command cards (and linked cards), wall, calculator, steps, FAQ, forms, with hover and focus states. |
 | `tokens.css` | Design tokens as CSS custom properties, plus the self-hosted font faces. | @font-face rules, palette and hover shades, font stacks, radius and shadow tokens. Loaded first. |
 | `style-guide.css` | Layout helpers used only by the draft style-guide page. | Colour swatch grid and a wrapping row; loaded only on that template. |
 
 ### `wordpress/wp-content/themes/weam/assets/fonts`
 
-*Self-hosted font files (Anton, Montserrat), so no visitor's browser contacts Google (privacy/GDPR, faster first paint). Latin subset only; add a subset file plus its `@font-face` rule if a non-Latin language is ever needed.*
+*Self-hosted font files (Schibsted Grotesk, one variable file, and Tinos for the wordmark), so no visitor's browser contacts Google (privacy/GDPR, faster first paint). Latin subset only; add a subset file plus its `@font-face` rule if a non-Latin language is ever needed.*
 
 | File | What it does | What it holds |
 |---|---|---|
-| `anton-400.woff2` | Display font for headings, KPIs, pills and the brand mark (Latin subset). | Anton Regular, about 18 KB. Preloaded by `inc/enqueue.php` because the hero title is the largest paint. |
-| `montserrat-400.woff2` | Body text weight. | Montserrat 400, Latin subset. |
-| `montserrat-500.woff2` | Hero subtitle weight. | Montserrat 500, Latin subset. |
-| `montserrat-600.woff2` | Labels weight. | Montserrat 600, Latin subset. |
-| `montserrat-700.woff2` | Buttons and emphasis weight. | Montserrat 700, Latin subset. |
-| `montserrat-800.woff2` | Strong labels and KPIs weight. | Montserrat 800, Latin subset. |
-| `OFL-Anton.txt` | Licence for Anton. | SIL Open Font License 1.1 text; required to ship the font files. |
-| `OFL-Montserrat.txt` | Licence for Montserrat. | SIL Open Font License 1.1 text; required to ship the font files. |
+| `schibsted-grotesk-wght.woff2` | The one font of the site: headings, body, buttons and figures (Latin subset, every weight from 400 to 900). | Schibsted Grotesk variable font, about 46 KB. Preloaded by `inc/enqueue.php` because the hero title is the largest paint. Stands in for Founders Grotesk, which is a paid licence. |
+| `tinos-400.woff2` | The serif of the FinanceOS wordmark: a Times-style face at regular weight, used nowhere else. | Tinos regular (Latin subset), about 18 KB. Preloaded by `inc/enqueue.php`; Times New Roman is the fallback. |
+| `OFL-Schibsted-Grotesk.txt` | Licence for Schibsted Grotesk. | SIL Open Font License 1.1 text; required to ship the font file. |
+| `OFL-Tinos.txt` | Licence for Tinos. | SIL Open Font License 1.1 text; required to ship the font file. |
 
 ### `wordpress/wp-content/themes/weam/assets/js`
 
@@ -172,7 +173,9 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 |---|---|---|
 | `calculator.js` | Drives the leakage and hours-saved calculator. | Debounced, cancel-safe GET of the estimate, readable values and screen-reader value text, range and working, scenario kept in the address hash, suggested button highlight, ?locations= on both buttons, calc_used event, lazy first request, weam:calc-input for the tier switcher. |
 | `forms.js` | Runs the lead forms in the browser. | Validation mirroring the service, per-field errors, summary, success panel, prefill, UTM and CTA origin, double-submit guard, form_* events. |
-| `hero.js` | Runs the Hero v2 sequence once per page load. | Stage state machine (a..e), scale and rain height, two polite screen-reader announcements, focus hand-over to the first CTA, the connect-click event; no replay. |
+| `hero.js` | Runs the home hero's Connect button: before to after, and back with "See it before". | The state classes on the hero, one press at a time (aria-disabled, so focus is kept), polite screen-reader messages, `weam:connect-click` on every press and `weam:hero-complete` once, and `is-paused` while the hero is off screen or the tab is hidden. With reduced motion the swap is instant. |
+| `motion.js` | Small shared behaviours on every page. | Reveal-once on scroll, count-up of figures, the back-to-top button, the FAQ topic chips. All off for reduced motion. |
+| `deck.js` | Turns the service postcards into the scroll deck. | Only on a tall, wide screen with motion allowed: works out which card is in front from the scroll position, writes `data-pos` on each card, numbered jump buttons, `tabindex` -1 on links in cards behind. Cards behind the front one show only their outline. Otherwise the cards stay a plain stack. |
 | `integrations.js` | Lets visitors narrow the connector wall by category. | Shows the category buttons and hides/shows the server-written cards; announces the number shown; makes no request. |
 | `tracking.js` | Sends lightweight funnel events to the lead service (/api/v1/leads/events), never blocking or breaking the page, and only after the visitor has accepted usage counts. | Nothing runs, is stored or is sent until window.weamConsent says "granted" (consent.js, Task 10.4); if that script is missing the answer is "no". Then: an anonymous per-tab session id (sessionStorage, random, not an identity), a sendBeacon wrapper, and automatic events: hero_view (hero at least half visible, once), connect_click, hero_complete, cta_click on any [data-cta], lead_submitted (sent by forms.js). Funnel: hero_view -> connect_click -> hero_complete -> cta_click -> lead_submitted. It also remembers, for the session only, the campaign tags (utm_*) of the landing page and which button was clicked, so the lead form can say where a request came from. Declining (or withdrawing) stops all of it and clears those keys. |
 | `tiers.js` | Makes the 100-or-fewer / over-100 switcher a proper tabs widget. | Arrow/Home/End keys, roving tabindex, starting tab from ?size=, and following the calculator's locations slider until the visitor chooses. |
@@ -197,9 +200,9 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 
 | File | What it does | What it holds |
 |---|---|---|
-| `content-data.php` | Supplies home-page copy: from wp-admin posts when present, from built-in arrays otherwise. | weam_command_cards(), weam_faq(), defaults, leak stats, trust pillars, and the idempotent weam_seed_content(). |
+| `content-data.php` | Supplies home-page copy: from wp-admin posts when present, from built-in arrays otherwise. | weam_command_cards() (the three lead services first, from weam_lead_services()), weam_faq(), defaults, leak stats, trust pillars, and the idempotent weam_seed_content(). |
 | `enqueue.php` | Registers and loads theme stylesheets, scripts and fonts, and passes runtime config (API base, logo base and the list of logo files that exist) to JavaScript. | removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Anton file used by the hero title, per-page JS, and the page config as a JSON data block (#weam-config, read by config.js into window.WEAM). Also drops WordPress's own inline styles and speculation rules, which the Content-Security-Policy would block. |
-| `hero-data.php` | Holds the data that drives the Hero v2 scene so the template stays small and the layout is editable in one place. | 24 tool tiles (position, size, rotation, merge target, delays), 36 falling bills, 7 landed bills and the 10 signal pills, copied from the approved canvas board. |
+| `hero-data.php` | Holds the data behind the home hero. | `weam_hero_sources()` (seven tools with their scattered starting places on the stage) and `weam_hero_rows()` (three demo units; Unit 41 carries the gap from `weam_demo_match()`). |
 | `logo-helper.php` | Finds which logo files really exist so templates show a logo only when the file is there. | weam_scan_logos (pure, svg then png then webp), weam_logo_map (one scan per request), weam_logo_url. |
 | `template-tags.php` | Template helpers for CTAs and links. | weam_cta_url(), weam_cta(), weam_ctas(), weam_booking_url(). |
 | `catalogue.php` | Gives templates the connector catalogue from the integrations service without making a page depend on that service. | weam_catalogue() (5-minute cache, last good copy, 30 s back-off), the honest count line, connector page link rule, 404 rule for pages that are not live and verified. |
@@ -216,33 +219,38 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `template-integrations.php` | Page template for /integrations/: the full connector wall with category filters. | Breadcrumb, the one h1 and an intro (weam_page_data), the wall container used by integrations.js, and a closing CTA pair. |
 | `template-pilot.php` | Page template for /request-a-pilot/: pilot scope, what we need, timeline, then the pilot lead form. | Headline and text from weam_page_data('request-a-pilot') (no duration or price is promised) and get_template_part for template-parts/form-lead.php with kind=pilot. |
 | `template-style-guide.php` | Draft page that renders every component once, on every surface band. | Type, colour, buttons on five bands, pills, stats, switch, panels, cards, wall, steps, calculator output, FAQ, form fields. Noindex. |
-| `template-solutions.php` | Page template for /solutions/: who Weam is for at each scale (100 locations or fewer vs over 100). | A heading band, the two-tier switcher (default chosen by ?size=small/large), the side-by-side comparison table from weam_page_data('solutions'), and a closing CTA pair. Linked from the header, the footer and the home page's two-ways-in section. |
-| `template-platform.php` | Page template for /platform/: the six command cards linking to their pages. | The shared card section, a lead-in and the closing calls to action. |
+| `template-solutions.php` | Page template for /solutions/ (Plans by size): the two plan cards side by side, up to 100 locations and over 100 locations. | A heading band and two separate cards that each link to their own plan page. No table and no tabs; the card that fits `?size=` is marked. |
+| `template-audience.php` | Page template for the two plan pages (`/solutions/up-to-100-locations/` and `/solutions/over-100-locations/`): one funnel per size. | A hook band, an image space, the problem, what you get, how it starts, what is included, questions at that size, and a closing call to action. Words come from `weam_page_data()`. |
+| `template-platform.php` | Page template for /platform/ (Services): the services (three leads first) linking to their pages or to Book a call, plus the 300+ other capabilities. | The shared card section, a lead-in and the closing calls to action. |
 
 ### `wordpress/wp-content/themes/weam/template-parts`
 
-*Reusable template parts: the hero and each home section.*
+*Reusable template parts: the hero, each home section, the footer band and the image-space drawings.*
 
 | File | What it does | What it holds |
 |---|---|---|
 | `form-lead.php` | Shared lead form: fields, privacy line, what happens next, thank-you panel. | Labelled fields each with an error line, honeypot, consent, summary and done panels. |
-| `hero-connect.php` | Prints the Hero v2 scene, title, counter, announcer and the two CTAs. | Markup only. The illustration is aria-hidden; the counter is visual only; one polite status region speaks. |
+| `slot-art.php` | Draws the picture in an image space until a real file is supplied. | Two inline SVG drawings (many locations on one screen, one owner and one screen) in the site's colours, with a text label and no claim. A real file always wins. |
+| `hero-connect.php` | Prints the home hero: the before (the floating tool logos and the pain headline), the Connect button, and the after (the royalty-match statement). | Markup only: two headlines that swap, a real table with a caption, an aria-hidden sun, one polite live region, and a noscript stylesheet for visitors without script. No picture. |
+| `footer-trend.php` | The big band at the top of the footer: a headline, the two calls to action and a chart card with rising bars and a climbing line. | One inline SVG built from a list of bar heights, drawn in when it scrolls into view; the sentence "Illustration only. Not customer data." |
 | `section-calculator.php` | Home section 6: the interactive leakage and hours-saved calculator. | Four labelled sliders with scales, the result panel with the default numbers already written in, range, 'How this is calculated' disclosure, both calls to action. |
-| `section-command-cards.php` | Home section 4: the six command cards. | Loops weam_command_cards(); KPI, capabilities, optional product link, and the demo-data footnote. |
+| `section-command-cards.php` | Home section 4 and the /platform/ page: the services as a deck of big postcards (three yellow leads first, the rest white) plus the catalogue card. | Loops weam_command_cards(); a numbered circle, the one big line, capabilities on ruled lines, and the demo-data footnote (also that 90 days is a target). |
 | `section-faq.php` | Home section 9: the FAQ, also emitted as FAQPage JSON-LD for search and AI answer engines. | Accordion built from weam_faq() and a matching JSON-LD script tag. |
 | `section-final-cta.php` | Home section 10: the closing banner with the two paths (fastest proof, custom walkthrough). | Headline and the two CTAs. |
-| `section-integrations-wall.php` | Home section 5 and the /integrations/ page: the connector wall, written into the page on the server. | Honest count line, category buttons, one card per connector with its label, links only for live connectors that have a page, a message when the catalogue is unreadable. |
-| `section-leak-strip.php` | Home section 2: the numeric pain strip (loss-aversion hook) in three stat cards. | Reads weam_leak_stats() and prints the cards with their footnotes. |
+| `section-integrations-wall.php` | The /integrations/ page only: the connector wall, written into the page on the server. | Honest count line, category buttons, one card per connector with its label, links only for live connectors that have a page. |
+| `section-leak-strip.php` | Home section 3: what the gap costs, as three figures on an ink band. | Figures from `weam_leak_stats()` in a divided row; dollar amounts count up once. The demo match itself is in the hero. |
+| `section-paths.php` | Home section 2: the two plan cards, one for up to 100 locations and one for over 100, right under the hero. | Two separate cards (the second ink), each with one link to its own plan page; `tiers.js` marks the one that fits the visitor's size. |
+| `section-how.php` | Home section 4: how it works in three steps, stacked vertically, each beside a drawn computer screen. | Steps from `weam_how_steps()` and `step-screen.php`; one row per step, the screen alternating sides. No image file to supply. |
+| `step-screen.php` | Draws the computer screen beside each of the three steps (connect, match, assign). | One inline SVG per kind with short words and shapes only (no number, no claim); bars and timelines grow once when first seen (CSS in `sections.css`). |
 | `section-pilot-path.php` | Home section 7: the four-step pilot timeline that makes the second CTA feel low-risk. | Four step cards. Durations are placeholders to confirm (see docs/CLAIMS_REGISTER.md). |
 | `section-trust.php` | Home section 8: objection killers, three trust pillars about AI guardrails and audit readiness. | Reads weam_trust_pillars(). |
-| `section-two-tiers.php` | Home section 3 and the /solutions/ body: the two-tier switcher. | Two tabs and two panels with ARIA wiring; behaviour in tiers.js, no inline script. |
 | `section-assistant.php` | The Ask Weam widget markup inside the AI CFO product page while Settings > Weam switches it on. | Heading, the demo-data label, six suggested questions, conversation log, form. |
 
 ### `wordpress/wp-content/themes/weam/assets/img`
 
 | File | What it does | What it holds |
 |---|---|---|
-| `favicon.svg` | The site icon (a butter W on coral), linked from every page head. | A 32 by 32 SVG with no script. |
+| `favicon.svg` | The site icon (an ink W on yellow), linked from every page head. | A 32 by 32 SVG with no script. |
 
 ## services
 
@@ -588,6 +596,8 @@ Every folder and file, what it **does** and what it **holds**. Code files also c
 | `test_logos.py` | Tests the logo pipeline: permission register, SVG safety, theme sync, name consistency, PHP lookup, footer line, live fallbacks. | Audit-script unit tests on throw-away folders, repository guards, PHP CLI test, live SVG sandbox and text-fallback checks. |
 | `test_components.py` | Tests the component pass: contrast table, button states, focus and hover, keyboard order, style guide, live three-width audits. | Token contrast maths, focus/skip-link/tab-order rules, style-guide coverage of every component class, Chrome audits for overflow, contrast, tap targets, hover. |
 | `test_hero.py` | Tests the Hero v2 section: scene data, five-stage timings, no replay, reduced motion, screen-reader and keyboard behaviour, phone layout, funnel events. | Static scene/markup checks, tracking.js under Node, live Chrome runs at 1440/390/320, an end-to-end hero to lead funnel read back through the service. |
+| `test_redesign.py` | Tests the weam|FinanceOS redesign: no dash characters, the brand lockup, service wording, no old palette or fonts, Home card first in the Sections navigator, the back-to-top link, both plan pages as funnels, no team section, every image space listed in the brief, and a CSS rule for every class a template prints. | Offline checks that read the theme files and run PHP for the data, so they run on CI too. |
+| `test_redesign_cards_footer.py` | Guards the third redesign round: three lead services first, huge postcards with empty outlines behind them, no word highlighting, the footer band with its rising chart, and the drawings in the image spaces. | Offline checks that run PHP to print the partials and read CSS and JS as text, so they run on CI too. |
 | `test_content.py` | Tests the home content layer: forbidden claims, buzzwords, register vs copy numbers, calculator vs headline, tabs, FAQ JSON-LD, wp-admin editing with fallbacks, link crawler. | Static scans, check_claims tests, live Chrome tab tests, WP-CLI edit-and-revert tests, internal-link and anchor crawl, legacy redirects. |
 | `test_forms.py` | QA for the two lead forms: markup, accessibility, errors, success, prefill, campaign tags, signed route, 10-second email path, abuse limits. | Static checks, PHP-vs-Python HMAC test, live API tests on own loopback addresses, live Chrome tests, 50-post burst. |
 | `test_calculator_ui.py` | QA for the calculator page: caching at the gateway, live browser journeys, failures, shared links, accessibility. | Static checks, gateway cache tests, 20 Chrome journeys at four widths. |

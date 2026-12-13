@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/Ansh-DSML/Weam-Finance-System/actions/workflows/ci.yml/badge.svg)](https://github.com/Ansh-DSML/Weam-Finance-System/actions/workflows/ci.yml)
 
-The marketing site and product-demo backend for **Weam**: automated royalty reconciliation, live collection and finance tooling for multi-location and franchise brands.
+The website and demo backend for **weam|FinanceOS**, the finance service from weam.ai: royalty reconciliation, collections and finance operations for multi-location and franchise brands. It is a service site, so the pages say "we" and "services".
 
-A visitor lands on an animated hero, tries a leakage calculator, plays with a royalty-reconciliation sandbox, asks a guarded demo assistant a question, and ends on one of **two calls to action only**: *Book a call* or *Request a pilot*. Every lead is stored first, then routed to the right person.
+A visitor lands on a hero that shows a royalty mismatch being found, tries a leakage calculator, plays with a royalty-reconciliation sandbox, asks a guarded demo assistant a question, and ends on one of **two calls to action only**: *Book a call* or *Request a pilot*. Every lead is stored first, then routed to the right person.
 
 * **Front end:** WordPress with a custom theme (`weam`), a plugin (`weam-core`) and a hardening mu-plugin. WordPress owns pages, copy, SEO and menus, nothing else.
 * **Back end:** six small Python (FastAPI) services behind one nginx gateway on **one origin**: `/` is WordPress, `/api/v1/<service>/` is a service. No CORS, one TLS certificate.
+* **Design:** white and yellow as the main colours, red and the light blue as the secondary ones, the owner's six colours (page white `#F9FBFC`, yellow `#FFC90C`, light yellow `#FEDE65`, light blue `#B9E0FA`, dark brown `#362C14` for text and dark bands, red `#E86741`) with no purple, black or navy, one grotesque typeface (Schibsted Grotesk, a free stand-in for the paid Founders Grotesk), a flat five-link menu, decorated links, and calm motion that only moves opacity and transform. The tokens, contrast table, hero concept, funnel order and motion rules are in [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md); the pictures still to be added are in [`docs/IMAGE_SLOTS.md`](docs/IMAGE_SLOTS.md).
 * **Built to be believed:** nothing on the site claims a certification, a number or a live connector that is not evidenced. A claims register and a launch gate enforce that (see [Honesty rules](#honesty-rules)).
 
 ---
@@ -147,43 +148,29 @@ Signed-in editors, `wp-admin` and WordPress's own query parameters bypass the ca
 
 ### 3.2 The hero (pure front end, no network call)
 
-`hero.js` runs a five-stage machine once per page load. There is deliberately no replay: a browser refresh is the only reset. It honours `prefers-reduced-motion` and announces progress to screen readers through one live region.
+The hero is a **before and an after** that the visitor starts. Before: no picture, only seven tool logos floating on the yellow field (each drifting on its own slow path, and paused whenever the hero is off screen), and the headline "Seven tools. No two numbers agree." Press **Connect your tools** and the logos shake and fly to the middle of the stage, the royalty **statement** opens from that point like a lens and builds (three systems that should agree, and the one unit where they do not). Everything on the statement is made-up demo data and labelled so. The calls to action are on screen from the first paint in both states. The sequence is pure CSS (about 4.4 seconds from the press, only for visitors who have not asked for reduced motion); `hero.js` only swaps state classes, announces the result to screen readers and fires two events.
 
 ```text
-┌──────────────────────────────────────────┐
-│ Stage 0 - page load                      │
-│ 24 tool tiles drop in and float          │
-│ the screen is dark                       │
-└─────────────────────┬────────────────────┘
-                      │ click (0 ms)
-                      v
-┌──────────────────────────────────────────┐
-│ Stage 1                                  │
-│ tiles shake                              │
-│ the button reads "Connecting"            │
-└─────────────────────┬────────────────────┘
-                      │ after 900 ms
-                      v
-┌──────────────────────────────────────────┐
-│ Stage 2                                  │
-│ tiles fly behind the screen              │
-│ the counter ticks up to 24               │
-└─────────────────────┬────────────────────┘
-                      │ after 1800 ms
-                      v
-┌──────────────────────────────────────────┐
-│ Stage 3                                  │
-│ the dashboard lights up                  │
-│ dollar bills shower once                 │
-└─────────────────────┬────────────────────┘
-                      │ after 2700 ms
-                      v
-┌──────────────────────────────────────────┐
-│ Stage 4                                  │
-│ signal pills pop in                      │
-│ the two CTAs replace the button          │
-└──────────────────────────────────────────┘
+first paint            BEFORE: seven logos floating on the yellow, pain headline, both CTAs, Connect button
+        |
+        |  visitor presses Connect                        (weam:connect-click)
+        v
+0.0 - 0.5 s            logos shake and ring in brown
+        |
+        v
+0.6 - 1.8 s            logos fly to the middle of the stage together and fade into it
+        |
+        v
+1.0 - 2.4 s            old headline lifts away, new headline rises; the statement opens from the middle like a lens
+        |
+        v
+1.5 - 4.4 s            AFTER: three rows rise in (Unit 12, Unit 41, Unit 77), a scan line passes, Unit 41 turns red:
+                       reported 184,200 against recorded and deposited 196,850; flag bar: 12,650 unreported, 759 owed, sent to its owner
+        |
+        v
+weam:hero-complete     fires once (at once under reduced motion); the button now reads "See it before" and plays the way back
 ```
+
 
 ### 3.3 Consent first, then analytics
 
@@ -542,7 +529,7 @@ $env:GATEWAY_URL = "http://localhost:8080"            # with the stack up: also 
 |---|---|---|
 | Unit and API | `services/*/tests` | per service, including property tests over hundreds of calculator inputs and a 166-test assistant guardrail suite |
 | Guards | `tests/qa` (offline) | file headers, FILE_GUIDE and ENV docs in step, forbidden claims, secrets, input bounds, CSP rules, migrations drift |
-| Live browser | `tests/qa` (need `GATEWAY_URL`) | a real headless Chrome or Edge through the DevTools protocol: hero timings, keyboard use, four viewport widths, contrast, tap targets, offline behaviour, consent in four regions |
+| Live browser | `tests/qa` (need `GATEWAY_URL`) | a real headless Chrome or Edge through the DevTools protocol: hero behaviour, keyboard use, four viewport widths, contrast, tap targets, offline behaviour, consent in four regions |
 | Live API and smoke | `tests/e2e` | the stack end to end, including lead to mail in seconds |
 | Audits | `scripts/` | `seo_audit.py`, `assistant_eval.py`, `check_claims.py --launch`, `scan_secrets.py`, `catalogue_report.py --check` |
 | Load | `scripts/loadtest.py` | journeys for pages, calculator, catalogue, events, leads, sandbox, assistant |
@@ -622,7 +609,7 @@ The plan is in [docs/EXECUTION_PLAN.md](docs/EXECUTION_PLAN.md); the running log
 | [LEAD_PIPELINE.md](docs/LEAD_PIPELINE.md) | From the button to the team's inbox, states and operations |
 | [CALCULATOR_ASSUMPTIONS.md](docs/CALCULATOR_ASSUMPTIONS.md) | The formula, the range decision, the sign-off table |
 | [INTEGRATION_STATUS.md](docs/INTEGRATION_STATUS.md) | Generated truth about every connector |
-| [HERO_V2_SPEC.md](docs/HERO_V2_SPEC.md) | The landing hero, stage by stage |
+| [HERO_V2_SPEC.md](docs/HERO_V2_SPEC.md) | The landing hero: before, Connect, after, and the sequence |
 | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Colours with contrast ratios, type, components |
 | [CONVERSION_STRATEGY.md](docs/CONVERSION_STRATEGY.md) | Funnel and page structure |
 | [PAGE_BRIEFS.md](docs/PAGE_BRIEFS.md) | One brief per page: job, reader, what it may and must not say |

@@ -1,50 +1,140 @@
-# Design system (Hero v2)
+# Design system (weam|FinanceOS)
+
+The site is a service website for weam.ai, for finance leaders at multi-location brands. It should read like a well-run finance desk: calm, exact, quick to scan, with one memorable moment (the hero) and a quiet page around it.
 
 ## Colour
 
+The owner chose six colours and the site uses exactly those, with tints and shades made from them:
+
+`#F9FBFC` (page white), `#FFC90C` (yellow), `#FEDE65` (light yellow), `#B9E0FA` (light blue), `#362C14` (dark brown) and `#E86741` (red).
+
+White and yellow are the main colours. Red and the light blue are the secondary colours. The dark is the owner's **brown**, never black and never navy; it carries the text and the dark bands. Everything else is a tone derived from these six so the page stays coherent.
+
+| Name | Hex | Role |
+|---|---|---|
+| Yellow | `#FFC90C` | the action colour and the big surfaces: the hero, the closing band, the three lead postcards, the footer chart card |
+| White | `#F9FBFC` and `#FFFFFF` | the page is `#F9FBFC`; cards and inputs are pure white so they read as raised |
+| Red | `#E86741` | the thing that needs attention, as a dot, a bar or a border: a royalty gap, an open exception, an error. Never decoration, and never the colour of words (only 3.1:1 on white) |
+| Light blue | `#B9E0FA` | the accent: timeline bars, a label pill, the catalogue postcard edge. Large washes use a paler tint of it (`#EEF7FD`) |
+| Brown | `#362C14` | text on light, the dark bands |
+
+**Nothing is purple, black or navy.** A test (`test_the_palette_is_the_owners_six_colours_and_nothing_purple_black_or_navy`) asserts the six hexes, keeps every dark token a brown, keeps yellow, red and blue inside their hue ranges, and fails if any colour in any stylesheet lands between 255 and 345 degrees of hue or if a stylesheet names navy or uses black. (The owner's weam logo has a purple dot and black lettering. It is the owner's brand asset, shown exactly as supplied and never recoloured.)
+
+Token table (every hex below is read back from `tokens.css` by `test_the_design_doc_tokens_match_tokens_css`, so this table cannot drift):
+
 | Token | Hex | Use | Contrast note |
 |---|---|---|---|
-| `--coral` | `#EE3D50` | hero and accent bands | white 3.9:1 and butter 3.3:1: large or bold text only. Wine on coral is 4.7:1 for small text |
-| `--coral-deep` | `#C21F37` | text on butter and white buttons | 5.0:1 on butter, 5.9:1 on white |
-| `--coral-mid` | `#C92A40` | secondary pill | white text 5.4:1 |
-| `--butter` | `#F8EDA0` | primary button, headings on coral, desk | wine on butter 15.3:1 |
-| `--white` | `#FFFFFF` | cards, monitor frame | |
-| `--wine` | `#2A0A12` | body text, screen | |
-| `--blush` | `#FFE9EB` | soft section background | |
-| `--flag` | `#FF9FAB` | exception highlight on the dark screen only | wine on flag 9.4:1 |
-| `--butter-light` | `#FFF6BF` | hover fill of the book button | coral-deep on it 5.5:1 or better |
-| `--coral-dark` | `#A3162D` | hover fill of the book button on light surfaces | white on it 7:1 or better |
-| `--wine-soft` | `#4A1624` | hover fill of the pilot button on light surfaces | butter on it 13:1 or better |
+| `--yellow` | `#FFC90C` | button fill, hero, closing band, lead postcards, chart card | brown on it 8.9:1 |
+| `--paper` | `#F9FBFC` | page background, text on dark | on brown 13.3:1 |
+| `--white` | `#FFFFFF` | cards, inputs, text on the deep red | on the deep red 5.8:1 |
+| `--red` | `#E86741` | a dot, a bar or a border for a gap, an alert, an error | 3.1:1 on the page, 3.3:1 on white (fine for shapes, not for words) |
+| `--red-deep` | `#B8381A` | red as words, and the fill that carries white words | 5.6:1 on the page, 5.8:1 on white, white on it 5.8:1 |
+| `--blue` | `#B9E0FA` | the light blue accent: timeline bars, label pills | brown on it 9.9:1 |
+| `--sky` | `#EEF7FD` | the very light blue wash: tint band, screen panels, catalogue card | brown on it 12.7:1 |
+| `--ink` | `#362C14` | text on light, the dark bands (a dark brown) | 13.3:1 on the page, 13.8:1 on white |
+| `--ink-deep` | `#271F0E` | footer, the deepest band | page white on it 15.7:1, yellow on it 10.6:1 |
+| `--ink-2` | `#463A1E` | raised panel on a brown band | |
+| `--ink-3` | `#5B4C2A` | hairline on a brown band | |
+| `--gray` | `#E3E8EB` | hairlines, borders | |
+| `--yellow-hover` | `#FEDE65` | hover of the yellow fill (the owner's light yellow) | brown on it 10.4:1 |
+| `--gold-deep` | `#7A5900` | yellow as text on a light surface | 6.2:1 on the page, 6.5:1 on white |
+| `--yellow-tint` | `#FFF4C9` | soft wash behind a hovered row | brown on it 12.5:1 |
+| `--mist` | `#EEF3F6` | a band one step darker than the page | brown on it 12.3:1 |
+| `--card` | `#FFFFFF` | a panel one step lighter than the page | brown on it 13.8:1 |
+| `--muted` | `#6B5E43` | secondary text on light | 6.1:1 on the page, 6.4:1 on a card |
+| `--muted-dark` | `#E8DFC8` | secondary text on brown | 10.4:1 on brown, 12.3:1 on deep |
+| `--red-tint` | `#FDECE6` | a gap row, an error box | deep red on it 5.1:1 |
 
-All ratios above are asserted by `tests/qa/test_components.py` from the real token values, so this table cannot drift. Real pages are audited in Chrome at 1440, 768 and 390 px: every text node must meet WCAG AA against the colour actually behind it (4.5:1, or 3:1 for text of 24 px, or 18.66 px bold and larger).
+Rules for yellow: it is a fill or a rule. As small text it is allowed only on brown; on a light surface the text colour is `--gold-deep`. The call to action is the yellow fill with brown text on every surface; on a yellow surface (the hero, the closing band) it flips to a brown fill with a light label so it still stands out. Red is used for exactly one idea, "money is missing here", so the eye learns to go to it. Where red must be read as words, or must carry white words, it is the deeper red.
+
+Every ratio is asserted by `tests/qa/test_components.py` from the real token values (about 70 button, link and state pairs, all 4.5:1 or better, and the plain red held to 3:1 as a shape).
 
 ## Type
 
-* **Anton** (display): headings, wordmark, pills, big numbers. Always uppercase, `letter-spacing:.01em` (headings) or `.04em` (pills).
-* **Montserrat** 500-800 (body): paragraphs, buttons, labels. Body 17 px/1.55.
-* Both are self-hosted as woff2 in `assets/fonts` (Latin subset, `font-display: swap`); no request goes to Google. Anton has one weight: never bold it.
+One family for the site, and one serif for the wordmark alone. The owner picked **Founders Grotesk** (Klim Type Foundry), a Swiss-style grotesque. It is a paid licence, so it is not in this repository. The site ships **Schibsted Grotesk**, a free grotesque under the SIL Open Font License, as a stand-in:
 
-## Shape and depth
+* `--font: 'Founders Grotesk','Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif`.
+* To switch: buy the licence for web use, put the woff2 in `assets/fonts`, add an `@font-face` for `Founders Grotesk` at the top of `tokens.css`, and it takes over from the first name in the stack. Nothing else changes. A test stops anyone declaring the face without the file.
+* One variable file (`schibsted-grotesk-wght.woff2`, about 46 KB, Latin subset, `font-display: swap`) covers weights 400 to 900 and is preloaded. No request goes to Google.
+* Body is 17 px on a 1.55 line. Headings are weight 700 with tight tracking. Figures use tabular numbers so columns line up. No italic, no monospace, no all-caps labels.
 
-Pill buttons (`999px`), cards 20 px, tiles 18 px, soft red-tinted shadows (`rgba(110,8,28,.28)`), no hard borders except the outline button and pills.
+### The wordmark
+
+`weam|FinanceOS` is set as the owner's **weam logo** (`logos/company/weam.avif`, served as it is, black with a purple dot, never recoloured), a thin gray hairline, and **FinanceOS in Tinos regular** (`--font-serif`, a Times-style face, weight 400, about 18 KB, `OFL-Tinos.txt` ships with it; Times New Roman is the fallback). The owner asked for a proper Times-like serif and no heavy bold, so the wordmark is never bold and the serif is used nowhere else (a test checks both). If the logo file is missing the plain word "weam" in the sans takes its place. The logo is black and is meant for light surfaces: in the dark footer it sits on a small eggshell plate. The purple dot belongs to the owner's own logo; the site palette itself stays purple-free.
+
+## Space, shape and depth
+
+* A 4 px scale (`--s1` to `--s10`). Bands pad 64 px on a phone and grow to 120 px.
+* Soft corners: 6 px on chips, 12 px on buttons and fields, 22 px on cards and the big yellow panels. Depth comes from a 1 px gray ring or one soft card shadow (`--shadow-card`) under the front card only. No glass, no gradient text, no side stripes except the open FAQ row.
+* Buttons are 48 px high; other targets are 44 px or more (tested).
+* Ruled lists and divided rows are used instead of rows of identical rounded cards.
+
+## Links
+
+Links are decorated, not bare blue text:
+
+* Body links have a yellow underline that thickens on hover and gains a yellow-tint background.
+* `.go` is the link for a next step: bold, a yellow bar that grows under the text, and a CSS chevron (the font has no arrow glyph).
+* Navigation links have a yellow bar that grows on hover and stays on for the current page.
+
+## Navigation (flat on purpose)
+
+Primary menu, five links, one level: **Up to 100 locations**, **Over 100 locations**, **Services**, **Integrations**, **Security**. No dropdown, no "plans by size" hub in between. The header shows one button, Book a call, below 1360 px (Request a pilot stays in the phone menu and on every page body). The `/solutions/` hub still exists as a URL but is not in the menu. Each plan card on the home page has one link, straight to its plan page.
+
+Each plan page is six bands: hook, the problem beside what you get, three steps, a two-column checklist, questions, and a close. Nothing nests below that.
 
 ## Components
 
-* **Surface rule (automatic):** CTAs pick their colours from the surface they sit on. Inside a white, blush or butter band, a panel, card, step or stat they use the *light* colours; elsewhere (coral, wine, header) the *dark-surface* colours. Nobody adds a helper class.
-* **Nav links:** white on coral is only 3.9:1, so they are 19 px bold (large text). Do not shrink them.
-* **Focus:** every interactive element shows a 3 px ring, wine on light and coral, butter on wine and in the footer. The first tab stop on every page is the skip-to-content link. Tab order equals visual order (no CSS `order`, no positive `tabindex`).
-* **Hover:** buttons lift 2 px and use the hover tokens above; the switch and wall pills fill blush; FAQ questions turn coral-deep; linked cards (`.card--link`) lift 3 px. No hover state may lower contrast below AA.
-* **Tap targets:** at least 44 px high on buttons, switch, pills, form fields, FAQ rows and card links.
-* **Style guide:** `/style-guide/` (draft, noindex, editors only) renders every component on every surface band. A test fails if a component class exists in the stylesheets but has no specimen there.
-* **Buttons:** only two meanings. `Book a call` = butter on coral / coral on light. `Request a pilot` = white on coral / wine on light. Outline style exists only in the header (on dark surfaces it switches to butter ink automatically).
-* **Pills:** `butter`, `outline`, `white`, `mid`, `wine` (see `hero.css`). Anton 20 px.
-* **Cards:** white, 20 px radius, red shadow, Anton kicker numbers in coral.
-* **Section bands:** alternate `white`, `blush`, `butter`, `coral`, `wine`. Never two coral bands in a row.
+* **Surface rule (automatic):** a button picks its colours from the surface it sits on. Only two meanings, never a third call to action.
+* **Plan cards:** two separate cards directly under the hero. Never a table, never tabs. The one that fits `?size=` or the calculator is marked.
+* **Sections navigator:** the cards above the footer. The **Home** card is first, with a thick yellow top rule.
+* **Back to top:** a fixed 48 px yellow square link (`href="#top"`) at the bottom right, lifted clear of the consent banner. It appears after the first screen and works without script.
+* **Image spaces (`.slot`):** a box with a fixed aspect ratio that holds the place of a picture. Until a real file exists it shows a flat drawing in the site's colours (`slot-art.php`: many locations, one owner and one screen). See `docs/IMAGE_SLOTS.md`.
+* **Three moves (`.how`, `.screen`):** the home "How it works" is vertical: three rows, one per step, each beside a computer screen drawn in code (`step-screen.php`: connect, match, assign). The screen swaps sides on every other row. Bars and timelines grow once when first seen; the panel itself does not fade up. Nothing on a screen overlaps (a test measures every label), and none carries a figure or a claim.
+* **Service postcards (`.dcard`, `.deck`):** one big postcard per service, in the owner's order. The first three (`dcard--lead`, yellow) are the lead services: spot royalty gaps live and recover what is owed, churn prediction from operational signals, reviews and sales trend (aiming to catch it 90 days earlier), and time-series revenue forecasting. The others are white and lead with an example figure, and the last card is a light-blue "300+ other capabilities" card. Each has a numbered circle (honest, because the order is real), the title, one big line, and capabilities on ruled lines. No word is highlighted: the owner asked for highlighting done perfectly or not at all, so it is not done. On a wide, tall screen with motion allowed (1000 x 700 px or more), `deck.js` turns the stack into a scroll deck: one huge card in front and the ones behind it as **empty outlines** (no heading, no number, no text) peeking out 16, 30 and 42 px, so it is plain that another card follows. Numbered buttons jump to a card. Everywhere else the postcards simply stack.
+* **Footer band (`.trend-band`):** the first thing in the footer, on an ink band: a big headline, the two calls to action, and a yellow chart card in the style of a dashboard tile (light bars, one white bar for the latest period, a dark line climbing above them, a dark tag). The chart draws in when scrolled to. It is labelled "Illustration only. Not customer data." and carries no number.
+* **Focus:** a 3 px ring, ink on light surfaces (including the yellow ones) and yellow on dark ones.
+* **Style guide:** `/style-guide/` (draft, noindex, editors only) renders every component on every band. A test fails if a component class exists in the stylesheets but has no specimen there.
+
+## The hero (before, Connect, after)
+
+A yellow field with a pale sun rising behind the stage. **Before:** no picture, only the seven tool logos **floating** on the yellow (each on its own slow, different path: they never stop and never move in step), the headline "Seven tools. No two numbers agree." and a **Connect your tools** button. **After** (on press): the logos shake and fly to the middle of the stage together, the printed **statement** opens from that point like a lens, the headline becomes "Stop losing royalty you never see." and the statement, headed DEMO DATA, builds (three systems that should agree, and the one unit where they do not, in red). There is no picture, no map, no link line, no flash and no grid. The two calls to action are on screen in both states and are never behind an animation. **Connect is a demo control, not a third call to action.**
+
+* The sequence is pure CSS, about 4.4 seconds from the press, and exists only inside `prefers-reduced-motion: no-preference`. A visitor who asked for less motion gets the same two states, swapped at once, and logos that sit still. The only thing that repeats is the logos' slow drift (`t-float`, 6 to 10 seconds a loop, at most 20 px); it pauses while the hero is off screen or the tab is hidden, and pressing Connect scales down slightly (`.96`) under the finger.
+* `hero.js` swaps the state, announces the result to screen readers (one polite live region), and dispatches events. `weam:connect-click` fires on every press; `weam:hero-complete` fires once after the first run (or at once under reduced motion). The funnel `hero_view`, `connect_click`, `hero_complete`, `cta_click`, `lead_submit` is described in `docs/ARCHITECTURE.md`.
+* The figures are made up and labelled so. They are rows 35 and 36 of `docs/CLAIMS_REGISTER.md`. Full detail: `docs/HERO_V2_SPEC.md`.
+
+## Funnel (home page order)
+
+1. Hero (before, Connect, after) and the two calls to action.
+2. Two plan cards: pick your size.
+3. What the gap costs: three figures.
+4. How it works in three steps.
+5. The services as a deck of big postcards (three leads first), then a "300+ other capabilities" card.
+6. Calculator: the visitor's own numbers.
+7. The pilot path.
+8. Guardrails.
+9. Questions, in seven groups.
+10. Final call to action, then the footer band with its rising royalty chart.
+
+The owner removed two sections: the "works with the tools you pay for" wall (the connector wall now lives only on `/integrations/`, under the heading "Every connector and where it stands") and the team section (and with it the About page team and its picture). The FAQ answer "Who will we work with?" still describes a senior team; it is claims row 39 and waits for the owner.
 
 ## Motion
 
-Entrance and hero only. No parallax. Everything respects `prefers-reduced-motion`.
+* Only `transform`, `translate`, `rotate`, `opacity`, `clip-path`, `filter` and colour move. Nothing animates layout, no `transition: all`, no bounce. The one thing that repeats is the hero logos' slow drift.
+* The hero is the one orchestrated moment, and it answers the visitor's press of Connect. Elsewhere, motion answers an action (opening a question, hovering a link, scrolling the service deck) or is a single draw-in when a figure is first seen (the footer chart, the three screens beside "Three moves"). Sections do not fade up.
+* Figures count up once.
+* Every animation is removed for visitors who set reduced motion (a global guard in `base.css`, tested).
+* No animation library is loaded.
+
+## Words
+
+* No em dash and no en dash anywhere (a test scans every site file).
+* It is a service, so we say "we", "services" and "weam|FinanceOS".
+* No durations, prices, percentages or "free" in page text. Claims follow `docs/CLAIMS_REGISTER.md`.
+* The catalogue is "300+ other capabilities in our catalogue", a floor, and called a working draft, never "live features".
+* No eyebrow labels above headings, no accenting a single word in a headline, no numbered markers unless the content is a real sequence.
 
 ## Don't
 
-Add a third CTA, recolour third-party logos, use red text on coral, put real customer numbers in demo UI, or show a connector as live before it is.
+Add a third call to action (Connect is a demo control, not one), bold the FinanceOS wordmark, use the serif anywhere else, add purple, recolour third-party logos, put real customer numbers in demo UI, show a connector as live before it is, publish a prospect's name, invent a team member's name or photo, or ship Founders Grotesk without a licence.

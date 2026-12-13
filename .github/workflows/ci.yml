@@ -21,7 +21,7 @@ jobs:
       POSTGRES_TEST_URL: postgresql+psycopg://postgres:ci@localhost:5432/lead_test
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip}
       - uses: shivammathur/setup-php@v2          # the QA tests read the page words through PHP, exactly as WordPress does
         with: {php-version: "8.3"}
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt pip-audit
       - run: pip-audit -r requirements.txt --progress-spinner off
@@ -67,7 +67,7 @@ jobs:
       POSTGRES_TEST_URL: postgresql+psycopg://postgres:ci@localhost:5432/lead_test
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - run: cd services/lead && LEAD_DATABASE_URL="$POSTGRES_TEST_URL" alembic upgrade head

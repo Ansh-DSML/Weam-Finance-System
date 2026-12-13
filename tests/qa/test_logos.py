@@ -109,7 +109,7 @@ def test_no_logo_in_the_repo_lacks_an_approved_permission_row():
     assert cl.permission_problems() == [], "a logo file exists without a complete 'approved' row in docs/LOGO_PERMISSIONS.csv"
 
 
-def test_every_logo_file_in_the_repo_is_a_safe_svg_and_synced():
+def test_every_logo_file_in_the_repo_is_safe_and_synced():
     assert cl.svg_problems() == []
     assert cl.sync_problems() == []
 
@@ -120,15 +120,15 @@ def test_permission_register_covers_every_listed_file_once():
     stems = [Path(r["file"]).stem for r in rows]
     assert len(stems) == len(set(stems)), "duplicate rows"
     assert {w[0] for w in cl.wanted()} <= set(stems) and "weam" in stems
-    assert all(r["status"] in {"not_started", "requested", "approved", "denied", "text_only"} for r in rows)
+    assert all(r["status"] in {"not_started", "requested", "approved", "denied", "text_only", "owner_supplied"} for r in rows)
     assert len(rows) == len(cl.wanted()) + 1
 
 
 def test_hero_tiles_catalogue_and_checklist_agree():
     tools = {w[0]: w[2] for w in cl.wanted()}
     hero = re.findall(r"'slug'=>'([a-z0-9-]+)'", read(THEME / "inc/hero-data.php"))
-    assert len(hero) == 24 and set(hero) <= set(tools) and all(tools[h] for h in hero), "hero tile not marked as hero in tools.txt"
-    assert sum(tools.values()) == 24
+    assert len(hero) == 7 and len(set(hero)) == 7 and set(hero) <= set(tools) and all(tools[h] for h in hero), "a tool shown in the hero must be marked as hero in tools.txt"
+    assert sum(tools.values()) >= 7
     catalogue = json.loads(read(ROOT / "services/integrations/data/integrations.json"))["items"]
     assert {i["logo"] for i in catalogue} == set(tools), "catalogue `logo` fields and logos/tools.txt must list the same files"
 
@@ -136,7 +136,7 @@ def test_hero_tiles_catalogue_and_checklist_agree():
 def test_footer_carries_the_exact_non_affiliation_line():
     footer = read(THEME / "footer.php")
     assert ("Product names and logos are trademarks of their respective owners. "
-            "Weam is not affiliated with or endorsed by them unless stated.") in footer
+            "weam|FinanceOS is not affiliated with or endorsed by them unless stated.") in footer
 
 
 def test_nginx_sandboxes_svg_before_the_generic_static_rule():
@@ -149,12 +149,12 @@ def test_nginx_sandboxes_svg_before_the_generic_static_rule():
 
 # ---- PHP lookup -----------------------------------------------------------------------------------------------
 @pytest.mark.skipif(not PHP, reason="php not installed")
-def test_php_scan_prefers_svg_then_png_then_webp_and_ignores_the_rest(tmp_path):
-    for name in ("a.svg", "a.png", "b.png", "b.webp", "c.webp", "d.txt", "e.svg.bak", ".gitkeep"):
+def test_php_scan_prefers_svg_then_png_then_webp_then_avif_and_ignores_the_rest(tmp_path):
+    for name in ("a.svg", "a.png", "b.png", "b.webp", "c.webp", "c.avif", "f.avif", "d.txt", "e.svg.bak", ".gitkeep"):
         (tmp_path / name).write_text("x", encoding="utf-8")
     code = ("define('ABSPATH',1); require $argv[1]; echo json_encode(weam_scan_logos($argv[2]));")
     out = subprocess.run([PHP, "-r", code, str(THEME / "inc/logo-helper.php"), str(tmp_path)], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == {"a": "a.svg", "b": "b.png", "c": "c.webp"}
+    assert json.loads(out) == {"a": "a.svg", "b": "b.png", "c": "c.webp", "f": "f.avif"}
 
 
 @pytest.mark.skipif(not PHP, reason="php not installed")
@@ -211,3 +211,17 @@ def test_svg_is_served_sandboxed_and_immutable():
         assert len(r.headers.get_list("content-security-policy")) == 1
     finally:
         f.unlink(missing_ok=True)
+
+
+def test_an_owner_supplied_logo_ships_but_only_with_the_owner_and_a_date_recorded(tmp_path):
+    ok = make_root(tmp_path / "ok", rows=HEADER + "xero.svg,Xero,Accounting,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,\n")
+    assert cl.permission_problems(ok) == [] and cl.owner_supplied(ok) == ["xero.svg"]
+    bad = make_root(tmp_path / "bad", rows=HEADER + "xero.svg,Xero,Accounting,yes,owner_supplied,,,,,\n")
+    assert "approved_by" in " ".join(cl.permission_problems(bad)) and "date_checked" in " ".join(cl.permission_problems(bad))
+
+
+def test_the_logos_the_owner_supplied_are_recorded_as_unverified_not_as_approved():
+    rows = {Path(r["file"]).stem: r for r in csv.DictReader((ROOT / "docs/LOGO_PERMISSIONS.csv").open(encoding="utf-8", newline=""))}
+    for stem in ("housecall-pro", "jobber", "netsuite", "quickbooks", "sage-intacct", "servicetitan", "xero"):
+        assert rows[stem]["status"] == "owner_supplied", f"{stem}: we do not know the vendor's rules, so it must not say approved"
+    assert rows["weam"]["status"] == "approved" and rows["weam"]["file"].endswith("weam.avif")

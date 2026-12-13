@@ -8,20 +8,20 @@ fieldedge.svg,FieldEdge,Field service and home care,yes,not_started,,,,,
 franconnect.svg,FranConnect,Franchise and CRM,yes,not_started,,,,,
 google-ads.svg,Google Ads,Ads and reviews,yes,not_started,,,,,
 gusto.svg,Gusto,Payroll and HR,yes,not_started,,,,,
-housecall-pro.svg,Housecall Pro,Field service and home care,yes,not_started,,,,,
+housecall-pro.png,Housecall Pro,Field service and home care,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
 hubspot.svg,HubSpot,Franchise and CRM,yes,not_started,,,,,
-jobber.svg,Jobber,Field service and home care,yes,not_started,,,,,
-netsuite.svg,NetSuite,Accounting and ERP,yes,not_started,,,,,
+jobber.png,Jobber,Field service and home care,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
+netsuite.png,NetSuite,Accounting and ERP,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
 paychex.svg,Paychex,Payroll and HR,yes,not_started,,,,,
 podium.svg,Podium,Ads and reviews,yes,not_started,,,,,
 power-bi.svg,Power BI,BI and data,yes,not_started,,,,,
-quickbooks.svg,QuickBooks (Online + Desktop),Accounting and ERP,yes,not_started,,,,,
-sage-intacct.svg,Sage Intacct,Accounting and ERP,yes,not_started,,,,,
+quickbooks.png,QuickBooks (Online + Desktop),Accounting and ERP,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
+sage-intacct.png,Sage Intacct,Accounting and ERP,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
 salesforce.svg,Salesforce,Franchise and CRM,yes,not_started,,,,,
-servicetitan.svg,ServiceTitan,Field service and home care,yes,not_started,,,,,
+servicetitan.png,ServiceTitan,Field service and home care,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
 slack.svg,Slack,Comms and documents,yes,not_started,,,,,
 stripe.svg,Stripe,Payments and banking,yes,not_started,,,,,
-xero.svg,Xero,Accounting and ERP,yes,not_started,,,,,
+xero.png,Xero,Accounting and ERP,yes,owner_supplied,,owner supplied the file,2026-12-13,owner,Supplied by the owner as a press or app-store image and trimmed to the mark. Vendor brand rules not reviewed. Replace with the official brand-kit SVG when you have it.
 zapier.svg,Zapier,Comms and documents,yes,not_started,,,,,
 bank-feeds.svg,Bank feeds,Payments and banking,no,not_started,,,,,
 dayforce.svg,Dayforce,Payroll and HR,no,not_started,,,,,
@@ -32,4 +32,4 @@ tableau.svg,Tableau,BI and data,no,not_started,,,,,
 ukg.svg,UKG,Payroll and HR,no,not_started,,,,,
 wellsky.svg,WellSky,Field service and home care,no,not_started,,,,,
 zoho.svg,Zoho,Franchise and CRM,no,not_started,,,,,
-../company/weam.svg,Weam (own logo),company,no,not_started,,own brand: supply the master file,,,Header falls back to the word 'weam' until this exists
+../company/weam.avif,Weam (own logo),company,no,approved,owner's own logo (logos/company),own brand,2026-12-13,owner,Black wordmark with a purple dot on a transparent background: for light surfaces only. Header uses it; dark surfaces use text.

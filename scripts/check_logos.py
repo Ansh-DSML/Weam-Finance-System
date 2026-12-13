@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXTS = ("svg", "png", "webp")
+EXTS = ("svg", "png", "webp", "avif")
+OWNER_SUPPLIED = "owner_supplied"      # the owner put the file in on their own decision; vendor permission was NOT verified. It may ship, and it is reported as such.
+REQUIRED_WHEN_OWNER_SUPPLIED = ("date_checked", "approved_by")
 THEME_LOGOS = Path("wordpress/wp-content/themes/weam/assets/logos")
 PERMISSIONS = Path("docs/LOGO_PERMISSIONS.csv")
 REQUIRED_WHEN_APPROVED = ("source_url", "licence_or_rule", "date_checked", "approved_by")
@@ -73,6 +75,10 @@ def permission_problems(root: Path = ROOT) -> list[str]:
         row = rows.get(f.stem)
         if row is None:
             problems.append(f"{f.name}: no row in {PERMISSIONS.as_posix()}")
+        elif row["status"].strip().lower() == OWNER_SUPPLIED:
+            blank = [k for k in REQUIRED_WHEN_OWNER_SUPPLIED if not row.get(k, "").strip()]
+            if blank:
+                problems.append(f"{f.name}: owner_supplied but {', '.join(blank)} not filled in")
         elif row["status"].strip().lower() != "approved":
             problems.append(f"{f.name}: permission status is '{row['status'] or 'empty'}', not 'approved'")
         else:
@@ -80,6 +86,12 @@ def permission_problems(root: Path = ROOT) -> list[str]:
             if blank:
                 problems.append(f"{f.name}: approved but {', '.join(blank)} not filled in")
     return problems
+
+
+def owner_supplied(root: Path = ROOT) -> list[str]:
+    """Files that ship on the owner's say-so only. Not a failure: a reminder that no vendor permission has been checked for them."""
+    rows = permissions(root)
+    return [f.name for f in present_files(root) if rows.get(f.stem, {}).get("status", "").strip().lower() == OWNER_SUPPLIED]
 
 
 def svg_problems(root: Path = ROOT) -> list[str]:
@@ -127,6 +139,9 @@ def main() -> int:
     company_ok = have(ROOT / "logos/company", "weam") is not None
     print("company: weam logo " + ("present" if company_ok else "MISSING (logos/company/weam.svg)"))
     bad = 0
+    ships_unverified = owner_supplied()
+    if ships_unverified:
+        print(f"note: {len(ships_unverified)} logo(s) ship on the owner's say-so, vendor permission not verified: {', '.join(ships_unverified)}")
     for title, fn in (("permission", permission_problems), ("safety", svg_problems), ("theme sync", sync_problems)):
         problems = fn()
         print(f"{title}: " + ("ok" if not problems else f"{len(problems)} problem(s)"))

@@ -488,7 +488,7 @@ def test_the_whole_site_still_works_under_the_policy_hero_calculator_faq_consent
             steps["config read by scripts"] = await page.evaluate("typeof window.WEAM === 'object' && window.WEAM.apiBase === '/api/v1'")
             await page.evaluate("document.querySelector('#faq details').open = true")
             await page.evaluate("""(() => { const s = document.querySelector('[data-weam-calc] input[name=locations]'); s.value = Math.min(+s.max, 400); s.dispatchEvent(new Event('input', {bubbles: true})); })()""")
-            steps["calculator answered"] = await page.wait_for("document.querySelector('[data-out=leak]').textContent !== '$129,600'", 8000)
+            steps["calculator answered"] = await page.wait_for("document.querySelector('[data-out=leak]').textContent !== '$64,800'", 8000)
             form = await b.new_page(1280, 900, False, consent="granted")
             await form.cdp.call("Page.addScriptToEvaluateOnNewDocument", source=LISTEN)
             await form.goto(f"{BASE}/request-a-pilot/?nocache=1", settle_ms=1000)

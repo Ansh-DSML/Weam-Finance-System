@@ -12,7 +12,7 @@
   'use strict';
 
   /* ---- the same estimate as services/calculator, for when the service does not answer. Settings are the service defaults (docs/CALCULATOR_ASSUMPTIONS.md). ---- */
-  var SET = { under: 2, underLow: 1, underHigh: 3, minutes: 12, share: 70, shareLow: 50, shareHigh: 85, pilotUsd: 50000, baseClose: 20, labels: { full_system: 'All-in-one finance system', overlay: 'Intelligence layer on top of your systems' } };
+  var SET = { under: 1, underLow: 0.5, underHigh: 1.5, minutes: 12, share: 70, shareLow: 50, shareHigh: 85, pilotUsd: 50000, baseClose: 20, labels: { full_system: 'All-in-one finance system', overlay: 'Intelligence layer on top of your systems' } };
   function div(n, d) { return Math.floor((2 * n + d) / (2 * d)); }              // round half up, for whole numbers (the service uses ROUND_HALF_UP)
   function usd(n) { return '$' + n.toLocaleString('en-US'); }
   function localEstimate(locations, sales, ratePct, closeDays) {

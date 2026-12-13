@@ -17,7 +17,7 @@ $sliders = [
 $scale = fn(string $name, $v): string => $name === 'avg_unit_revenue' ? '$' . number_format((int) $v) : ($name === 'royalty_rate_pct' ? $v . '%' : (string) $v);
 ?>
 <section class="sec sec--tint" id="calculator"><div class="wrap" data-weam-calc>
-  <div class="sec__head"><h2>What could be slipping through?</h2>
+  <div class="sec__head" data-lag><h2>What could be slipping through?</h2>
   <p class="sec__lead">Move four sliders. See an estimate for your network.</p></div>
   <div class="calc">
     <div class="calc__in">
@@ -31,15 +31,15 @@ $scale = fn(string $name, $v): string => $name === 'avg_unit_revenue' ? '$' . nu
     </div>
     <div class="calc__out" aria-live="off">
       <div>Estimated annual leakage</div>
-      <div class="calc__big" data-out="leak">$129,600</div>
-      <p class="calc__range" data-out="range">Likely range $64,800 to $194,400</p>
+      <div class="calc__big" data-out="leak">$64,800</div>
+      <p class="calc__range" data-out="range">Likely range $32,400 to $97,200</p>
       <dl><dt>Finance hours reclaimed</dt><dd data-out="hours">~50 hrs / quarter</dd><dt>Best way in</dt><dd data-out="path">Intelligence layer on top of your systems</dd></dl>
       <p class="sr-only" role="status" aria-live="polite" data-out="announce"></p>
       <details class="calc__how">
         <summary>How this is calculated</summary>
         <ol class="calc__steps" data-out="formula"><li>Turn on JavaScript to see the working for your numbers.</li></ol>
       </details>
-      <p class="calc__note" data-out="note">Illustrative estimate assuming 2% of royalty-bearing sales go unreported. Your real figure comes from the pilot.</p>
+      <p class="calc__note" data-out="note">Illustrative estimate assuming 1% of royalty-bearing sales go unreported. Your real figure comes from the pilot.</p>
       <p class="calc__rec" data-out="rec" hidden></p>
       <div class="calc__ctas"><?php weam_cta('book', 'calculator'); weam_cta('pilot', 'calculator'); ?></div>
     </div>

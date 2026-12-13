@@ -26,7 +26,7 @@ def _mail():
 def test_calculator_via_gateway():
     r = httpx.post(f"{BASE}/api/v1/calculator/estimate",
                    json={"locations": 120, "avg_unit_revenue": 900000, "royalty_rate_pct": 6, "close_days": 20})
-    assert r.status_code == 200 and r.json()["annual_leakage_usd"] == 129600
+    assert r.status_code == 200 and r.json()["annual_leakage_usd"] == 64800
 
 
 def test_catalogue_via_gateway():

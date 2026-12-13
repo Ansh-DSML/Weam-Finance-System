@@ -32,12 +32,12 @@ A rate is `null` (never 0) when nobody could have done the step; `truncated` mea
 ```
 Response:
 ```json
-{"annual_leakage_usd":129600,"annual_leakage_low_usd":64800,"annual_leakage_high_usd":194400,
+{"annual_leakage_usd":64800,"annual_leakage_low_usd":32400,"annual_leakage_high_usd":97200,
  "hours_reclaimed_per_quarter":50,"hours_reclaimed_low":36,"hours_reclaimed_high":61,
  "recommended_path":"overlay","recommended_path_label":"Intelligence layer on top of your systems","recommended_cta":"pilot",
- "assumptions":{"understatement_pct":2.0,"understatement_low_pct":1.0,"understatement_high_pct":3.0,"minutes_per_location_per_month":12.0,"automation_share":0.7,"automation_share_low":0.5,"automation_share_high":0.85},
- "formula":[{"label":"Annual leakage","value":"$6,480,000 x 2% = $129,600 (range $64,800 to $194,400)"}],
- "disclaimer":"Illustrative estimate assuming 2% of royalty-bearing sales go unreported. Your real figure comes from the pilot."}
+ "assumptions":{"understatement_pct":1.0,"understatement_low_pct":0.5,"understatement_high_pct":1.5,"minutes_per_location_per_month":12.0,"automation_share":0.7,"automation_share_low":0.5,"automation_share_high":0.85},
+ "formula":[{"label":"Annual leakage","value":"$6,480,000 x 1% = $64,800 (range $32,400 to $97,200)"}],
+ "disclaimer":"Illustrative estimate assuming 1% of royalty-bearing sales go unreported. Your real figure comes from the pilot."}
 ```
 `formula` has six readable steps built from the same numbers as the result. Bounds: locations 1-2000, revenue 100k-10M, rate 0.5-15, close_days 1-60; a 422 names each bad field in `errors`.
 

@@ -2,7 +2,7 @@
 FILE: services/calculator/calculator_service/config.py
 DOES: Calculator settings with the tunable assumptions.
 HOLDS: expected understatement_pct, minutes_per_location_per_month, automation_share and pilot_threshold_usd, plus the low/high ends of the range shown to
-      visitors (understatement 1-3 %, automation 50-85 %). All are assumptions until a pilot confirms them (docs/CLAIMS_REGISTER.md rows 1, 14 and 22-24, docs/CALCULATOR_ASSUMPTIONS.md);
+      visitors (understatement 0.5-1.5 %, automation 50-85 %). All are assumptions until a pilot confirms them (docs/CLAIMS_REGISTER.md rows 1, 14 and 22-24, docs/CALCULATOR_ASSUMPTIONS.md);
       the service refuses to start if low is above expected or expected above high.
 """
 from functools import lru_cache
@@ -15,9 +15,9 @@ from weam_common.config import ENV_FILES, CommonSettings
 class Settings(CommonSettings):
     model_config = SettingsConfigDict(env_prefix="CALC_", env_file=ENV_FILES, extra="ignore", populate_by_name=True)
 
-    understatement_pct: float = 2.0
-    understatement_low_pct: float = 1.0
-    understatement_high_pct: float = 3.0
+    understatement_pct: float = 1.0
+    understatement_low_pct: float = 0.5
+    understatement_high_pct: float = 1.5
     minutes_per_location_per_month: float = 12.0
     automation_share: float = 0.70
     automation_share_low: float = 0.50

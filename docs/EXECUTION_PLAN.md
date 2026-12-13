@@ -207,7 +207,7 @@ Section order (see [CONVERSION_STRATEGY.md](CONVERSION_STRATEGY.md)): hero, leak
 **Skills:** *free-tools*, *cro*, *dataviz*, *ab-testing*.
 
 #### Task 5.1: Validate assumptions `[MK+PY · M]`
-- [ ] Review the three defaults: understatement **2%**, **12** manual reconciliation minutes per location per month, **70%** automatable
+- [ ] Review the three defaults: understatement **1%**, **12** manual reconciliation minutes per location per month, **70%** automatable
 - [ ] Get at least one real data point per assumption (pilot or customer interview) and write the source in the claims register
 - [ ] Decide whether to show a range (low / expected / high) instead of one figure
 

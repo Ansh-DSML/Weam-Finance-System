@@ -220,7 +220,7 @@ or a CDN in front (the answer is `Cache-Control: public, max-age=600`) add headr
 | One `calc_used` event per slider move would have been 160,000 rows a day from a feature used by a fifth of visitors | events table growth, writer load | one event per burst (after 1.5 s of stillness) and at most one every 30 seconds per page; carries only the four inputs, path and suggestion (tested to be exactly those keys); new admin route `/admin/event-counts` shows count and distinct visitors per event |
 | A new `<details>` on the home page broke the FAQ test's counting (it assumed every disclosure is an FAQ item) | not a user problem; it protected FAQ structured data, which was correct | test now looks only inside the FAQ section |
 
-**Needs a human:** the three assumptions (2%, 12 minutes, 70%) and their ranges have no evidence yet; sign-off table in `docs/CALCULATOR_ASSUMPTIONS.md`, claims rows 22-24. Until then the page says "Illustrative estimate" and shows its working.
+**Needs a human:** the three assumptions (1%, 12 minutes, 70%) and their ranges have no evidence yet; sign-off table in `docs/CALCULATOR_ASSUMPTIONS.md`, claims rows 22-24. Until then the page says "Illustrative estimate" and shows its working.
 **Not done on purpose:** A/B test of slider defaults (*ab-testing* skill): needs real traffic and a decision on the analytics tool (Task 10.3).
 
 ## Phase 6 - Integrations

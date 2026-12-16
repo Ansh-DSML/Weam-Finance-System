@@ -38,7 +38,7 @@ while (have_posts()) : the_post();
   <p class="sandbox__summary" role="status" aria-live="polite" data-sb-summary></p>
   <details class="sandbox__csv">
     <summary>Try a spreadsheet of your own (demo only)</summary>
-    <p class="sandbox__warn"><strong>Do not upload real data.</strong> This demo reads the file in your browser, sends the figures to be matched, and keeps nothing. Columns: unit, reported, system, deposits (period is optional). Up to 500 rows and 200 KB.</p>
+    <p class="sandbox__warn"><strong>Do not upload real data.</strong> This demo reads the file in your browser, sends the figures to be matched, and keeps nothing. Columns: <code>unit</code>, <code>reported</code>, <code>system</code>, <code>deposits</code> (<code>period</code> is optional). Up to 500 rows and 200 KB.</p>
     <label class="sandbox__drop" data-sb-drop>Drop a .csv file here or choose one<input type="file" accept=".csv,text/csv" data-sb-file></label>
   </details>
   <p class="sandbox__note" data-legal="examples">Demo data and demo rules, not customer results. Nothing you type or upload is stored.</p>

@@ -63,10 +63,10 @@ get_header(); ?>
 </div></section>
 <script type="application/ld+json"><?php echo wp_json_encode($ld, JSON_UNESCAPED_SLASHES); ?></script>
 
-<section class="sec sec--yellow"><div class="wrap sec__center">
+<section class="sec sec--yellow"><div class="wrap">
   <h2><?php echo esc_html($d['close_h'] ?? ''); ?></h2>
   <p class="sec__lead"><?php echo esc_html($d['close'] ?? ''); ?></p>
-  <p class="ctas"><?php weam_ctas('plan-close'); ?></p>
+  <p class="ctas ctas--start"><?php weam_ctas('plan-close'); ?></p>
   <?php if (!empty($d['other'])) : ?><p class="aud__other"><a class="go" href="<?php echo esc_url(home_url($d['other'][1])); ?>"><?php echo esc_html($d['other'][0]); ?></a></p><?php endif; ?>
 </div></section>
 <?php get_footer();

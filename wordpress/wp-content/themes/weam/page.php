@@ -33,6 +33,6 @@ defined('ABSPATH') || exit; get_header(); ?>
   </div>
 </div></section>
 <?php if (!empty($d['cta'])) : ?>
-<section class="sec sec--yellow"><div class="wrap sec__center"><h2>See it on your numbers</h2><p class="ctas"><?php weam_ctas('page-' . $slug); ?></p></div></section>
+<section class="sec sec--yellow"><div class="wrap"><h2>See it on your numbers</h2><p class="ctas ctas--start"><?php weam_ctas('page-' . $slug); ?></p></div></section>
 <?php endif; ?>
 <?php endwhile; get_footer();

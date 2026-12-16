@@ -20,5 +20,5 @@ get_header(); ?>
 </div></section>
 <?php get_template_part('template-parts/section-paths'); ?>
 <section class="sec sec--white"><div class="wrap"><div class="prose"><?php weam_render_blocks($d['blocks']); ?></div></div></section>
-<section class="sec sec--yellow"><div class="wrap sec__center"><h2>Not sure which fits?</h2><p class="ctas"><?php weam_ctas('solutions'); ?></p></div></section>
+<section class="sec sec--yellow"><div class="wrap"><h2>Not sure which fits?</h2><p class="ctas ctas--start"><?php weam_ctas('solutions'); ?></p></div></section>
 <?php get_footer();

@@ -3,7 +3,7 @@
  * FILE: wordpress/wp-content/themes/weam/inc/page-data.php
  * DOES: The words for the inner pages (Task 9.1) and the site menus (Task 9.2), in one place an editor or a lawyer can find.
  * HOLDS: weam_page_data($slug) (search title, description, headline, intro, a 40-60 word answer-first paragraph and text blocks per page), weam_render_blocks(), weam_contact(),
- *       weam_menu_items() / weam_render_menu() (primary and footer menus: an editor-built WordPress menu wins, otherwise the defaults here),
+ *       weam_menu_items() / weam_render_menu() / weam_render_nav() (primary and footer menus: an editor-built WordPress menu wins, otherwise the defaults here; the header nav adds a "+" and a peek card),
  *       and the filter that hands these defaults to the SEO class in the plugin. Text here is a default: a page whose editor content is not empty shows
  *       the editor's text instead, so legal can replace the privacy and terms wording without a code change.
  */
@@ -367,6 +367,23 @@ function weam_render_menu(string $location, string $between = ''): void {
     $here  = untrailingslashit((string) strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?'));
     $links = array_map(static fn (array $i): string => sprintf('<a href="%s"%s>%s</a>', esc_url($i[1]), $here !== '' && untrailingslashit((string) wp_parse_url($i[1], PHP_URL_PATH)) === $here ? ' aria-current="page"' : '', esc_html($i[0])), weam_menu_items($location));
     echo implode($between, $links);
+}
+
+/**
+ * The header nav: the same links as weam_render_menu(), each followed by a "+" mark and a small peek card that says in one sentence what is behind the link (the sentence is the one the Sections
+ * navigator already shows, matched by path). A link with no sentence (an item an editor added) stays a plain link. The card is for a pointer only, so it is hidden from screen readers: the link says the same.
+ */
+function weam_render_nav(string $location): void {
+    $here = untrailingslashit((string) strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?'));
+    $peek = [];
+    foreach (function_exists('weam_sections') ? weam_sections() : [] as $s) { $peek[untrailingslashit((string) $s[1])] = (string) $s[2]; }
+    foreach (weam_menu_items($location) as $i) {
+        $path = untrailingslashit((string) wp_parse_url($i[1], PHP_URL_PATH));
+        $a    = sprintf('<a href="%s"%s>%s</a>', esc_url($i[1]), $here !== '' && $path === $here ? ' aria-current="page"' : '', esc_html($i[0]));
+        echo $path !== '' && isset($peek[$path])
+            ? '<span class="nav__item">' . $a . '<span class="nav__plus" aria-hidden="true"></span><span class="nav__peek" aria-hidden="true">' . esc_html($peek[$path]) . '</span></span>'
+            : $a;
+    }
 }
 
 add_action('after_setup_theme', static function (): void {

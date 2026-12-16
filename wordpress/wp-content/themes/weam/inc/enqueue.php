@@ -3,7 +3,7 @@
  * FILE: wordpress/wp-content/themes/weam/inc/enqueue.php
  * DOES: Registers and loads theme stylesheets, scripts and fonts, and passes runtime config
  *       (API base, logo base and the list of logo files that exist) to JavaScript.
- * HOLDS: removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Source Serif file that paints the
+ * HOLDS: the liquid glass stylesheet and script (every page: the header is on every page), removal of WordPress's emoji detection (an inline script and a stylesheet on every page that the site does not use, and one the CSP would have to allow), CSS in order (tokens.css carries the self-hosted fonts; style-guide.css only on the draft style-guide template), a preload of the Source Serif file that paints the
  *       hero title, per-page JS, and the page config as a JSON data block (#weam-config, read by config.js into window.WEAM). Also drops WordPress's own inline styles and speculation rules, which the Content-Security-Policy would block.
  */
 defined('ABSPATH') || exit;
@@ -66,6 +66,8 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('weam-analytics', "$uri/js/analytics.js", ['weam-consent', 'weam-tracking'], weam_asset_ver('js/analytics.js'), true);
     wp_enqueue_script('weam-forms', "$uri/js/forms.js", ['weam-tracking'], weam_asset_ver('js/forms.js'), true);
     wp_enqueue_script('weam-integrations', "$uri/js/integrations.js", ['weam-config'], weam_asset_ver('js/integrations.js'), true);
+    wp_enqueue_style('weam-glass', "$uri/css/glass.css", ['weam-base', 'weam-sections'], weam_asset_ver('css/glass.css'));     // the glass header, pill buttons and the home boxes: after hero.css so it wins any tie, on every page (the header is on every page)
+    wp_enqueue_script('weam-glass', "$uri/js/glass.js", [], weam_asset_ver('js/glass.js'), true);                              // the header state, the nav blob and the pointer highlight on glass: every page, all optional
 });
 
 /** Preload the two fonts that paint above the fold: Schibsted Grotesk (the hero title, the LCP) and Tinos (the wordmark) so it never waits for the stylesheet to be parsed. */

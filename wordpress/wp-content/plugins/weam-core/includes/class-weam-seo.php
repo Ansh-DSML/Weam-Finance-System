@@ -4,7 +4,8 @@
  * DOES: Gives every public page its own search title and meta description (Task 9.1) and keeps thin pages out of search.
  * HOLDS: An editor override per page (title and description meta box on pages, command cards, connectors and case studies), the default from the
  *       `weam_seo_defaults` filter (the theme's words), a safe fallback built from the page itself, the `<title>` and `<meta name="description">`
- *       output, one canonical link (without query strings), Open Graph and Twitter cards with the 1200x630 picture, the icon, and `noindex` for the
+ *       output, one canonical link (without query strings), Open Graph and Twitter cards with the 1200x630 picture (its type and alt text, and the locale), the browser bar colour (`theme-color`, the owner's white),
+ *       the declared `color-scheme`, the icon, and `noindex` for the
  *       404 page, search results and the case-study list while it has no approved story. robots.txt, the sitemap and llms.txt are in Weam_Discovery.
  */
 defined('ABSPATH') || exit;
@@ -15,6 +16,8 @@ class Weam_SEO {
     private const TYPES = ['page', 'weam_module', 'weam_integration', 'weam_case_study'];
     private const MAX_TITLE = 70;
     private const MAX_DESC  = 200;
+    private const THEME_COLOR = '#F9FBFC';                                 // the owner's white: the page colour, from docs/DESIGN_SYSTEM.md
+    private const IMAGE_ALT = 'weam|FinanceOS: stop losing royalty you never see';
 
     public static function init(): void {
         add_action('add_meta_boxes', [__CLASS__, 'meta_boxes']);
@@ -90,17 +93,18 @@ class Weam_SEO {
         if (is_admin()) { return; }
         $seo = self::for_request();
         if ($seo['robots'] !== '') { printf("<meta name=\"robots\" content=\"%s\">\n", esc_attr($seo['robots'])); }
+        printf("<meta name=\"theme-color\" content=\"%s\">\n<meta name=\"color-scheme\" content=\"light\">\n", esc_attr(self::THEME_COLOR));      // on every page, the 404 too: the browser bar and the overscroll take the page colour
         if (is_404() || is_search()) { return; }
         $icon = function_exists('get_theme_file_path') && file_exists(get_theme_file_path('assets/img/favicon.svg')) ? get_theme_file_uri('assets/img/favicon.svg') : '';
         if ($icon !== '') { printf("<link rel=\"icon\" href=\"%s\" type=\"image/svg+xml\">\n", esc_url($icon)); }
         if ($seo['desc'] !== '') { printf("<meta name=\"description\" content=\"%s\">\n", esc_attr($seo['desc'])); }
         $url = self::canonical();
         if ($url !== '') { printf("<link rel=\"canonical\" href=\"%s\">\n", esc_url($url)); }
-        $cards = ['og:site_name' => get_bloginfo('name'), 'og:type' => 'website', 'og:title' => $seo['title'], 'og:description' => $seo['desc'], 'og:url' => $url,
+        $cards = ['og:site_name' => get_bloginfo('name'), 'og:type' => 'website', 'og:locale' => 'en_US', 'og:title' => $seo['title'], 'og:description' => $seo['desc'], 'og:url' => $url,
                   'twitter:card' => 'summary_large_image', 'twitter:title' => $seo['title'], 'twitter:description' => $seo['desc']];
         $image = self::image();
         if ($image !== '') {
-            $cards += ['og:image' => $image, 'og:image:width' => '1200', 'og:image:height' => '630', 'og:image:alt' => 'weam|FinanceOS: stop losing royalty you never see', 'twitter:image' => $image];
+            $cards += ['og:image' => $image, 'og:image:type' => 'image/png', 'og:image:width' => '1200', 'og:image:height' => '630', 'og:image:alt' => self::IMAGE_ALT, 'twitter:image' => $image, 'twitter:image:alt' => self::IMAGE_ALT];
         }
         foreach ($cards as $name => $value) {
             if ($value === '') { continue; }

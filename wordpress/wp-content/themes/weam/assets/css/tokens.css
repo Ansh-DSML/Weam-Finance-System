@@ -43,12 +43,12 @@
   /* space: 4 px base */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;--s10:128px;
   /* shape: soft corners: small for chips, medium for buttons and fields, large for cards and the big yellow panels */
-  --r-s:6px;--r-m:12px;--r-l:22px;--r-pill:999px;
+  --r-s:6px;--r-m:12px;--r-l:22px;--r-pill:999px;--r-box:clamp(28px,4vw,56px);
   --shadow-ring:0 0 0 1px var(--gray);
   --shadow-lift:0 1px 2px rgba(54,44,20,.08),0 12px 24px -8px rgba(54,44,20,.22);
   --shadow-card:0 1px 2px rgba(54,44,20,.05),0 22px 44px -24px rgba(54,44,20,.3);
   /* layout */
-  --wrap:1200px;--gutter:clamp(20px,4vw,48px);--header-h:72px;
+  --wrap:1200px;--gutter:clamp(20px,4vw,48px);--header-h:84px;--page-pad:clamp(12px,2.4vw,40px);--box-max:1440px;
   /* motion: transform and opacity only; reduced motion removes the moves and keeps the colour changes */
   --dur-press:90ms;--dur-fast:150ms;--dur-base:240ms;--dur-reveal:420ms;--dur-hero:640ms;--dur-wipe:800ms;--dur-count:900ms;
   --ease-out:cubic-bezier(.16,1,.3,1);--ease-soft:cubic-bezier(.33,1,.68,1);--ease-io:cubic-bezier(.65,0,.35,1);
@@ -57,4 +57,12 @@
   --spring:linear(0, 0.066 4.2%, 0.225 8.3%, 0.423 12.5%, 0.624 16.7%, 0.8 20.8%, 0.94 25%, 1.038 29.2%, 1.096 33.3%, 1.123 37.5%, 1.125 41.7%, 1.111 45.8%, 1.088 50%, 1.062 54.2%, 1.038 58.3%, 1.017 62.5%, 1.002 66.7%, 0.992 70.8%, 0.986 75%, 0.984 79.2%, 0.985 83.3%, 0.987 87.5%, 0.99 91.7%, 0.994 95.8%, 1);
   --spring-soft:linear(0, 0.048 4.2%, 0.162 8.3%, 0.303 12.5%, 0.448 16.7%, 0.582 20.8%, 0.699 25%, 0.794 29.2%, 0.868 33.3%, 0.924 37.5%, 0.963 41.7%, 0.989 45.8%, 1.006 50%, 1.015 54.2%, 1.019 58.3%, 1.02 62.5%, 1.018 66.7%, 1.016 70.8%, 1.013 75%, 1.01 79.2%, 1.008 83.3%, 1.005 87.5%, 1.004 91.7%, 1.002 95.8%, 1);
   --dur-spring:.9s;
+  /* liquid glass: a translucent body that lets colour through, a blur with a boost of saturation, a bright rim on the top and left edge, a cool rim on the other two (the way a lens splits light),
+     and a soft drop below. Every glass rule also lays a small bright spot over the body (a radial gradient at var(--mx) var(--my), which glass.js moves to the pointer and which rests at the top left).
+     The spot is written in each rule, not here: a custom property that names var() is resolved where it is declared, so it would never see an element's own --mx. */
+  --lg-body:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.4) 52%,rgba(255,255,255,.3));
+  --lg-blur:blur(18px) saturate(1.9) brightness(1.04);
+  --lg-edge:inset 0 1.5px 1px rgba(255,255,255,.95),inset 1.5px 0 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(185,224,250,.7),inset -1.5px 0 1px rgba(185,224,250,.45),inset 0 0 28px rgba(255,255,255,.3);
+  --lg-drop:0 24px 44px -24px rgba(54,44,20,.5);
+  --lg-line:rgba(255,255,255,.65);
 }

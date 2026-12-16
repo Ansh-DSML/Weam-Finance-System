@@ -138,14 +138,17 @@ def test_the_headlines_are_short_one_for_each_state():
         assert 3 <= len(words) <= 9, f"{cls}: {words}"
 
 
-def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_logos_drift():
+def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_logos_and_glows_drift():
     css = read(THEME / "assets/css/hero.css")
     head, _, motion = css.partition("@media (prefers-reduced-motion:no-preference){")
     assert motion, "the animations must live in prefers-reduced-motion:no-preference"
     assert "animation:" not in head and "animation-name" not in head, "no animation outside the no-preference query (a reduced-motion visitor would wait for the delays)"
     loops = re.findall(r"animation:([^;}]*\binfinite\b[^;}]*)", css)
-    assert loops and all(x.strip().startswith("t-float") for x in loops), "the only thing that repeats is the logos drifting"
-    assert css.count("infinite") == len(loops) and "@keyframes t-float" in motion
+    assert loops and all(x.strip().startswith(("t-float", "o-drift")) for x in loops), "the only things that repeat are the logos and the colour glows drifting"
+    assert css.count("infinite") == len(loops) and "@keyframes t-float" in motion and "@keyframes o-drift" in motion
+    glows = re.findall(r"\.hero__orb--(?:blue|warm|light)\{[^}]*--od:([\d.]+)s", motion)
+    assert len(glows) == 3 and all(15 <= float(g) <= 25 for g in glows), "three glows, each on a slow 15 to 25 second loop"
+    assert ".hero.is-paused .hero__orb{animation-play-state:paused}" in motion, "the glows stop when the hero is off screen, with the logos"
     params = re.findall(r"\.tool:nth-child\((\d)\)\{--d:([\d.]+)s;--w:(-?[\d.]+)s;--fx:(-?\d+)px;--fy:(-?\d+)px;--gx:(-?\d+)px;--gy:(-?\d+)px;--sc:[\d.]+\}", css)
     assert [p[0] for p in params] == [str(i) for i in range(1, 8)], "each of the seven logos has its own path"
     assert len({p[1] for p in params}) == 7 and len({p[2] for p in params}) == 7, "no two logos share a speed or a start point, so they never move in step"

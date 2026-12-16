@@ -4,5 +4,5 @@
  * HOLDS: Overrides for the first-paint "before" state in hero.css, which depends on hero.js for its Connect button. Without them a no-script visitor would see a button that does nothing.
  */
 .hero.is-before[data-weam-hero] .hl__b,.hero.is-before[data-weam-hero] .before,.hero.is-before[data-weam-hero] .stage__bar{display:none}
-.hero.is-before[data-weam-hero] .hl__a{visibility:visible;opacity:1;transform:none}
+.hero.is-before[data-weam-hero] .hl__a{grid-template-rows:1fr;visibility:visible;opacity:1;transform:none}
 .hero.is-before[data-weam-hero] .stmt{visibility:visible;clip-path:none}

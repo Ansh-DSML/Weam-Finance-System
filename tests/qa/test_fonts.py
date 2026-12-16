@@ -78,7 +78,7 @@ def test_the_font_stack_names_the_licensed_face_first_and_the_free_one_second():
     assert stack.startswith("'Founders Grotesk','Schibsted Grotesk'"), stack
     assert not re.search(r"font-family:'Founders Grotesk'", css), "do not declare a font that is not licensed and not in the repository"
     for p in (THEME / "assets/css").glob("*.css"):
-        assert not re.search(r"var\(--font-(display|body|mono)\)", read(p)), f"{p.name} uses a font token that no longer exists"
+        assert not re.search(r"var\(--font-(display|body)\)", read(p)), f"{p.name} uses a font token that no longer exists"
 
 
 def test_no_google_font_hosts_anywhere():

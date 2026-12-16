@@ -69,7 +69,7 @@ def test_markup_has_one_h1_one_live_region_a_real_table_and_a_connect_button():
     assert php.count("<h1") == 1 and php.count("aria-live") == 1
     assert re.search(r'class="sr-only" role="status" aria-live="polite" data-hero-announce', php)
     assert '<table class="stmt__table">' in php and "<caption" in php and php.count('scope="col"') == 5 and 'scope="row"' in php
-    assert re.search(r'class="hero__sun" aria-hidden="true"', php), "the sun is decoration"
+    assert not re.search(r"hero__(sun|orb|spot)", php), "no decorative glow blobs: the colour is an eased gradient on the box itself"
     assert "Demo data" in php and "Made-up figures" in php
     assert re.search(r'<button type="button" class="connect" data-hero-connect>', php), "Connect is a real button"
     assert "data-hero-label" in php and "Connect your tools" in php and "stmt__replay" not in php
@@ -138,17 +138,17 @@ def test_the_headlines_are_short_one_for_each_state():
         assert 3 <= len(words) <= 9, f"{cls}: {words}"
 
 
-def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_logos_and_glows_drift():
+def test_the_sequence_is_pure_css_inside_the_no_preference_query_and_only_the_logos_drift():
     css = read(THEME / "assets/css/hero.css")
     head, _, motion = css.partition("@media (prefers-reduced-motion:no-preference){")
     assert motion, "the animations must live in prefers-reduced-motion:no-preference"
     assert "animation:" not in head and "animation-name" not in head, "no animation outside the no-preference query (a reduced-motion visitor would wait for the delays)"
     loops = re.findall(r"animation:([^;}]*\binfinite\b[^;}]*)", css)
-    assert loops and all(x.strip().startswith(("t-float", "o-drift")) for x in loops), "the only things that repeat are the logos and the colour glows drifting"
-    assert css.count("infinite") == len(loops) and "@keyframes t-float" in motion and "@keyframes o-drift" in motion
-    glows = re.findall(r"\.hero__orb--(?:blue|warm|light)\{[^}]*--od:([\d.]+)s", motion)
-    assert len(glows) == 3 and all(15 <= float(g) <= 25 for g in glows), "three glows, each on a slow 15 to 25 second loop"
-    assert ".hero.is-paused .hero__orb{animation-play-state:paused}" in motion, "the glows stop when the hero is off screen, with the logos"
+    assert loops and all(x.strip().startswith("t-float") for x in loops), "the only thing that repeats is the logos drifting (the glows are gone: a drifting glow is the generic AI look)"
+    assert css.count("infinite") == len(loops) and "@keyframes t-float" in motion and "o-drift" not in css
+    merge = re.search(r"@keyframes t-merge\{(.*?)\}\}", motion, re.S).group(1)
+    assert "opacity" not in merge, "the tiles do not fade one by one (overlapping half-clear tiles show through each other): the whole list fades as a group"
+    assert re.search(r"\.hero\.is-after \.tools\{animation:g-out", motion) and re.search(r"\.hero\.is-back \.tools\{animation:g-in", motion) and ".tools{isolation:isolate}" in motion
     params = re.findall(r"\.tool:nth-child\((\d)\)\{--d:([\d.]+)s;--w:(-?[\d.]+)s;--fx:(-?\d+)px;--fy:(-?\d+)px;--gx:(-?\d+)px;--gy:(-?\d+)px;--sc:[\d.]+\}", css)
     assert [p[0] for p in params] == [str(i) for i in range(1, 8)], "each of the seven logos has its own path"
     assert len({p[1] for p in params}) == 7 and len({p[2] for p in params}) == 7, "no two logos share a speed or a start point, so they never move in step"

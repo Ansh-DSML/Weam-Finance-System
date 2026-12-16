@@ -60,18 +60,23 @@ def test_the_hero_is_a_rounded_yellow_box_on_the_white_page_not_a_full_width_ban
     css = read(CSS / "hero.css")
     outer, box = rule(css, ".hero"), rule(css, ".hero__box")
     assert "background:var(--paper)" in outer and "padding:0 var(--page-pad)" in outer, "the page colour shows around the box"
-    assert "background:var(--yellow)" in box and "border-radius:var(--r-box)" in box and "max-width:var(--box-max)" in box
-    assert "overflow:hidden" in box and "isolation:isolate" in box, "the glows are clipped to the rounded corners"
+    assert "var(--ez-sun)" in box and "var(--grain)" in box and "var(--yellow)" in box, "an eased yellow, grain on top, and the plain yellow as the fallback"
+    assert "border-radius:var(--r-box)" in box and "max-width:var(--box-max)" in box
+    assert "overflow:hidden" in box and "isolation:isolate" in box, "everything is clipped to the rounded corners"
     assert '<div class="hero__box" data-hero-box>' in HERO_PHP and HERO_PHP.index('class="hero__box"') < HERO_PHP.index('class="hero__in"')
     assert re.search(r"--r-box:clamp\(2\d?px,[\d.]+vw,\d+px\)", read(CSS / "tokens.css")), "a generous corner that shrinks on a phone"
 
 
-def test_three_colour_glows_sit_behind_the_glass_and_are_decoration():
-    for name in ("blue", "warm", "light"):
-        assert f'class="hero__orb hero__orb--{name}" aria-hidden="true"' in HERO_PHP
-    css = strip(read(CSS / "hero.css"))
-    assert not re.search(r"(?<![-\w])filter:blur", css), "the glows are radial gradients: a blur filter on a big moving shape is slow on a small laptop"
-    assert "rgba(185,224,250" in css and "rgba(232,103,65" in css and "rgba(254,222,101" in css, "light blue, vermilion and light yellow: the owner's own colours"
+def test_there_is_no_generic_glow_only_eased_gradients_and_the_pointer_highlight_on_glass():
+    """A soft blurred blob of colour is the most common sign of a generated page. The hero has none: no orb, sun or spot element, no drifting, and every radial gradient left is the small specular highlight on a
+    glass surface, written with the eased --lg-spot (or the faint --lg-glint on dark glass), not with hand-picked rgba stops."""
+    assert not re.search(r"hero__(sun|orb|spot)", HERO_PHP)
+    css = strip(read(CSS / "hero.css") + read(CSS / "glass.css"))
+    assert not re.search(r"hero__(sun|orb|spot)|o-drift|h-sun", css + read(THEME / "assets/js/glass.js"))
+    assert not re.search(r"(?<![-\w])filter:blur", css), "no blur filter on a big shape: it is slow on a small laptop"
+    radial = css.count("radial-gradient(")
+    eased = len(re.findall(r"radial-gradient\([^;{}]*?,var\(--lg-(?:spot|glint)\)\)", css))
+    assert radial and radial == eased, f"{radial} radial gradients, {eased} of them eased highlights"
 
 
 # ---- the four fact pills ----------------------------------------------------------------------------------------------
@@ -146,14 +151,16 @@ def test_the_nav_blob_and_peek_move_only_when_motion_is_allowed_and_the_links_wo
 
 
 # ---- the home page ---------------------------------------------------------------------------------------------------
-def test_the_home_colour_bands_are_rounded_boxes_and_nothing_else_changes_on_inner_pages():
+def test_the_home_colour_bands_are_rounded_boxes_and_only_the_box_shape_is_home_only():
     css = strip(read(CSS / "glass.css"))
     box = rule(css, ".home :is(.sec--yellow,.sec--ink,.sec--deep,.sec--tint)")
     assert "border-radius:var(--r-box)" in box and "overflow:clip" in box and "isolation:isolate" in box
     assert "overflow:hidden;overflow:clip" in box, "clip keeps the page's sticky deck working; hidden is the old browsers' fallback"
-    for sel in re.findall(r"^([^{}@]+)\{", css, flags=re.M):
-        if any(k in sel for k in (".sec--yellow", ".sec--ink", ".sec--deep", ".sec--tint", "#scale", ".path")) and "::" not in sel:
-            assert sel.strip().startswith((".home", ".site-header")), f"a rule that restyles the bands must be scoped to the home page: {sel.strip()[:70]}"
+    assert "radius" not in "".join(rule(css, f".sec--{n}") for n in ("yellow", "ink", "deep", "tint")), "the rounded corners are on the home page only; inner pages keep their square bands"
+    for n, ez in (("yellow", "ez-sun"), ("tint", "ez-sky"), ("ink", "ez-ink"), ("deep", "ez-deep")):
+        r = rule(css, f".sec--{n}")
+        assert f"var(--{ez})" in r and "var(--grain" in r, f".sec--{n} is an eased gradient with grain, on every page"
+    assert not re.search(r"(?m)^[^{}@]*(?:\.sec--[a-z]+|\.sections-nav|#scale)(?:[\s,]|\{)[^{}@]*::(?:before|after)", css), "no glow pseudo-elements behind the bands"
 
 
 def test_the_sticky_deck_band_is_left_alone_so_it_keeps_sticking():
@@ -163,7 +170,7 @@ def test_the_sticky_deck_band_is_left_alone_so_it_keeps_sticking():
 
 def test_nothing_in_the_glass_stylesheet_loops_and_every_blur_has_a_fallback():
     css = read(CSS / "glass.css")
-    assert "infinite" not in css and "@keyframes" not in css, "the only endless motion on the site is the hero's logos and glows"
+    assert "infinite" not in css and re.findall(r"@keyframes ([\w-]+)", css) == ["g-drop"], "the only endless motion on the site is the hero's logos; the one keyframe here plays once"
     assert "@supports not ((backdrop-filter:blur(1px))" in css, "an old browser gets a plain, more opaque body"
     assert "transition:all" not in css.replace(" ", "")
 
@@ -179,37 +186,44 @@ def test_the_glass_script_is_small_motion_safe_and_uses_no_library_or_inline_sty
 
 
 # ---- contrast: the worst colour that can be behind the glass --------------------------------------------------------
+def alphas(name: str) -> list[float]:
+    """The alpha of every stop of an eased token in tokens.css."""
+    body = re.search(rf"--{name}:([^;]*);", read(CSS / "tokens.css")).group(1)
+    return [float(a) for a in re.findall(r"/ ([\d.]+)\)", body)]
+
+
 def test_ink_text_on_the_light_glass_keeps_at_least_7_to_1_in_the_frosted_statement_and_4_5_to_1_on_thin_pills():
-    ink, ink2, paper = rgb(token("ink")), rgb(token("ink-2")), rgb(token("paper"))
+    ink, ink2 = rgb(token("ink")), rgb(token("ink-2"))
     # the statement is never less than .72 white; its text is the ink (7 or better) and the small grey-brown labels use --ink-2 (not --muted)
-    stmt = over((255, 255, 255), 0.72, WORST)
+    stmt = over((255, 255, 255), min(alphas("lg-body-slip")), WORST)
+    assert min(alphas("lg-body-slip")) >= 0.72
     assert ratio(ink, stmt) >= 7, ratio(ink, stmt)
     assert ratio(ink2, stmt) >= 6.5, ratio(ink2, stmt)
     assert "color:var(--ink-2)" in rule(read(CSS / "hero.css"), ".stmt__foot") and "color:var(--ink-2)" in rule(read(CSS / "hero.css"), ".stmt__table thead th")
-    body = re.search(r"linear-gradient\(160deg,([^;]*?)\)\s*;", rule(read(CSS / "hero.css"), ".stmt").replace("\n", "") + ";").group(1)
-    alphas = [float(a) for a in re.findall(r"rgba\(255,255,255,(\.\d+)\)", body)]
-    assert alphas and min(alphas) >= 0.72, f"the statement body is not thinned below .72 white: {alphas}"
-    # the pills hold 17 px bold ink: over the glass body at its thinnest (.3 white) on the worst colour
-    pill = over((255, 255, 255), 0.3, WORST)
+    assert "var(--lg-body-slip)" in rule(read(CSS / "hero.css"), ".stmt"), "the statement body is the eased slip token"
+    # the pills hold 17 px bold ink: over the glass body at its thinnest on the worst colour
+    pill = over((255, 255, 255), min(alphas("lg-body")), WORST)
     assert ratio(ink, pill) >= 4.5, ratio(ink, pill)
     # over the yellow they really sit on, it is far higher
-    assert ratio(ink, over((255, 255, 255), 0.3, YELLOW)) >= 9
+    assert ratio(ink, over((255, 255, 255), min(alphas("lg-body")), YELLOW)) >= 9
     # the header pill and the peek card
-    assert ratio(ink, over(rgb("#EEF3F6"), 0.76, WORST)) >= 6
-    assert ratio(ink, over((255, 255, 255), 0.84, WORST)) >= 7
+    assert ratio(ink, over(rgb("#EEF3F6"), min(alphas("lg-body-grey")), WORST)) >= 6
+    assert ratio(ink, over((255, 255, 255), min(alphas("lg-body-peek")), WORST)) >= 7
 
 
-def test_white_text_on_the_dark_glass_plan_cards_keeps_at_least_6_to_1_over_the_brightest_glow():
+def test_white_text_on_the_dark_glass_plan_cards_keeps_at_least_6_to_1_over_the_brightest_colour():
     ink, paper, muted_dark = rgb(token("ink")), rgb(token("paper")), rgb(token("muted-dark"))
-    bright = rgb("#FEDE65")                                   # the light yellow glow behind the plan cards
-    card = over(ink, 0.82, bright)                            # the card's thinnest brown
+    bright = rgb("#FEDE65")                                   # the lightest colour that can be behind the plan cards (the light yellow dawn at the top of the section)
+    card = over(ink, min(alphas("lg-body-dark")), bright)     # the card's thinnest brown
+    assert min(alphas("lg-body-dark")) >= 0.82
     assert ratio(paper, card) >= 7, ratio(paper, card)
     assert ratio(muted_dark, card) >= 5.5, ratio(muted_dark, card)
-    css = read(CSS / "glass.css")
-    assert "rgba(54,44,20,.82)" in rule(css, ".home .path"), "the plan card brown is at least .82"
-    for band, glow, text in (("ink", (255, 201, 12, 0.26), paper), ("ink", (232, 103, 65, 0.34), muted_dark), ("deep", (255, 201, 12, 0.26), muted_dark)):
-        base = rgb(token("ink" if band == "ink" else "ink-deep"))
-        assert ratio(text, over(glow[:3], glow[3], base)) >= 4.5, (band, glow)
+    assert "var(--lg-body-dark)" in rule(read(CSS / "glass.css"), ".home .path"), "the plan card brown is the eased dark token, at least .82"
+    # the dark bands' text over the lightest stop of their own eased gradient (the glint is at most .16 light yellow)
+    for band, text in (("ez-ink", paper), ("ez-ink", muted_dark), ("ez-deep", muted_dark)):
+        last = re.findall(r"rgb\((\d+) (\d+) (\d+)\) 100%", re.search(rf"--{band}:([^;]*);", read(CSS / "tokens.css")).group(1))[0]
+        lightest = over(rgb("#FEDE65"), 0.16, tuple(int(v) for v in last))
+        assert ratio(text, lightest) >= 4.5, (band, lightest)
 
 
 def test_the_palette_rules_still_hold_in_the_new_stylesheet():

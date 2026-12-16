@@ -2,7 +2,7 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/hero-connect.php
  * DOES: Prints the home hero as a before and an after, inside one big rounded yellow box that sits on the white page (not the whole screen). Before: seven tool logos as liquid glass tiles floating
- *       over soft colour glows (no picture), a pain headline and a Connect button. After (on press): the logos shake and fly to one point, and the royalty statement, a frosted glass slip, opens
+ *       over an eased yellow gradient with grain (no picture), a pain headline and a Connect button. After (on press): the logos shake and fly to one point, and the royalty statement, a frosted glass slip, opens
  *       from that point like a lens and builds on demo data.
  * HOLDS: Markup only. The headline and the subtitle each hold two texts (hl__b before, hl__a after) in wrappers whose height swaps with the state, so there is never an empty gap under the shorter one. Data comes from inc/hero-data.php and weam_demo_match(); the look and the sequence from assets/css/hero.css (CSS only); the Connect and "See it before" button,
  *       the screen-reader messages and the funnel events from assets/js/hero.js. Both calls to action sit in the page flow from the first paint and are never behind the animation.
@@ -20,11 +20,6 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
 <section class="hero is-before" data-weam-hero aria-labelledby="hero-title">
   <noscript><link rel="stylesheet" href="<?php echo esc_url(get_theme_file_uri('assets/css/hero-nojs.css') . '?ver=' . weam_asset_ver('css/hero-nojs.css')); ?>"></noscript>
   <div class="hero__box" data-hero-box>
-  <span class="hero__sun" aria-hidden="true"></span>
-  <span class="hero__orb hero__orb--blue" aria-hidden="true"></span>
-  <span class="hero__orb hero__orb--warm" aria-hidden="true"></span>
-  <span class="hero__orb hero__orb--light" aria-hidden="true"></span>
-  <span class="hero__spot" aria-hidden="true"></span>
   <div class="hero__in">
     <div class="hero__copy">
       <h1 id="hero-title" class="hl"><span class="hl__b"><span class="hl__x">Every tool tells a different story.</span></span> <span class="hl__a"><span class="hl__x">Stop losing royalty you never see.</span></span></h1>
@@ -60,7 +55,7 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
                   <td><?php echo esc_html($usd($r['reported'])); ?></td>
                   <td><?php echo esc_html($usd($r['recorded'])); ?></td>
                   <td><?php echo esc_html($usd($r['deposits'])); ?></td>
-                  <td><span class="res res--<?php echo $gap ? 'gap' : 'ok'; ?>"><?php echo $gap ? 'Gap' : 'Matched'; ?></span></td>
+                  <td><span class="res res--<?php echo $gap ? 'gap' : 'ok'; ?>"><?php echo $gap ? 'Gap found' : 'Matched'; ?></span></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>

@@ -1,9 +1,12 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/glass.js
- * DOES: Makes the liquid glass answer the pointer and the scroll: the header pill gets a stronger shadow once the page moves, a glass blob slides between the nav links, every glass surface carries a bright spot that
- *       follows the pointer, the hero's light and colour glows lean toward the pointer, and on the home page the glows behind the colour boxes drift a little as they scroll past.
- * HOLDS: One easing loop (requestAnimationFrame, only while something is still moving, then it stops by itself) that writes CSS custom properties through the CSSOM: --mx and --my on a glass surface, --bx, --by, --bw and --bh
- *       on the nav blob, --px and --py on the hero glows, --sx and --sy on the hero light, --par on a section. No inline style attribute, no library, no network request, nothing stored.
+ * DOES: Makes the liquid glass answer the pointer and the scroll, and keeps the page at 24 frames a second or better: the header pill gets a stronger shadow (and the frost veil under it appears) once the page moves,
+ *       a glass blob slides between the nav links, and every glass surface carries a bright spot that follows the pointer. A frame watchdog measures the first seconds and, if the page cannot hold 24 frames a second,
+ *       switches on the lite mode.
+ * HOLDS: One easing loop (requestAnimationFrame, only while something is still moving, then it stops by itself) that writes CSS custom properties through the CSSOM: --mx and --my on a glass surface, and --bx, --by, --bw and --bh
+ *       on the nav blob. No inline style attribute, no library, no network request, nothing stored.
+ *       The lite mode is one class, is-lite, on <html>: glass.css and hero.css then drop the blur and the endless drift (the colour, the rims and the shadows stay). The watchdog takes about 100 frames after the page has loaded,
+ *       ignores any frame gap over half a second (a hidden or throttled tab is not a slow page) and judges on the median frame time, so one stutter does not trigger it. It never runs with reduced motion.
  *       The header class (is-scrolled) is the only thing that runs with reduced motion on; everything that moves is off then, and it stops cleanly if the setting is switched on while the page is open.
  *       Pointer effects need a mouse or pen (hover: hover and pointer: fine); touch screens get the static glass.
  */
@@ -126,52 +129,25 @@
     });
   }
 
-  /* ---- the hero: a soft light under the glass follows the pointer, and the three colour glows lean toward it by different amounts (the far ones less), so the glass has something moving to refract ---- */
-  var box = document.querySelector('[data-hero-box]');
-  if (box && fine && !off) {
-    var spot = box.querySelector('.hero__spot');
-    var orbs = Array.prototype.slice.call(box.querySelectorAll('.hero__orb'));
-    var hero = { v: [0, 0, 0, 0], t: [0, 0, 0, 0] };            // x and y of the light in px, x and y of the lean in -1 to 1
-    hero.step = function () {
-      var moving = ease(hero, 0.1);
-      if (spot) { spot.style.setProperty('--sx', hero.v[0].toFixed(0) + 'px'); spot.style.setProperty('--sy', hero.v[1].toFixed(0) + 'px'); }
-      orbs.forEach(function (o) { o.style.setProperty('--px', hero.v[2].toFixed(3)); o.style.setProperty('--py', hero.v[3].toFixed(3)); });
-      return moving;
+  /* ---- 24 frames a second, or the lite mode ---- */
+  if (!off && window.requestAnimationFrame) {
+    var watch = function () {
+      var deltas = [], prev = 0, n = 0;
+      var judge = function () {
+        if (deltas.length < 30) return;                                   // too few clean frames to say anything
+        deltas.sort(function (a, b) { return a - b; });
+        if (deltas[deltas.length >> 1] > 1000 / 24) document.documentElement.classList.add('is-lite');   // the typical frame took longer than 1/24 s
+      };
+      var frame = function (ts) {
+        if (off || document.hidden) return;
+        if (prev && ts - prev < 500) deltas.push(ts - prev);              // a gap over half a second is a stalled tab, not a measurement
+        prev = ts;
+        if (++n < 100) raf(frame); else judge();
+      };
+      raf(frame);
     };
-    box.addEventListener('pointermove', function (e) {
-      if (off || e.pointerType === 'touch') return;
-      var r = box.getBoundingClientRect();
-      hero.t = [e.clientX - r.left, e.clientY - r.top, clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1)];
-      wake(hero);
-    }, { passive: true });
-    box.addEventListener('pointerleave', function () { hero.t[2] = 0; hero.t[3] = 0; wake(hero); });
-  }
-
-  /* ---- the home page boxes: their glows drift against the scroll, a little slower than the page, so the colour has depth. Only the boxes on screen are touched. ---- */
-  if (document.body && document.body.classList.contains('home') && !off && 'IntersectionObserver' in window) {
-    var secs = Array.prototype.slice.call(document.querySelectorAll('.sec--yellow, .sec--ink, .sec--deep, .sec--tint, #scale, .sections-nav'));
-    var visible = [], pending = false;
-    var paint = function () {
-      pending = false;
-      if (off) return;
-      var vh = window.innerHeight || 800;
-      visible.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        el.style.setProperty('--par', clamp((vh / 2 - (r.top + r.height / 2)) * 0.09, -70, 70).toFixed(1));
-      });
-    };
-    var queue = function () { if (!pending) { pending = true; raf(paint); } };
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var i = visible.indexOf(en.target);
-        if (en.isIntersecting && i < 0) visible.push(en.target);
-        if (!en.isIntersecting && i >= 0) visible.splice(i, 1);
-      });
-      queue();
-    });
-    secs.forEach(function (el) { io.observe(el); });
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
+    if (document.readyState === 'complete') window.setTimeout(watch, 200);
+    else window.addEventListener('load', function () { window.setTimeout(watch, 200); });
   }
 
   /* if the visitor turns reduced motion on while the page is open, put the moving parts back and stop */
@@ -179,8 +155,8 @@
     off = true;
     bodies.length = 0;
     if (nav) { nav.classList.remove('has-blob', 'is-aimed'); }
-    Array.prototype.forEach.call(document.querySelectorAll('[style*="--mx"], [style*="--par"], [style*="--px"], [style*="--sx"]'), function (el) {
-      ['--mx', '--my', '--par', '--px', '--py', '--sx', '--sy'].forEach(function (p) { el.style.removeProperty(p); });
+    Array.prototype.forEach.call(document.querySelectorAll('[style*="--mx"]'), function (el) {
+      ['--mx', '--my'].forEach(function (p) { el.style.removeProperty(p); });
     });
   }
   if (calm.addEventListener) calm.addEventListener('change', function () { if (calm.matches) stop(); });

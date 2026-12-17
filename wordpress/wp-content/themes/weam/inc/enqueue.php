@@ -68,6 +68,15 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('weam-integrations', "$uri/js/integrations.js", ['weam-config'], weam_asset_ver('js/integrations.js'), true);
     wp_enqueue_style('weam-glass', "$uri/css/glass.css", ['weam-base', 'weam-sections'], weam_asset_ver('css/glass.css'));     // the glass header, pill buttons and the home boxes: after hero.css so it wins any tie, on every page (the header is on every page)
     wp_enqueue_script('weam-glass', "$uri/js/glass.js", [], weam_asset_ver('js/glass.js'), true);                              // the header state, the nav blob and the pointer highlight on glass: every page, all optional
+    if (is_page_template('page-templates/template-audience.php')) {       // the animated scenes of the two plan pages: after glass.css so they win any tie
+        $slug = (string) get_post_field('post_name', get_queried_object_id());
+        wp_enqueue_style('weam-plans', "$uri/css/plans.css", ['weam-glass'], weam_asset_ver('css/plans.css'));
+        if ($slug === 'up-to-100-locations') {
+            wp_enqueue_script('weam-plan-small', "$uri/js/plan-small.js", [], weam_asset_ver('js/plan-small.js'), true);   // receipt, ring of tools, outcome board
+        } elseif ($slug === 'over-100-locations') {
+            wp_enqueue_script('weam-plan-large', "$uri/js/plan-large.js", [], weam_asset_ver('js/plan-large.js'), true);   // dot field, ranked list, dial
+        }
+    }
 });
 
 /** Preload the two fonts that paint above the fold: Schibsted Grotesk (the hero title, the LCP) and Tinos (the wordmark) so it never waits for the stylesheet to be parsed. */

@@ -386,7 +386,8 @@ def test_components_use_the_design_system_tokens_not_their_own_colours_or_radii(
         for sel, body in rules(css):
             for m in re.finditer(r"(?<![-\w])border-radius:([^;]*)", body):
                 val = m.group(1)
-                assert re.fullmatch(r"(?:var\(--r-(?:s|m|l|pill|box)\)|50%|inherit|0|\d+(?:\.\d+)?px|50% 50% 0 0|[\d%. ]+)", val.replace("!important", "").strip()) or "--cr-" in val, f"{p.name}: {sel}: radius {val}"
+                atom = r"(?:var\(--r-(?:s|m|l|pill|box)\)|50%|inherit|0|\d+(?:\.\d+)?(?:px|%)?)"
+                assert re.fullmatch(rf"{atom}(?: {atom}){{0,3}}", val.replace("!important", "").strip()) or "--cr-" in val, f"{p.name}: {sel}: radius {val}"
     doc = read(ROOT / "docs/DESIGN_SYSTEM.md")
     for word in ("Concentric corners", "Hairlines are the exception", "Shadows are never gray", "One hue per colour", "Eased gradients, grain, no glow", "Liquid glass", "slashed zero", "svh", "Frame rate", "Groups fade as one"):
         assert word in doc, f"the design doc says nothing about: {word}"

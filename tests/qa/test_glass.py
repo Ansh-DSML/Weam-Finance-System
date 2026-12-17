@@ -170,7 +170,7 @@ def test_the_sticky_deck_band_is_left_alone_so_it_keeps_sticking():
 
 def test_nothing_in_the_glass_stylesheet_loops_and_every_blur_has_a_fallback():
     css = read(CSS / "glass.css")
-    assert "infinite" not in css and re.findall(r"@keyframes ([\w-]+)", css) == ["g-drop"], "the only endless motion on the site is the hero's logos; the one keyframe here plays once"
+    assert "infinite" not in css and re.findall(r"@keyframes ([\w-]+)", css) == ["g-drop", "p-row", "p-head", "p-rise"], "the only endless motion on the site is the hero's logos; the keyframes here (the header drop and the entrance of a band) play once"
     assert "@supports not ((backdrop-filter:blur(1px))" in css, "an old browser gets a plain, more opaque body"
     assert "transition:all" not in css.replace(" ", "")
 

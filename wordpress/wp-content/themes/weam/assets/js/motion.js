@@ -1,7 +1,8 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/motion.js
- * DOES: Small page enhancements that are all optional: reveal-on-scroll, count-up numbers, the back-to-top button and the FAQ group filter.
- * HOLDS: One IntersectionObserver for every [data-reveal] block (each reveals once; blocks already on screen are never hidden), a count-up for [data-count] numbers (the final text is already in the
+ * DOES: Small page enhancements that are all optional: reveal-on-scroll, the staged entrance of every section (headline first and slowest, then the sentence under it, then the blocks one by one), count-up numbers, the back-to-top button and the FAQ group filter.
+ * HOLDS: One IntersectionObserver for every [data-reveal] block (each reveals once; blocks already on screen are never hidden), a second one for the staged entrance (every h2 and every block of a section that is still below the fold gets st-wait,
+ *       and is-in when it comes into view; the pieces that arrive together are numbered in document order, and a heading in the batch makes the others hold a beat; scenes, the journey and the deck keep their own motion), a count-up for [data-count] numbers (the final text is already in the
  *       page), the show/hide and smooth scroll of [data-to-top] (a plain #top link without script), and the FAQ chips. With reduced motion nothing is hidden and nothing moves.
  *       Without this file every block is visible and every control still works. No inline script, no library, no network request.
  */
@@ -44,6 +45,46 @@
     later.forEach(function (el) { io.observe(el); });
     window.addEventListener('beforeprint', function () { items.forEach(function (el) { el.classList.add('is-in'); }); });
   }
+
+  /* ---- the staged entrance: the headline first and slowest, the sentence under it a beat later, then the blocks one after another ---- */
+  (function () {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var OWN = '[data-reveal], [data-scene], [data-route], .deck, .scene__tag';                  // these play their own motion, or none
+    var LEAF = '.ledger > li, .step, .card, .cs, .stat, .path, .wall__item, .checks > li, details, .gets > li, .sec__head > p, .answer';
+    var found = [];
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('main .sec:not(.deck)'), function (sec) {
+        var heads = Array.prototype.filter.call(sec.querySelectorAll('h2'), function (h) { return !h.closest(OWN + ', details, .path, .dcard, .stmt, .calc__out'); });
+        var cands = Array.prototype.filter.call(sec.querySelectorAll('.wrap > *, ' + LEAF), function (el) {
+          return !el.matches('.sec__head, h1, h2, script, style, template, [hidden]') && !el.matches(OWN) && !el.parentElement.closest(OWN);
+        });
+        cands = cands.filter(function (a) { return !cands.some(function (b) { return b !== a && a.contains(b); }); });      // a block that holds other blocks is left alone: its pieces arrive instead
+        heads.forEach(function (h) { h.classList.add('st-h'); found.push(h); });
+        cands.forEach(function (c) { found.push(c); });
+      });
+      var vh = window.innerHeight || 800;
+      var rects = found.map(function (el) { return el.getBoundingClientRect(); });                  // all the reads first, then all the writes: one layout, not one per block
+      var waiting = found.filter(function (el, i) { return !(rects[i].bottom <= 0 || rects[i].top < vh * 0.92); });   // above the fold or already passed: never hidden
+      if (!waiting.length) return;
+      var seen = new IntersectionObserver(function (entries) {
+        var batch = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        if (!batch.length) return;
+        batch.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+        var head = batch.some(function (el) { return el.classList.contains('st-h'); });
+        batch.forEach(function (el, i) {
+          el.style.setProperty('--n', String(Math.min(i, 6)));
+          el.style.setProperty('--hold', head && !el.classList.contains('st-h') ? '.4s' : '0s');
+          el.classList.add('is-in');
+          seen.unobserve(el);
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+      waiting.forEach(function (el) { el.classList.add('st-wait'); seen.observe(el); });
+      window.addEventListener('beforeprint', function () { waiting.forEach(function (el) { el.classList.add('is-in'); }); });
+      root.classList.add('motion-ready');                                                            // last: the hidden start state only exists once everything above has worked
+    } catch (err) {
+      found.forEach(function (el) { el.classList.remove('st-wait'); });                              // whatever went wrong, nothing is left hidden
+    }
+  })();
 
   var top = document.querySelector('[data-to-top]');
   var sentinel = document.querySelector('[data-top-sentinel]');

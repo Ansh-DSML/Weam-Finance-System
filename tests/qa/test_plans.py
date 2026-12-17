@@ -11,6 +11,7 @@ import importlib.util
 import json
 import math
 import re
+import shutil
 import subprocess
 
 import pytest
@@ -123,7 +124,9 @@ def test_the_ring_prints_k_tools_k_k_minus_1_over_2_lines_and_k_spokes_and_start
 def test_the_scripts_place_the_ring_exactly_where_php_does():
     js = read(JS / "plan-small.js")
     fn = re.search(r"  function pt\(i, k\) \{.*?\n  \}", js, flags=re.S).group(0)
-    exe = "node"
+    exe = shutil.which("node")
+    if not exe:
+        pytest.skip("Node not installed")
     out = subprocess.run([exe, "-e", fn + "; const o=[]; for (let k=3;k<=9;k++) for (let i=0;i<k;i++) o.push(pt(i,k)); console.log(JSON.stringify(o));"], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     mine = json.loads(out.stdout)

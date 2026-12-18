@@ -56,6 +56,39 @@ Rules for yellow: it is a fill or a rule. As small text it is allowed only on br
 
 Every ratio is asserted by `tests/qa/test_components.py` from the real token values (about 70 button, link and state pairs, all 4.5:1 or better, and the plain red held to 3:1 as a shape).
 
+## The home page is the footer's world
+
+The footer (a black card over a long-exposure picture of rings of light) set a second palette and a second mood, and the home page, and only the home page, now lives in it. Every other page keeps the owner's six colours above. **The footer itself is untouched: it is its picture on its own, as it always was, with nothing printed on it.**
+
+**The idea.** The page is the footer's black, so the footer is where the page was always going. Nothing competes with the footer's picture: the page is flat and quiet, and its colour comes in as slabs. The page ends in a short run: the marquee (the drum roll), a flat red closing slab with "Book a call", the Sections tiles, then the footer's picture.
+
+* **Colour.** The footer's own black `#0D0D0D` is the page; a card is one step up (`#151515`) with the footer's divider (`#2E2E2E`) as its only line; text is white and the footer's greys; the red ring (`#F0402A`) is the one action colour (a fill that carries black text, 5.1:1; text on the black, 5.1:1); the blue rings are calm and sit on a flat slab or a postcard. **No gradient, no grain, no glow and no shadow on any surface**: depth is a step of black and a line, and the three flat slabs give the page its rhythm (the red gap box, where the problem is; the blue pilot box, where the proof is; the red closing box, where you act). The white things stay white on the black (the logo tiles, the statement slip, the three screens), each reading its own dark text tokens.
+* **The hero's background** is a field of small dots on a 34 px grid, drawn on one canvas (`home.js`), not a picture: white at 14 percent, smaller and fainter under the headline and fuller behind the tools; it lights red under the pointer, a pale blue wave crosses it about every 13 seconds, and pressing Connect sends one red ring out from the stage. With reduced motion, or on a page that cannot hold 24 frames a second, it is the plain grid. (The first version was a set of concentric rings with comets; it crossed the text and read as clutter, so it was cut.)
+* **Type.** Headlines are the site's grotesque one step heavier and larger (section headlines 40 to 104 px, weight 800, tracking -0.042em). **The marquee is set in Newsreader Display**, a serif made for headlines, upright and italic, regular weight, no outline (an outlined variable font shows its internal contours): the register of the financial press and of an executive's boardroom paper, and the same family of voice as the FinanceOS wordmark's serif. Two small files (`newsreader-display-400.woff2`, `newsreader-display-italic-400.woff2`, 22 KB each, latin, SIL Open Font License, `font-display:swap`), self-hosted and declared in `home.css`, so only this page loads them. The wordmark's Tinos and the grotesque are unchanged.
+* **Motion.** Two script loops, no CSS loop. The marquee moves by time (distance = speed times the time since the last frame, so a slow frame never makes it jump): a steady 84 px per second, plus the scroll speed (signed: scrolling up slows a row and then turns it round), starting the moment it is on screen. The dot field draws only while the hero is on screen and the tab is in front. One-time moves: the gap box's three questions each draw their own rule, the slabs land, the three "moves" cards stack and slide over each other, headlines are printed from the top down. The back-to-top button is a black disc with a ring that fills (red, white, blue) as the page is read and glows at the end.
+* **How it is applied.** `assets/css/home.css`, loaded on the front page only after `glass.css`, every rule starting with `.home`. One block under `body.home` turns the theme's token names into the footer's world (`--ink` is white, `--yellow` the red ring, `--cream`/`--mist`/`--gray`/`--card` the black and its steps, `--muted` the footer grey), so every component that reads a token follows; then only what a token cannot say is written out.
+* **Tests.** `tests/qa/test_home_palette.py` (scope, the footer untouched, no gradient, one line colour, every text and fill pair, the loops, the field, the closing slab, the marquee), the widened guards in `tests/qa/test_finish.py` and `test_components.py`, and `tests/qa/test_fonts.py` (the marquee's serif is self-hosted, licensed, declared with swap and used by the marquee alone).
+
+| Token | Value | Used for | Reads |
+|---|---|---|---|
+| `--ft-red` | `#F0402A` | the red ring: the action fill, the accent text on black, bullets, bars, the dots under the pointer | ink on it 5.1:1; on the footer black 5.1:1; on a card 4.8:1 |
+| `--ft-red-hot` | `#FF6A4D` | hover of the red fill | ink on it 6.9:1 |
+| `--ft-red-deep` | `#B62117` | red as a fill that carries white text, and as text inside a white card | white on it 6.5:1; on white 6.5:1 |
+| `--ft-red-wash` | `#FDECE6` | a gap row inside the white statement | `--ft-red-deep` on it 5.7:1 |
+| `--ft-slab-red` | `#DD2D1D` | the red slabs: the gap box, the closing box and the red postcard | white on it 4.7:1 |
+| `--ft-blue` | `#96ACD6` | the pale blue of the outer rings: chart bars, the italic row's ring, the pale wave | ink on it 8.5:1 |
+| `--ft-blue-ring` | `#3A5A94` | the blue ring: the pilot slab and the blue postcard | white on it 6.8:1 |
+| `--ft-blue-pale` | `#D0DAEE` | the palest ring: small text on a blue surface | on the blue ring 4.9:1 |
+| `--ft-blue-deep` | `#1E2E64` | the deepest ring: the deep postcard | white on it 12.9:1 |
+| `--ft-raised` | `#151515` | a card on the black page | white on it 18:1; the soft grey 8:1 |
+| `--ft-wash` | `#1E1E1E` | the wash behind a hovered row | white on it 16.7:1 |
+| `--ft-grey` | `#A9ABB2` | secondary text on the black and on a card; the italic marquee row | on the black 8.5:1 |
+| `--ft-page` | `#F3F5FA` | the white things on the black: the postcard, the slip, the tiles | ink on it 17.8:1 |
+| `--ft-mist` | `#ECEFF5` | a quiet step inside a white thing | ink on it 16:1 |
+| `--ft-line` | `#D3D8E2` | a line inside a white thing | a line, not text |
+| `--ft-black-2` | `#25262A` | softer dark text inside a white thing | on white 15:1 |
+| `--ft-muted` | `#555B68` | secondary text inside a white thing | on white 6.8:1 |
+
 ## Type
 
 One family for the site, and one serif for the wordmark alone. The owner picked **Founders Grotesk** (Klim Type Foundry), a Swiss-style grotesque. It is a paid licence, so it is not in this repository. The site ships **Schibsted Grotesk**, a free grotesque under the SIL Open Font License, as a stand-in:

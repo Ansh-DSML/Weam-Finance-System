@@ -85,6 +85,7 @@ def test_the_before_is_only_seven_floating_tool_logos_no_picture_no_map_no_ring(
     assert re.search(r'<ul class="tools" aria-hidden="true">', php), "the floating logos are decoration: the real list of tools is in the statement"
     assert php.count('class="tool"') == 1 and "foreach ($src as $i => $t)" in php
     assert php.count("<svg") == 1 and '<svg class="stmt__ring"' in php, "the one drawing in the hero is the pen ring round the gap on the statement"
+    assert php.count("<canvas") == 1 and '<canvas class="hero__field" data-field aria-hidden="true">' in php and php.index("<canvas") < php.index('class="hero__box"'), "the background is one canvas of dots (home.js), full width, outside the box that animates in"
     for gone in ('class="links"', "links__p", "before__hub", "before__tag"):
         assert gone not in php, f"{gone} must not come back"
     css = read(THEME / "assets/css/hero.css")

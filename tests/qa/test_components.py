@@ -179,7 +179,7 @@ def test_no_stylesheet_uses_transition_all_bounce_or_an_endless_loop_outside_the
         for m in re.finditer(r"cubic-bezier\(([^)]*)\)", text):
             a, b, c, d = (float(x) for x in m.group(1).split(","))
             assert b <= 1 and d <= 1, f"{css.name}: {m.group(0)} overshoots (a bounce)"
-        if css.name != "hero.css":
+        if css.name not in ("hero.css", "home.css"):          # home.css: tests/qa/test_home_palette.py (reduced motion, and only while the box is on screen)
             loops = re.findall(r"animation:([a-z-]+)[^;}]*infinite", text)
             assert set(loops) <= {"ask-spin"}, f"{css.name}: endless animation outside the hero scene (only the loading spinner may loop): {loops}"
 

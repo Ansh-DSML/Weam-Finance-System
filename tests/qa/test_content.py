@@ -173,7 +173,9 @@ def test_two_plan_cards_sit_right_after_the_hero_and_are_never_tabs_or_a_table()
     parts = re.findall(r"'((?:hero-connect|section-[a-z-]+))'", front)
     assert parts[:2] == ["hero-connect", "section-paths"], parts
     assert parts == ["hero-connect", "section-paths", "section-leak-strip", "section-how", "section-command-cards",
-                     "section-calculator", "section-pilot-path", "section-trust", "section-faq", "section-final-cta"], "the funnel order is part of the design"
+                     "section-calculator", "section-pilot-path", "section-trust", "section-faq", "section-marquee", "section-final-cta"], "the funnel order is part of the design"
+    footer = read(THEME / "footer.php")
+    assert "section-final-cta" not in footer and "site-footer__stage" not in footer, "the footer is its picture on its own: nothing is printed on top of it"
     assert "section-team" not in front and "section-integrations-wall" not in front, "the owner removed the team and the tools wall from the home page"
     js = read(THEME / "assets/js/tiers.js")
     for key in ("data-path", "size", "weam:calc-input", "is-match"):

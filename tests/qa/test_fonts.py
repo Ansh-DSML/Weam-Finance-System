@@ -16,6 +16,8 @@ THEME = ROOT / "wordpress/wp-content/themes/weam"
 FONTS = THEME / "assets/fonts"
 WANTED = {"schibsted-grotesk-wght.woff2": ("Schibsted Grotesk", "400 900"),           # one variable file: every weight from 400 to 900
           "tinos-400.woff2": ("Tinos", "400")}                                         # the FinanceOS wordmark only: a Times-style serif, regular weight, never bold
+WANTED_HOME = {"newsreader-display-400.woff2": ("Newsreader Display", "400", "normal"),   # the home page's marquee only (declared in home.css): a serif made for headlines, at its display size,
+               "newsreader-display-italic-400.woff2": ("Newsreader Display", "400", "italic")}   # upright and italic, chosen for a finance audience of executives (SIL Open Font License)
 BASE = os.getenv("GATEWAY_URL")
 probe = load_script("browser_probe")
 live = pytest.mark.skipif(not BASE or not probe.find_chrome(), reason="needs GATEWAY_URL and Chrome")
@@ -26,24 +28,24 @@ def _known_gap(text: str) -> bool:
     return "favicon.ico" in text
 
 
-@pytest.mark.parametrize("name", sorted(WANTED))
+@pytest.mark.parametrize("name", sorted(WANTED) + sorted(WANTED_HOME))
 def test_font_file_is_a_small_valid_woff2(name):
     data = (FONTS / name).read_bytes()
     assert data[:4] == b"wOF2", "not a WOFF2 file"
     assert 5_000 < len(data) < 60_000, f"{len(data)} bytes: wrong subset?"
 
 
-@pytest.mark.parametrize("licence", ["OFL-Schibsted-Grotesk.txt", "OFL-Tinos.txt"])
+@pytest.mark.parametrize("licence", ["OFL-Schibsted-Grotesk.txt", "OFL-Tinos.txt", "OFL-Newsreader.txt"])
 def test_licences_ship_with_the_fonts(licence):
     text = read(FONTS / licence)
     assert "SIL OPEN FONT LICENSE" in text.upper() and "VERSION 1.1" in text.upper(), "the licence text must ship with the font"
 
 
 def test_no_font_file_or_licence_is_left_behind():
-    """Every file in assets/fonts is either a font declared in tokens.css or the licence of one."""
-    css = read(THEME / "assets/css/tokens.css")
+    """Every file in assets/fonts is either a font declared in tokens.css (or, for the marquee's serif, in home.css) or the licence of one."""
+    css = read(THEME / "assets/css/tokens.css") + read(THEME / "assets/css/home.css")
     for f in FONTS.iterdir():
-        assert f.name in WANTED or f.name.startswith(("OFL-Schibsted", "OFL-Tinos")), f"{f.name} is not used any more"
+        assert f.name in WANTED or f.name in WANTED_HOME or f.name.startswith(("OFL-Schibsted", "OFL-Tinos", "OFL-Newsreader")), f"{f.name} is not used any more"
         if f.suffix == ".woff2":
             assert f.name in css, f"{f.name} has no @font-face rule"
 
@@ -61,6 +63,21 @@ def test_every_file_has_a_font_face_rule_with_swap():
         assert (FONTS / src).exists() and WANTED[src] == (family, weight)
         seen.add(src)
     assert seen == set(WANTED)
+
+
+def test_the_marquees_serif_is_declared_with_swap_self_hosted_and_used_by_the_marquee_alone():
+    css = read(THEME / "assets/css/home.css")
+    faces = re.findall(r"@font-face\{([^}]*)\}", css)
+    assert len(faces) == len(WANTED_HOME)
+    for f in faces:
+        family = re.search(r"font-family:'([^']+)'", f).group(1)
+        style = re.search(r"font-style:(\w+);", f).group(1)
+        weight = re.search(r"font-weight:(\d+);", f).group(1)
+        src = re.search(r"url\('\.\./fonts/([^']+)'\)", f).group(1)
+        assert "font-display:swap" in f and WANTED_HOME[src] == (family, weight, style), src
+    users = [(n, m) for n, c in {p.name: read(p) for p in (THEME / "assets/css").glob("*.css")}.items() for m in re.findall(r"[^{}]*\{[^{}]*var\(--font-editorial\)[^{}]*\}", c)]
+    assert users and all(n == "home.css" and ".marquee__item" in m for n, m in users), f"the editorial serif belongs to the marquee alone: {users}"
+    assert not re.search(r"font-weight:\s*[5-9]00[^;]*;[^}]*font-editorial", css), "regular weight only: it is a display face, not a bold one"
 
 
 def test_the_serif_is_used_for_the_wordmark_alone_and_never_in_bold():
@@ -128,8 +145,9 @@ def test_browser_loads_fonts_only_from_our_origin():
     p = asyncio.run(go())
     from urllib.parse import urlparse
     assert p.hosts == {urlparse(BASE).netloc}, f"third-party hosts contacted: {p.hosts}"
-    loaded = {(f["family"], int(f["weight"])) for f in p.fonts if f["status"] == "loaded"}
+    loaded = {(f["family"], int(str(f["weight"]).split()[0])) for f in p.fonts if f["status"] == "loaded"}      # a variable face reports its range ("400 900"): the first number is enough here
     assert any(fam == "Schibsted Grotesk" for fam, _ in loaded) and any(fam == "Tinos" for fam, _ in loaded), loaded
+    assert any(fam == "Newsreader Display" for fam, _ in loaded), "the home page's marquee serif loads from our own origin too"
     failed = [r["url"] for r in p.requests if (r["status"] >= 400 or r["status"] == 0) and not _known_gap(r["url"])]
     assert not failed, failed
     assert not [e for e in p.console_errors if not _known_gap(e)], p.console_errors

@@ -343,7 +343,7 @@ def test_the_home_cards_tell_problem_fix_result_on_the_cream_page_so_two_yellows
     bands = ["yellow"]                                                                    # the hero box
     for part in front[1:]:
         m = re.search(r'<section class="sec sec--(\w+)', read(THEME / "template-parts" / f"{part}.php"))
-        bands.append(m.group(1))
+        bands.append(m.group(1) if m else "marquee")                                      # the marquee is not a band: it is its own black strip
     assert all(a != b for a, b in zip(bands, bands[1:])), f"two neighbouring bands share a colour: {bands}"
     assert bands[:3] == ["yellow", "cream", "yellow"]
 

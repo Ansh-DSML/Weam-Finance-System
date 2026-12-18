@@ -66,10 +66,10 @@ def test_every_linear_gradient_is_eased_or_a_flat_fill_never_a_straight_two_colo
     for m in re.finditer(r"linear-gradient\(((?:[^()]|\([^()]*\))*)\)", css):
         args = m.group(1).strip()
         flat = re.fullmatch(r"var\((--[\w-]+)\),\s*var\(\1\)", args)                      # the underline trick: one colour, no ramp
-        eased = re.fullmatch(r"\d+deg,\s*var\(--(?:ez|fz|lg|wz)-[\w-]+\)", args)           # an eased stop list from tokens.css
+        eased = re.fullmatch(r"\d+deg,\s*var\(--(?:ez|fz|lg|wz|ft)-[\w-]+\)", args)           # an eased stop list from tokens.css (the --ft-* ones are the home page's footer palette)
         assert flat or eased, f"a straight gradient (the eye finds its start and its end): linear-gradient({args[:80]})"
     for m in re.finditer(r"radial-gradient\(((?:[^()]|\([^()]*\))*)\)", css):
-        assert re.search(r"var\(--lg-(?:spot|glint)\)$", m.group(1).strip()), f"a hand-picked radial gradient: {m.group(1)[:80]}"
+        assert re.search(r"var\(--(?:lg-(?:spot|glint)|ft-[\w-]+)\)$", m.group(1).strip()), f"a hand-picked radial gradient: {m.group(1)[:80]}"   # a glow or a spot is always an eased fade from tokens.css
 
 
 def test_grain_is_a_small_data_image_in_the_owners_brown_and_sits_on_every_big_gradient():
@@ -132,8 +132,9 @@ def test_the_shadow_and_rim_colours_keep_the_hue_of_their_surface():
 
 # ---- one hue per colour -------------------------------------------------------------------------------------------------
 def test_every_colour_in_every_stylesheet_stays_in_the_hue_of_one_of_the_owners_colours():
-    """Yellow and brown (38 to 52), red (5 to 20), light blue (195 to 215). A colour with no real saturation is a neutral (the blue-whites and the white). A gradient that ran from yellow to blue would pass through a green: none does."""
-    families = ((36, 52), (5, 20), (195, 215))
+    """Yellow and brown (38 to 52), red (0 to 20), light blue and the blue rings of the footer picture (195 to 230). A colour with no real saturation is a neutral (the blue-whites, the greys, the black and the white).
+    A gradient that ran from yellow to blue would pass through a green: none does, and nothing sits between 255 and 345 (purple, magenta). The red and blue rings are the home page's footer palette (--ft-* in tokens.css)."""
+    families = ((36, 52), (0, 20), (195, 230))
     found = []
     for p in list(CSS.glob("*.css")):
         css = strip(read(p))
@@ -149,7 +150,7 @@ def test_every_colour_in_every_stylesheet_stays_in_the_hue_of_one_of_the_owners_
         h, s, v = hue_of(*rgb)
         if s < 0.12 or v < 0.1:
             continue
-        assert any(lo <= h <= hi for lo, hi in families), f"{name}: rgb{rgb} has hue {h:.0f}, outside yellow, brown, red and light blue"
+        assert any(lo <= h <= hi for lo, hi in families), f"{name}: rgb{rgb} has hue {h:.0f}, outside yellow, brown, red and blue"
 
 
 def test_a_gradient_never_runs_between_two_hues():
@@ -164,10 +165,12 @@ def test_a_gradient_never_runs_between_two_hues():
 # ---- hairlines ------------------------------------------------------------------------------------------------------------
 def test_no_hairline_borders_except_where_they_carry_meaning():
     allowed = (".compare th", ".sandbox__table th", ".faq details", ".faq__group details", ".stmt__table th", ".site-footer__bar")          # the rows of a table, the dividers of a list of questions, and the one divider in the footer (the owner's reference picture has it: near-black on black)
-    for sel, body in rules(all_css()):
+    # the home page is black like the footer and separates a card from the page the way the footer separates its links from its small print: one hairline in the footer's own divider colour (test_home_palette.py checks that every line in home.css is that colour)
+    no_home = lambda: "\n".join(strip(read(p)) for p in SHEETS if p.name != "home.css")   # noqa: E731
+    for sel, body in rules(no_home()):
         for m in re.finditer(r"(?<![-\w])(?:border(?:-(?:top|bottom|left|right))?|outline):\s*1px[^;]*", body):
             assert any(sel.startswith(a) for a in allowed), f"a 1 px line around or between things: {sel}{{{m.group(0)}}}"
-    for sel, body in rules(all_css()):
+    for sel, body in rules(no_home()):
         assert not re.search(r"box-shadow:[^;]*0 0 0 1px", body), f"a 1 px ring made of a shadow: {sel}"
     base, sections = strip(read(CSS / "base.css")), strip(read(CSS / "sections.css"))
     assert "border-bottom:1px solid var(--gray)}" not in dict(rules(base)).get(".site-header", "") and "border-top" not in dict(rules(base))[".sections-nav"]

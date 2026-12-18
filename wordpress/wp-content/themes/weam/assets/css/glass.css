@@ -112,7 +112,7 @@
 /* ---- buttons: pills, with the main call to action the largest thing you can press ---------------------------------------------------------------------------------------------- */
 .btn{border-radius:var(--r-pill);white-space:nowrap;text-align:center}
 .btn--book:not(.btn--sm){min-height:58px;padding:0 34px;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.hero__cta .btn--book,.trend-band__cta .btn--book,.ctas .btn--book{min-height:64px;padding:0 38px;font-size:19px}
+.hero__cta .btn--book,.ctas .btn--book{min-height:64px;padding:0 38px;font-size:19px}
 .btn--book:not(.btn--sm)::after{content:"";flex:none;width:9px;height:9px;margin-left:-2px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg)}
 .btn--pilot:not(.btn--sm){min-height:56px}
 @media (prefers-reduced-motion:no-preference){
@@ -122,7 +122,7 @@
 /* a label that has to wrap (a very narrow phone) wraps evenly and the button grows to fit it; everywhere else a button label stays on one line */
 @media(max-width:420px){
   .btn,.connect,.consent__btn,.ask__send{white-space:normal;text-wrap:balance;line-height:1.15;padding-top:10px;padding-bottom:10px}
-  .hero__cta .btn--book,.trend-band__cta .btn--book,.ctas .btn--book{padding-left:26px;padding-right:26px;font-size:18px}
+  .hero__cta .btn--book,.ctas .btn--book{padding-left:26px;padding-right:26px;font-size:18px}
 }
 
 /* ---- the bands: an eased gradient to a deeper or lighter shade of the same colour, grain on top (so it is not smooth and digital), and no glow. Rounded boxes on the home page. ------------------------------------------------- */
@@ -163,10 +163,9 @@ body{background:linear-gradient(180deg,var(--ez-cream)),var(--cream)}
 .nav__item>a{--cr-o:22;--cr-g:0;--cr-f:22}                                           /* the link inside its item touches the item's edge: same radius, no gap */
 .hero__facts li::before{--cr-o:29;--cr-g:15;--cr-f:14}                               /* the tick disc in a 58 px fact pill, 15 px in: a circle */
 .switch button{--cr-o:12;--cr-g:5.5;--cr-f:6}                                        /* a segment in the switch: 1.5 px border + 4 px padding */
-.trend__tag{--cr-o:22;--cr-g:16;--cr-f:16}                                           /* the tag in the corner of the chart card: close to the edge, eased toward a pill */
 .wall__link{--cr-o:12;--cr-g:0;--cr-f:12}                                            /* the link fills its tile to the edge */
 @supports (width:calc(clamp(0,(2 - 1 / 2) / (1 / 2),1) * 1px)){
-  .site-header .nav>a,.nav__item,.nav__blob,.nav__item>a,.hero__facts li::before,.switch button,.trend__tag,.wall__link{
+  .site-header .nav>a,.nav__item,.nav__blob,.nav__item>a,.hero__facts li::before,.switch button,.wall__link{
     --cr-t:clamp(0,(var(--cr-g) - var(--cr-o) / 2) / (var(--cr-o) / 2),1);
     --cr-k:calc(var(--cr-t) * var(--cr-t) * (3 - 2 * var(--cr-t)));
     --cr-b:max(var(--cr-o) - var(--cr-g),var(--cr-o) / 2);
@@ -175,7 +174,7 @@ body{background:linear-gradient(180deg,var(--ez-cream)),var(--cream)}
 }
 
 /* ---- type: nothing thin. Body copy is 450 and small text is 500 (the font is a variable file, so these are real weights, not a faux bold). :where() keeps this at zero specificity, so a rule that sets a heavier weight still wins. ---- */
-:where(small,figcaption,caption,.sec__note,.card__mods,.calc__note,.calc__steps,.calc__scale,.int__note,.field__hint,.form__note,.form__privacy,.sandbox__note,.ask__q,.ask__hint,.ask__ref,.ask__based,.chip__why,.crumbs ol,.pp__kpi-note,.stat small,.wall__item small,.dcard__mods,.trend__note,.stmt__foot,.site-footer__legal,.field__err){font-weight:var(--fw-small)}
+:where(small,figcaption,caption,.sec__note,.card__mods,.calc__note,.calc__steps,.calc__scale,.int__note,.field__hint,.form__note,.form__privacy,.sandbox__note,.ask__q,.ask__hint,.ask__ref,.ask__based,.chip__why,.crumbs ol,.pp__kpi-note,.stat small,.wall__item small,.dcard__mods,.stmt__foot,.site-footer__legal,.field__err){font-weight:var(--fw-small)}
 /* code: a monospace face with a slashed zero, so a 0 is never mistaken for an O (the CSV column names, an API field, a figure in a sample) */
 code,kbd,samp,pre,.mono{font-family:var(--font-mono);font-size:.92em;font-weight:var(--fw-small);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1,"tnum" 1}
 pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}

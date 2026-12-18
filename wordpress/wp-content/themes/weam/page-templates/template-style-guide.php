@@ -148,8 +148,6 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'cream' => 'Cream ba
   <nav class="deck__nav" aria-label="Example dot buttons" style="display:flex;justify-content:center;gap:10px;margin-top:24px" data-sg="deck-nav"><button type="button" class="deck__dot" aria-label="Current card" aria-current="true"></button><button type="button" class="deck__dot" aria-label="Another card"></button><button type="button" class="deck__dot" aria-label="Another card"></button></nav>
 </div></section>
 
-<?php get_template_part('template-parts/footer-trend'); // the footer band: trend-band (words and calls to action) beside trend (the rising chart card) ?>
-
 <section class="sec sec--paper"><div class="wrap">
   <h2>Stat cards</h2>
   <div class="stats" data-sg="stats">

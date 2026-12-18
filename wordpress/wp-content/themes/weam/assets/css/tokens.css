@@ -38,6 +38,14 @@
   --card:#FFFFFF;         /* a card or panel, one step lighter than the page */
   --muted:#6B5E43;        /* secondary text on light (on the page 6.1:1, on white 6.4:1) */
   --muted-dark:#E8DFC8;   /* secondary text on the brown (10.4:1), on the deep band 12.3:1 */
+  /* the footer: one black for the card and for the sky of its picture (scripts/make_footer_art.py paints exactly this, so the picture has no edge), and a short ladder of greys on it */
+  --foot:#0D0D0D;
+  --foot-line:#2E2E2E;    /* the one divider, a line you can see (the owner asked for more contrast) */
+  --foot-head:#FFFFFF;    /* column titles (19.4:1) */
+  --foot-text:#FFFFFF;    /* the sentence under the logo (19.4:1) */
+  --foot-fine:#E4E4E4;    /* the copyright line (15.3:1) */
+  --foot-link:#D6D6D6;    /* the links (13.4:1) */
+  --foot-legal:#BEBEBE;   /* the small print (10.5:1) */
   --red-tint:#FDECE6;     /* red wash: an error box, a gap row (red-deep on it 5.1:1) */
   /* type: one family, a grotesque with real weight. Founders Grotesk (Klim Type Foundry) is a paid licence: if the owner buys it, put its woff2 in
      assets/fonts, add an @font-face for it above and it takes over from the first name below. */
@@ -100,11 +108,11 @@
 
 /* ---- surfaces: the colour of a shadow and of a glass rim follow the colour they sit on. --sh and --rim change per surface; the tokens built from them are written again on every surface (a custom property that names
         var() resolves where it is declared, so one copy at :root would always use the white page's colours). Any new coloured surface goes in both lists. ---- */
-.sec--yellow,.hero__box,.card--more,.screen,.trend__card,.dcard--lead,.dcard--sun,.slot{--sh:122 89 0;--rim:254 222 101}
+.sec--yellow,.hero__box,.card--more,.screen,.dcard--lead,.dcard--sun,.slot{--sh:122 89 0;--rim:254 222 101}
 .dcard--blue{--sh:30 76 110;--rim:185 224 250}
 .dcard--red{--sh:112 30 8;--rim:232 103 65}
-.sec--ink,.sec--deep,.trend-band,.site-footer,.consent,.calc__out,.path,.dcard--ink,.dcard--more{--sh:16 11 2;--rim:91 76 42}
-:root,.sec--yellow,.hero__box,.card--more,.screen,.trend__card,.dcard--lead,.dcard--sun,.slot,.dcard--blue,.dcard--red,.sec--ink,.sec--deep,.trend-band,.site-footer,.consent,.calc__out,.path,.dcard--ink,.dcard--more{
+.sec--ink,.sec--deep,.site-footer,.consent,.calc__out,.path,.dcard--ink,.dcard--more{--sh:16 11 2;--rim:91 76 42}
+:root,.sec--yellow,.hero__box,.card--more,.screen,.dcard--lead,.dcard--sun,.slot,.dcard--blue,.dcard--red,.sec--ink,.sec--deep,.site-footer,.consent,.calc__out,.path,.dcard--ink,.dcard--more{
   --lg-edge:inset 0 1.5px 1px rgb(255 255 255 / .95),inset 1.5px 0 1px rgb(255 255 255 / .55),inset 0 -1.5px 1px rgb(var(--rim) / .7),inset -1.5px 0 1px rgb(var(--rim) / .45),inset 0 0 28px rgb(255 255 255 / .3);
   --lg-drop:0 24px 44px -24px rgb(var(--sh) / .5);
   --shadow-lift:0 1px 2px rgb(var(--sh) / .08),0 12px 24px -8px rgb(var(--sh) / .22);

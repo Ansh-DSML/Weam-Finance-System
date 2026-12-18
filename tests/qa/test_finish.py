@@ -86,7 +86,7 @@ def test_grain_is_a_small_data_image_in_the_owners_brown_and_sits_on_every_big_g
     sec = read(ROOT / "wordpress/wp-content/plugins/weam-core/includes/class-weam-security.php")
     assert re.search(r"img-src[^;']*'self'[^;]*data:", sec + csp), "the grain is a data: image, which the CSP must allow for images"
     glass, hero, sections = (strip(read(CSS / f)) for f in ("glass.css", "hero.css", "sections.css"))
-    for sel in (".sec--yellow", ".sec--tint", ".sec--ink", ".sec--deep"):
+    for sel in (".sec--yellow", ".sec--ink", ".sec--deep"):
         assert "var(--grain" in dict(rules(glass))[sel], sel
     assert "var(--grain)" in first(hero, ".hero__box") and "var(--grain)" in first(hero, ".stmt")
     assert "var(--grain)" in first(sections, ".slot__ph")
@@ -119,8 +119,8 @@ def test_every_shadow_is_tinted_to_its_surface_and_none_is_gray_or_black():
 
 def test_the_shadow_and_rim_colours_keep_the_hue_of_their_surface():
     src = tokens_src()
-    surfaces = {"yellow": (38, 52), "tint": (195, 215), "red": (5, 20), "ink": (36, 52)}
-    for sel, key in ((".sec--yellow,", "yellow"), (".sec--tint,", "tint"), (".dcard--red{", "red"), (".sec--ink,", "ink")):
+    surfaces = {"yellow": (38, 52), "blue": (195, 215), "red": (5, 20), "ink": (36, 52)}
+    for sel, key in ((".sec--yellow,", "yellow"), (".dcard--blue{", "blue"), (".dcard--red{", "red"), (".sec--ink,", "ink")):
         line = next(ln for ln in src.splitlines() if ln.startswith(sel))
         sh = re.search(r"--sh:(\d+) (\d+) (\d+)", line)
         rim = re.search(r"--rim:(\d+) (\d+) (\d+)", line)
@@ -154,7 +154,7 @@ def test_every_colour_in_every_stylesheet_stays_in_the_hue_of_one_of_the_owners_
 
 def test_a_gradient_never_runs_between_two_hues():
     src = tokens_src()
-    for name in ("ez-sun", "ez-sky", "ez-ink", "ez-deep"):
+    for name in ("ez-sun", "ez-cream", "ez-ink", "ez-deep"):
         hues = []
         for r, g, b in re.findall(r"rgb\((\d+) (\d+) (\d+)\) [\d.]+%", re.search(rf"--{name}:([^;]*);", src).group(1)):
             hues.append(hue_of(int(r), int(g), int(b))[0])
@@ -163,7 +163,7 @@ def test_a_gradient_never_runs_between_two_hues():
 
 # ---- hairlines ------------------------------------------------------------------------------------------------------------
 def test_no_hairline_borders_except_where_they_carry_meaning():
-    allowed = (".compare th", ".sandbox__table th", ".faq details", ".stmt__table th")          # the rows of a table, the dividers of a list of questions
+    allowed = (".compare th", ".sandbox__table th", ".faq details", ".faq__group details", ".stmt__table th")          # the rows of a table, the dividers of a list of questions
     for sel, body in rules(all_css()):
         for m in re.finditer(r"(?<![-\w])(?:border(?:-(?:top|bottom|left|right))?|outline):\s*1px[^;]*", body):
             assert any(sel.startswith(a) for a in allowed), f"a 1 px line around or between things: {sel}{{{m.group(0)}}}"

@@ -4,7 +4,7 @@
  *       their eased gradients and grain, concentric corners, the type floor (no thin small text, slashed zeros in code), button text wrap, one left edge instead of centred blocks, and the guards (nothing scrolls sideways,
  *       a lite mode when the page cannot hold 24 frames a second).
  * HOLDS: The frost veil (a progressive blur strip under the sticky header); the header pill and its nav (a "+" on every link, a one-sentence peek card on hover, and a glass blob that slides between the links, added by glass.js);
- *       the .btn pill shape, the larger primary call to action and its arrow; the bands (.sec--yellow, --ink, --deep, --tint: an eased gradient plus grain, and on the home page rounded boxes); the plan cards (#scale .path);
+ *       the .btn pill shape, the larger primary call to action and its arrow; the bands (.sec--yellow, --ink, --deep, --tint: an eased gradient plus grain; on the home page the yellow and brown ones are rounded boxes and everything else has no box, on the cream gradient of .home); the plan cards (#scale .path);
  *       the Sections navigator; the concentric-corner rule (see the block that starts "concentric corners"); the weight floor; the is-lite rules.
  *       Colours come from tokens.css: eased gradients (--ez-*, --fz-*, --lg-*), the grain (--grain, --grain-lit) and the surface tokens (--sh, --rim, --lg-edge, --lg-drop), so a shadow is always the colour of its surface.
  *       Nothing here loops: the only endless motion on the site is the logo drift in hero.css. The one place a gray could creep in, a shadow, is written as rgb(var(--sh) / alpha) and never as a gray.
@@ -127,11 +127,14 @@
 
 /* ---- the bands: an eased gradient to a deeper or lighter shade of the same colour, grain on top (so it is not smooth and digital), and no glow. Rounded boxes on the home page. ------------------------------------------------- */
 .sec--yellow{background:var(--grain),linear-gradient(205deg,var(--lg-veil)),linear-gradient(160deg,var(--ez-sun)),var(--yellow)}
-.sec--tint{background:var(--grain),linear-gradient(205deg,var(--lg-veil)),linear-gradient(160deg,var(--ez-sky)),var(--blue)}
 .sec--ink{background:var(--grain-lit),linear-gradient(205deg,var(--lg-glint)),linear-gradient(160deg,var(--ez-ink)),var(--ink)}
 .sec--deep{background:var(--grain-lit),linear-gradient(205deg,var(--lg-glint)),linear-gradient(160deg,var(--ez-deep)),var(--ink-deep)}
-.home :is(.sec--yellow,.sec--ink,.sec--deep,.sec--tint){position:relative;isolation:isolate;overflow:hidden;overflow:clip;max-width:var(--box-max);margin:clamp(10px,1.4vw,18px) max(var(--page-pad),calc((100% - var(--box-max)) / 2));border-radius:var(--r-box)}
-.home .sections-nav{position:relative;isolation:isolate;overflow:hidden;overflow:clip;max-width:var(--box-max);margin:clamp(10px,1.4vw,18px) max(var(--page-pad),calc((100% - var(--box-max)) / 2));border-radius:var(--r-box);background:var(--grain),linear-gradient(205deg,var(--lg-veil)),linear-gradient(160deg,var(--ez-sky)),var(--blue)}
+.home :is(.sec--yellow,.sec--ink,.sec--deep){position:relative;isolation:isolate;overflow:hidden;overflow:clip;max-width:var(--box-max);margin:clamp(10px,1.4vw,18px) max(var(--page-pad),calc((100% - var(--box-max)) / 2));border-radius:var(--r-box)}
+/* the cream page, on EVERY page: the sections that are not a yellow or brown band (the plans, the services deck, the calculator, trust, the questions, the Sections navigator, every cream, paper or white band of an inner page) have no
+   colour of their own. The page behind them is one cream that eases from pale at the top to warmer at the foot (--ez-cream, solid --cream where gradients are not understood). There is no blue band anywhere; on the home page the
+   yellow and brown ones are rounded boxes, on inner pages they stay full-width. */
+body{background:linear-gradient(180deg,var(--ez-cream)),var(--cream)}
+:is(.sec--cream,.sec--paper,.sec--white,.sections-nav){background:transparent}
 
 /* the two plan cards: dark glass (the brown is still at least 82 percent, so the white text keeps its contrast), a faint pale-yellow glint where the pointer is, and no outline */
 .home .path{background:var(--grain-lit),radial-gradient(320px circle at var(--mx,18%) var(--my,-12%),var(--lg-glint)),linear-gradient(150deg,var(--lg-body-dark));-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
@@ -141,7 +144,7 @@
 /* ---- the Sections navigator: glass tiles on soft colour, Home first with a yellow rim --------------------------------------------------------------------------------------- */
 .sections-nav{border-top:0}
 .sections-nav__grid{gap:16px}
-.sections-nav__card{padding:var(--s5) var(--s7) var(--s5) var(--s5);border:0;border-radius:28px;background:var(--grain),radial-gradient(240px circle at var(--mx,20%) var(--my,-16%),var(--lg-spot)),linear-gradient(145deg,var(--lg-body));-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-drop);
+.sections-nav__card{padding:var(--s5) var(--s7) var(--s5) var(--s5);border:0;border-radius:28px;background:var(--grain),radial-gradient(240px circle at var(--mx,20%) var(--my,-16%),var(--lg-spot)),linear-gradient(145deg,var(--lg-body-peek));-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-drop);
   transition:translate var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-soft)}
 .sections-nav__card::after{right:var(--s5);top:var(--s5)}
 .sections-nav__card:hover{background-color:transparent;translate:0 -4px;box-shadow:var(--lg-edge),0 30px 50px -24px rgb(var(--sh) / .55)}

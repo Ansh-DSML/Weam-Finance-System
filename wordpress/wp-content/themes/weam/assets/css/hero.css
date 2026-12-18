@@ -11,7 +11,7 @@
  *       Only opacity, transform, translate, scale, rotate, colour and clip-path move (plus the headline wrappers' row height, a short transition that the lite mode turns off): no layout property is animated in a keyframe.
  *       States on .hero: is-before (first paint), is-after (connected), is-back (the short way home), is-paused (set by hero.js while off screen). hero-nojs.css shows the finished after state without script.
  */
-.hero{position:relative;background:var(--paper);color:var(--ink);padding:0 var(--page-pad) clamp(10px,1.4vw,18px)}
+.hero{position:relative;background:transparent;color:var(--ink);padding:0 var(--page-pad) clamp(10px,1.4vw,18px)}
 .hero__box{position:relative;overflow:hidden;overflow:clip;isolation:isolate;display:flex;align-items:center;max-width:var(--box-max);margin:0 auto;padding:clamp(36px,5vw,76px) clamp(22px,5vw,80px);border-radius:var(--r-box);
   background:var(--grain),linear-gradient(205deg,var(--lg-veil)),linear-gradient(160deg,var(--ez-sun)),var(--yellow);   /* grain, a pale sheen from the top right, the yellow easing to the light yellow. One hue, no glow. */
   min-height:clamp(560px,calc(100vh - var(--header-h) - 24px),840px);min-height:clamp(560px,calc(100svh - var(--header-h) - 24px),840px)}

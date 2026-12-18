@@ -22,7 +22,7 @@ while (have_posts()) : the_post();
   <?php if ($pp['mods'] !== '') : ?><div class="sec__eyebrow"><?php echo esc_html($pp['mods']); ?></div><?php endif; ?>
   <h1><?php echo esc_html(get_the_title()); ?></h1>
   <?php if ($pp['lede'] !== '') : ?><p class="sec__lead"><?php echo esc_html($pp['lede']); ?></p><?php endif; ?>
-  <?php if ($pp['kpi'] !== '') : ?><p class="pp__kpi"><span class="card__kpi"><?php echo esc_html($pp['kpi']); ?></span> <span class="pp__kpi-note">Example from demo data, not a customer result.</span></p><?php endif; ?>
+  <?php if ($pp['kpi'] !== '') : ?><p class="pp__kpi"><span class="card__kpi"><?php echo esc_html($pp['kpi']); ?></span></p><?php endif; ?>
 </div></section>
 
 <?php if ($pp['sandbox'] === 'royalty') : ?>
@@ -70,7 +70,7 @@ while (have_posts()) : the_post();
 <?php endif; ?>
 
 <?php if ($pp['matrix']) : ?>
-<section class="sec sec--tint pp__block" id="matrix" data-weam-matrix aria-labelledby="matrix-h"><div class="wrap">
+<section class="sec sec--cream pp__block" id="matrix" data-weam-matrix aria-labelledby="matrix-h"><div class="wrap">
   <h2 id="matrix-h">Pick your size</h2>
   <div class="switch" role="group" aria-label="Show capabilities for" data-matrix-switch hidden>
     <button type="button" aria-pressed="true" data-tier="all">All</button>

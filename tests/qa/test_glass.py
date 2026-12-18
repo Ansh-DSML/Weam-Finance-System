@@ -56,10 +56,10 @@ YELLOW = rgb(token("yellow"))
 
 
 # ---- the hero is a box ----------------------------------------------------------------------------------------------
-def test_the_hero_is_a_rounded_yellow_box_on_the_white_page_not_a_full_width_band():
+def test_the_hero_is_a_rounded_yellow_box_on_the_page_not_a_full_width_band():
     css = read(CSS / "hero.css")
     outer, box = rule(css, ".hero"), rule(css, ".hero__box")
-    assert "background:var(--paper)" in outer and "padding:0 var(--page-pad)" in outer, "the page colour shows around the box"
+    assert "background:transparent" in outer and "padding:0 var(--page-pad)" in outer, "the page colour (the cream gradient on the home page) shows around the box: the outer has none of its own"
     assert "var(--ez-sun)" in box and "var(--grain)" in box and "var(--yellow)" in box, "an eased yellow, grain on top, and the plain yellow as the fallback"
     assert "border-radius:var(--r-box)" in box and "max-width:var(--box-max)" in box
     assert "overflow:hidden" in box and "isolation:isolate" in box, "everything is clipped to the rounded corners"
@@ -151,16 +151,54 @@ def test_the_nav_blob_and_peek_move_only_when_motion_is_allowed_and_the_links_wo
 
 
 # ---- the home page ---------------------------------------------------------------------------------------------------
-def test_the_home_colour_bands_are_rounded_boxes_and_only_the_box_shape_is_home_only():
+def test_the_home_yellow_and_brown_bands_are_rounded_boxes_and_only_the_box_shape_is_home_only():
     css = strip(read(CSS / "glass.css"))
-    box = rule(css, ".home :is(.sec--yellow,.sec--ink,.sec--deep,.sec--tint)")
+    box = rule(css, ".home :is(.sec--yellow,.sec--ink,.sec--deep)")
     assert "border-radius:var(--r-box)" in box and "overflow:clip" in box and "isolation:isolate" in box
     assert "overflow:hidden;overflow:clip" in box, "clip keeps the page's sticky deck working; hidden is the old browsers' fallback"
-    assert "radius" not in "".join(rule(css, f".sec--{n}") for n in ("yellow", "ink", "deep", "tint")), "the rounded corners are on the home page only; inner pages keep their square bands"
-    for n, ez in (("yellow", "ez-sun"), ("tint", "ez-sky"), ("ink", "ez-ink"), ("deep", "ez-deep")):
+    assert "radius" not in "".join(rule(css, f".sec--{n}") for n in ("yellow", "ink", "deep")), "the rounded corners are on the home page only; inner pages keep their square bands"
+    for n, ez in (("yellow", "ez-sun"), ("ink", "ez-ink"), ("deep", "ez-deep")):
         r = rule(css, f".sec--{n}")
         assert f"var(--{ez})" in r and "var(--grain" in r, f".sec--{n} is an eased gradient with grain, on every page"
     assert not re.search(r"(?m)^[^{}@]*(?:\.sec--[a-z]+|\.sections-nav|#scale)(?:[\s,]|\{)[^{}@]*::(?:before|after)", css), "no glow pseudo-elements behind the bands"
+
+
+def test_no_page_has_a_blue_band_and_every_page_is_one_cream_gradient():
+    """The owner: the blue bands look cheap, on the home page and on every inner page. The page is one cream gradient; only yellow and brown bands (and the hero) are coloured surfaces."""
+    for f in list(THEME.rglob("*.php")):
+        assert "sec--tint" not in read(f), f"{f.name} still has the light blue band"
+    css = strip(read(CSS / "glass.css"))
+    assert not re.search(r"\.sec--tint|ez-sky|var\(--sky\)", "".join(strip(read(f)) for f in CSS.glob("*.css"))), "no stylesheet styles a blue band"
+    assert re.search(r"(?m)^body\{background:linear-gradient\(180deg,var\(--ez-cream\)\),var\(--cream\)\}", css), "every page is one cream gradient, with the solid cream under it"
+    plain = rule(css, ":is(.sec--cream,.sec--paper,.sec--white,.sections-nav)")
+    assert "background:transparent" in plain, "the cream shows through every section that is not a yellow or brown band"
+    assert not re.search(r"radius|clip|isolation|max-width|margin", plain), "and none of them is a box"
+    home = re.findall(r"'((?:hero-connect|section-[a-z-]+))'", read(THEME / "front-page.php"))
+    for part in ("section-paths", "section-calculator", "section-trust"):
+        assert part in home and re.search(r'<section class="sec sec--cream" id="', read(THEME / "template-parts" / f"{part}.php")), part
+    assert ".home .sections-nav{position:relative" not in css, "the Sections navigator is not a rounded box"
+    assert "radius" not in rule(css, ".sec--yellow"), "inner pages keep their full-width bands"
+
+
+def test_the_cream_gradient_is_one_hue_and_every_kind_of_text_reads_on_both_ends_of_it():
+    import colorsys
+    tokens = read(CSS / "tokens.css")
+    stops = [tuple(int(v) for v in m) for m in re.findall(r"rgb\((\d+) (\d+) (\d+)\) [\d.]+%", re.search(r"--ez-cream:([^;]*);", tokens).group(1))]
+    assert len(stops) == 9
+    hues = [colorsys.rgb_to_hsv(*(v / 255 for v in c))[0] * 360 for c in stops]
+    assert all(38 <= h <= 52 for h in hues) and max(hues) - min(hues) < 12, "cream is the yellow hue, pale: it never drifts toward green or orange"
+    assert all(a[2] >= b[2] for a, b in zip(stops, stops[1:], strict=False)), "it only ever warms toward the foot of the page, it never goes back"
+    assert stops[0][0] == 255 and 0.03 < colorsys.rgb_to_hsv(*(v / 255 for v in stops[-1]))[1] < 0.3, "pale at the top, a soft cream (not yellow) at the foot"
+    solid = rgb(token("cream"))
+    for bg in (stops[0], stops[-1], solid):
+        for name, need in (("ink", 11), ("ink-2", 8), ("muted", 5.5), ("gold-deep", 5.5), ("red-deep", 5)):
+            assert ratio(rgb(token(name)), bg) >= need, f"{name} on cream {bg}: {ratio(rgb(token(name)), bg):.1f}"
+    # white cards stay a step lighter than the page they sit on, so a card still reads as raised
+    assert ratio((255, 255, 255), stops[-1]) > 1.05
+    # the whole site is a warm surface: shadows are brown and glass rims pale yellow, never blue
+    src = tokens
+    root = re.search(r"--sh:(\d+ \d+ \d+);--rim:(\d+ \d+ \d+);", src)
+    assert root and root.group(1) == "54 44 20" and root.group(2) == "254 222 101", "at :root the shadow is brown and the glass rim pale yellow, on every page: no blue rim on a cream page"
 
 
 def test_the_sticky_deck_band_is_left_alone_so_it_keeps_sticking():

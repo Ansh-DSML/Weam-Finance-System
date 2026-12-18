@@ -1,12 +1,12 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/section-paths.php
- * DOES: Prints the two plan cards: up to 100 locations, and over 100 locations. Used right under the hero, on a light blue band so the page does not open with two yellow blocks in a row.
+ * DOES: Prints the two plan cards: up to 100 locations, and over 100 locations. Used right under the hero, on the cream page (no box, no colour of its own) so the page does not open with two yellow blocks in a row.
  * HOLDS: Two separate cards (never tabs, never a table), each told in three short lines (the problem at that size, the fix, the result) and with one link to its own plan page, where each line becomes an animated
  *       scene. tiers.js marks the card that fits the visitor's size. The lines make no claim about a customer: no figure, no percent (docs/CLAIMS_REGISTER.md row 37).
  */
 defined('ABSPATH') || exit; ?>
-<section class="sec sec--tint" id="scale"><div class="wrap">
+<section class="sec sec--cream" id="scale"><div class="wrap">
   <div class="sec__head" data-lag>
     <h2>Pick your size. See your plan.</h2>
     <p class="sec__lead">Two plans for two kinds of network. Each stands on its own, so you only read the one that is yours.</p>

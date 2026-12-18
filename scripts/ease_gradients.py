@@ -48,7 +48,7 @@ def fade(color: str, start: float = 1.0, end: float = 0.0) -> str:
 # name -> (kind, args). Colours are the owner's six and their derived tints from tokens.css.
 TOKENS: list[tuple[str, str, tuple]] = [
     ("ez-sun",        "mix",  ("#FFC90C", "#FEDE65")),      # yellow to light yellow: the hero box and the yellow bands
-    ("ez-sky",        "mix",  ("#B9E0FA", "#DDF0FC")),      # light blue to its own tint: the light blue bands
+    ("ez-cream",      "mix",  ("#FFFBEE", "#FFEFC4")),      # pale cream at the top of the home page to a warmer cream at the foot: the page itself, behind every unboxed section
     ("ez-ink",        "mix",  ("#362C14", "#463A1E")),      # brown to its raised shade: the brown bands
     ("ez-deep",       "mix",  ("#271F0E", "#362C14")),      # the deepest brown to brown: the deep band
     ("fz-white",      "fade", ("#FFFFFF", 1.0, 0.0)),       # white to nothing
@@ -62,7 +62,7 @@ TOKENS: list[tuple[str, str, tuple]] = [
     ("lg-body",       "fade", ("#FFFFFF", 0.74, 0.30)),     # the light glass body, thick at the lit corner and thin at the far one
     ("lg-body-thick", "fade", ("#FFFFFF", 0.86, 0.56)),     # the glass of the logo tiles (a logo needs a calmer ground)
     ("lg-body-slip",  "fade", ("#FFFFFF", 0.84, 0.72)),     # the statement slip: never under .72, so its brown text keeps 10:1
-    ("lg-body-grey",  "fade", ("#EEF3F6", 0.92, 0.76)),     # the header pill and its light pill
+    ("lg-body-grey",  "fade", ("#FCF4DD", 0.92, 0.76)),     # the header pill and its light pill (a warm cream: no cool grey on a cream page)
     ("lg-body-peek",  "fade", ("#FFFFFF", 0.94, 0.84)),     # the peek card
     ("lg-body-dark",  "fade", ("#362C14", 0.82, 0.90)),     # dark glass: the plan cards (never under .82, so white text keeps 8:1)
     ("lg-body-menu",  "fade", ("#271F0E", 0.94, 0.97)),     # the phone menu card

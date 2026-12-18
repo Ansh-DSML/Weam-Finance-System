@@ -176,7 +176,6 @@ body:has(.consent:not([hidden])) .to-top{bottom:calc(var(--s5) + 96px)}
 .trend__dot{fill:var(--ink)}
 .trend__ring{fill:none;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:50% 50%;opacity:0}
 .trend__tag{position:absolute;right:clamp(16px,2.4vw,28px);top:clamp(14px,2vw,24px);padding:6px 14px;border-radius:var(--r-s);background:var(--ink);color:var(--white);font-size:15px;font-weight:700}
-.trend__note{margin-top:var(--s3);font-size:14px;color:var(--muted-dark)}
 @media(max-width:900px){.trend-band__in{grid-template-columns:1fr}.trend{max-width:600px}}
 @media (prefers-reduced-motion:no-preference){
   @keyframes tr-fade{from{opacity:0}to{opacity:1}}

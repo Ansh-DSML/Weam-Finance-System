@@ -97,7 +97,7 @@ def test_the_site_describes_a_service_not_a_product():
     text = text.replace("Product names and logos", "Names and logos")                                       # the legal line about other companies' trademarks
     hits = re.findall(r".{30}\b(?:platform|product)s?\b.{20}", text, re.I)
     assert not hits, hits[:5]
-    for rel in ("template-parts/section-paths.php", "template-parts/section-how.php", "template-parts/section-command-cards.php", "template-parts/footer-trend.php", "template-parts/section-final-cta.php", "template-parts/hero-connect.php"):
+    for rel in ("template-parts/section-paths.php", "template-parts/section-how.php", "template-parts/section-command-cards.php", "template-parts/section-final-cta.php", "template-parts/hero-connect.php"):
         body = re.sub(r"<\?php.*?\?>", "", re.sub(r"/\*.*?\*/", "", read(THEME / rel), flags=re.S), flags=re.S)
         assert not re.search(r"\b(platform|product)\b", re.sub(r"<[^>]+>", " ", body), re.I), rel
 
@@ -132,7 +132,7 @@ def test_sections_navigator_has_home_first_and_is_printed_above_the_footer_on_ev
     assert footer.index('class="sections-nav"') < footer.index('<footer class="site-footer">') and footer.index("</main>") < footer.index('class="sections-nav"')
     assert "sections-nav__card--home" in footer and "$i === 0" in footer, "only the first card is the Home card"
     assert "/solutions/up-to-100-locations/" in footer and "/solutions/over-100-locations/" in footer
-    first_link = footer.index("<strong>Services</strong>")
+    first_link = footer.index(">Services</h3>")
     assert footer.index(">Home</a>", first_link) < footer.index("All services"), "Home is also the first link in the footer column"
 
 

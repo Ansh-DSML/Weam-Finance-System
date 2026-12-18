@@ -163,7 +163,7 @@ def test_a_gradient_never_runs_between_two_hues():
 
 # ---- hairlines ------------------------------------------------------------------------------------------------------------
 def test_no_hairline_borders_except_where_they_carry_meaning():
-    allowed = (".compare th", ".sandbox__table th", ".faq details", ".faq__group details", ".stmt__table th")          # the rows of a table, the dividers of a list of questions
+    allowed = (".compare th", ".sandbox__table th", ".faq details", ".faq__group details", ".stmt__table th", ".site-footer__bar")          # the rows of a table, the dividers of a list of questions, and the one divider in the footer (the owner's reference picture has it: near-black on black)
     for sel, body in rules(all_css()):
         for m in re.finditer(r"(?<![-\w])(?:border(?:-(?:top|bottom|left|right))?|outline):\s*1px[^;]*", body):
             assert any(sel.startswith(a) for a in allowed), f"a 1 px line around or between things: {sel}{{{m.group(0)}}}"
@@ -205,7 +205,7 @@ def test_concentric_radius_follows_outer_minus_border_minus_padding_with_a_floor
 def test_every_nested_pair_states_its_numbers_and_the_css_formula_matches_the_arithmetic():
     glass = strip(read(CSS / "glass.css"))
     pairs = [(sel, dict(re.findall(r"--cr-(o|g|f):([\d.]+)", body))) for sel, body in rules(glass) if re.search(r"--cr-o:[\d.]", body)]
-    assert len(pairs) >= 6
+    assert len(pairs) >= 5
     for sel, v in pairs:
         o, g, f = float(v["o"]), float(v["g"]), float(v["f"])
         assert o > 0 and g >= 0 and f > 0, sel
@@ -214,7 +214,6 @@ def test_every_nested_pair_states_its_numbers_and_the_css_formula_matches_the_ar
     assert got[".site-header .nav>a,.nav__item,.nav__blob"] == 22, "a 44 px link 8 px inside a 30 px pill is a pill"
     assert got[".switch button"] == 6.5, "1.5 px border and 4 px padding inside 12 px"
     assert 14.5 <= got[".hero__facts li::before"] <= 14.6, "the 28 px tick disc in the fact pill stays a circle"
-    assert 11 < got[".trend__tag"] < 16, "close to the card's corner, so eased between the floor and a pill"
     formula = [b for s, b in rules(glass) if s.startswith(".site-header .nav>a,.nav__item,.nav__blob,.nav__item>a")][0]
     assert "--cr-t:clamp(0,(var(--cr-g) - var(--cr-o) / 2) / (var(--cr-o) / 2),1)" in formula
     assert "--cr-k:calc(var(--cr-t) * var(--cr-t) * (3 - 2 * var(--cr-t)))" in formula
@@ -293,7 +292,7 @@ def test_the_main_call_to_action_is_the_biggest_thing_you_can_press():
     base = strip(read(CSS / "base.css"))
     assert re.search(r"\.btn\{[^}]*min-height:48px", base), "the base button stays at the 48 px minimum"
     book = first(glass, ".btn--book:not(.btn--sm)")
-    hero = first(glass, ".hero__cta .btn--book,.trend-band__cta .btn--book,.ctas .btn--book")
+    hero = first(glass, ".hero__cta .btn--book,.ctas .btn--book")
     pilot = first(glass, ".btn--pilot:not(.btn--sm)")
     px = lambda b, p: int(re.search(rf"{p}:(\d+)px", b).group(1))  # noqa: E731
     assert px(hero, "min-height") > px(book, "min-height") > px(pilot, "min-height") > 48, "hero 64, book 58, pilot 56, base 48"

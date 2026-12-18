@@ -186,17 +186,16 @@ def test_no_stylesheet_uses_transition_all_bounce_or_an_endless_loop_outside_the
 
 # ---- the style guide ------------------------------------------------------------------------------------------
 # Classes that are layout plumbing, hero-only, state flags or JS hooks, deliberately not given their own specimen.
-NOT_SPECIMENS = {"wrap", "sr-only", "site-header", "site-header__in", "site-header__cta", "site-footer", "site-footer__grid",
-                 "site-footer__legal", "nav", "skip-link", "on-light", "on-dark", "hp", "sec", "calc", "tier", "wall__grid", "wall__pills",
+NOT_SPECIMENS = {"wrap", "sr-only", "site-header", "site-header__in", "site-header__cta", "site-footer", "site-footer__top", "site-footer__brand", "site-footer__tag", "site-footer__nav", "site-footer__col", "site-footer__h",
+                 "site-footer__bar", "site-footer__fine", "site-footer__end", "site-footer__art", "site-footer__legal", "nav", "skip-link", "on-light", "on-dark", "hp", "sec", "calc", "tier", "wall__grid", "wall__pills",
                  "cards6", "stats", "steps", "form", "faq", "switch", "sec__eyebrow", "sec__lead", "form__msg", "card__link", "card--link",
                  "btn", "wall__item", "calc__out", "calc__big", "calc__note", "pill", "panel", "step", "stat", "card", "card__kpi", "card__mods", "err",
                  "is-in", "is-hidden", "is-match", "motion-ready", "to-top-sentinel", "sec--flush", "sec__head", "sec__center", "sec__note", "steps--3",
                  "brand__w", "brand__bar", "brand__os", "brand__logo", "mnav", "slot__ph", "slot--scene", "slot--card", "slot--square", "slot--wide", "slot--framed", "slot--portrait",
                  "is-recommended", "is-over", "is-error", "is-busy", "art", "art-paper", "art-ink", "art-yellow", "art-red", "art-on-ink", "art-gray", "art-dot", "art-ring", "art-line", "art-tick", "art-text", "art-muted", "art-h", "art-b", "art-s",
                  "art-edge", "art-eye", "art-flow", "art-lead", "art-tick-ink", "is-lit", "is-live", "art--screen", "art-blue", "art-card", "art-dash", "art-frame", "art-glass", "art-grow", "art-pop", "art-reddeep", "art-ring-red", "art-run", "art-stand", "scr-bars", "scr-rows",
-                 "is-on", "site-footer__main", "deck__track", "deck__pin", "trend-band__in", "trend-band__cta",
-                 "trend__axis", "trend__bar", "trend__bar--last", "trend__card", "trend__dot", "trend__grid", "trend__line", "trend__note", "trend__ring", "trend__svg", "trend__tag", "trend-band__copy",
-                 "page-block", "page-title", "hero", "formwrap"}   # (the art-* and trend__* names are parts of figures: the drawings in an image space and the footer chart, shown by their partials)
+                 "is-on", "deck__track", "deck__pin",
+                 "page-block", "page-title", "hero", "formwrap"}   # (the art-* names are parts of figures: the drawings in an image space, shown by their partials; the site-footer__* names are the footer's own layout)
 
 
 def test_style_guide_shows_every_component_class_in_the_stylesheets():
@@ -212,7 +211,7 @@ def test_style_guide_shows_every_component_class_in_the_stylesheets():
     unused = sorted(c for c in classes - css_only - generated if c not in guide and c not in NOT_SPECIMENS)
     assert not unused, f"components in CSS with no specimen on the style-guide page: {unused}"
     for must in ("btn--book", "btn--pilot", "btn--outline", "btn--sm", "stat", "switch", "panel", "card", "card--link", "card--more", "wall__item", "calc__out", "step", "faq", "form",
-                 "sec--ink", "sec--deep", "sec--yellow", "sec--paper", "sec--cream", "path", "stmt", "go", "ledger", "split", "slot", "sections-nav__card--home", "to-top", "faq__tools", "dcard", "dcard--more", "deck", "deck__dot", "deck__nav", "trend", "trend-band"):
+                 "sec--ink", "sec--deep", "sec--yellow", "sec--paper", "sec--cream", "path", "stmt", "go", "ledger", "split", "slot", "sections-nav__card--home", "to-top", "faq__tools", "dcard", "dcard--more", "deck", "deck__dot", "deck__nav"):
         assert must in guide or must in generated, must
 
 

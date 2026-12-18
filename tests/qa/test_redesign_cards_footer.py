@@ -1,7 +1,6 @@
 """
 FILE: tests/qa/test_redesign_cards_footer.py
-DOES: Guards for the third round of the redesign: the services as a deck of big postcards (three leads first, the rest behind as empty outlines), the footer band with its rising
-      royalty chart, the drawings that fill the image spaces, and the removal of the word highlighting.
+DOES: Guards for the third round of the redesign: the services as a deck of big postcards (three leads first, the rest behind as empty outlines), the drawings that fill the image spaces, and the removal of the word highlighting.
 HOLDS: Offline checks only (PHP is run to print the partials and to test the helper; CSS and JS are read as text), so they run everywhere including CI. How the scroll feels is for a person to judge.
 """
 import json
@@ -176,52 +175,6 @@ def test_the_deck_cards_stay_inside_the_viewport_budget():
     assert "--pin-h:calc(100svh - var(--header-h))" in css and "calc(var(--pin-h) + (var(--n,9) - 1) * var(--step))" in css
     steps = re.search(r"--step:54svh", css)
     assert steps, "each card gets about half a screen of scrolling: quick, not a trap"
-
-
-# ---- the footer band -----------------------------------------------------------------------------------------------
-def band() -> str:
-    return render("footer-trend.php", extra="function weam_ctas($w){echo '[ctas:'.$w.']';}")
-
-
-def test_the_footer_chart_really_rises_and_its_line_ends_above_the_last_bar():
-    html = band()
-    heights = [int(h) for h in re.findall(r'<rect class="trend__bar[^"]*"[^>]*height="(\d+)"', html)]
-    assert len(heights) == 8 and heights[-1] == max(heights) and heights[-1] > 2.5 * heights[0], heights
-    assert sum(b > a for a, b in zip(heights, heights[1:], strict=False)) >= 5, "mostly up, with a dip or two so it looks real"
-    path = re.search(r'<path class="trend__line" pathLength="1" d="M([^"]+)"', html).group(1)
-    pts = [tuple(int(v) for v in seg.split()) for seg in path.split("L")]
-    ys = [y for _, y in pts]
-    xs = [x for x, _ in pts]
-    assert len(pts) == 8 and xs == sorted(xs) and ys[-1] == min(ys) and ys[0] > ys[-1] + 100, "the line climbs from bottom left to top right"
-    tops = [int(y) for y in re.findall(r'<rect class="trend__bar[^"]*" x="\d+" y="(\d+)"', html)]
-    assert all(line_y < top for line_y, top in zip(ys, tops, strict=True)), "the line runs above every bar"
-    last = re.search(r'<circle class="trend__dot" cx="(\d+)" cy="(\d+)"', html)
-    assert (int(last.group(1)), int(last.group(2))) == pts[-1], "the dot sits on the end of the line"
-
-
-def test_the_footer_band_says_it_is_an_illustration_and_makes_no_claim():
-    html = band()
-    assert "Illustration only" not in html and 'role="img"' in html and re.search(r'aria-label="An illustration:', html), "the chart is described to screen readers as an illustration; the footer carries the small print once"
-    assert html.count("[ctas:footer-band]") == 1, "the two calls to action, once"
-    visible = re.sub(r"<(svg|style)\b.*?</\1>", "", html, flags=re.S)
-    text = re.sub(r"<[^>]+>", " ", visible)
-    assert not re.search(r"[$%\d]", text), f"no number, money or percent in the words: {text.strip()[:200]}"
-    assert not re.search(r"\b(guarantee\w*|certified|best|trusted by|free)\b", text, re.I)
-    assert "style=" not in html, "the content security policy allows no inline style"
-
-
-def test_the_footer_band_leads_the_footer_and_the_chart_draws_in_only_when_motion_is_allowed():
-    footer = read(THEME / "footer.php")
-    assert re.search(r'<footer class="site-footer">\s*<\?php get_template_part\(\'template-parts/footer-trend\'\); \?>', footer), "the band is the first thing inside the footer"
-    css = read(CSS / "base.css")
-    head, _, motion = css.partition("@media (prefers-reduced-motion:no-preference){\n  @keyframes tr-fade")
-    assert motion, "the chart animation lives in the no-preference query"
-    assert "tr-grow" not in head and "tr-draw" not in head and "infinite" not in motion.split("}\n@")[0]
-    assert ".motion-ready .trend:not(.is-in)" in motion, "the hidden start state needs script (html.motion-ready) and is lifted when the chart is seen"
-    assert re.search(r"\.trend\[data-reveal\],\.motion-ready \.trend\[data-reveal\]\{opacity:1;transform:none", css), "the card itself does not fade up as well"
-    assert 'class="trend" data-reveal' in read(THEME / "template-parts/footer-trend.php")
-    for body in re.findall(r"@keyframes tr-[\w]+\{(.*?)\}\}?", motion):
-        assert not re.search(r"(?<![-\w])(width|height|top|left|margin|padding)\s*:", body)
 
 
 # ---- the drawings in the image spaces ------------------------------------------------------------------------------

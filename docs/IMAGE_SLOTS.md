@@ -33,7 +33,7 @@ Alt text is set in the template and describes the picture, not the file name.
 
 ## Motion recipes
 
-The site spends its motion in the hero and the footer chart, so pictures stay quiet. Every recipe moves only opacity and transform, runs once, and is removed for visitors who ask for reduced motion (the global guard in `assets/css/base.css`).
+The site spends its motion in the hero and the two plan-page pictures (the footer picture is a still), so pictures stay quiet. Every recipe moves only opacity and transform, runs once, and is removed for visitors who ask for reduced motion (the global guard in `assets/css/base.css`).
 
 | Recipe | What it does | Timing |
 |---|---|---|

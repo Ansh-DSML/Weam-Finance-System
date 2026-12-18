@@ -1,0 +1,137 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/assets/css/stage.css
+ * DOES: Styles the animated picture beside the headline on the two plan pages: a desk window that checks five locations and gets one approved (up to 100 locations), and a screen of forty location tiles that a beam checks,
+ *       three gaps handed to named owners (over 100 locations).
+ * HOLDS: Loaded only on the plan page template, after plans.css. The picture is finished as printed (every row ticked, every tile checked, the gaps owned, the button approved); stage.js takes those states off and puts them
+ *       back one step at a time, and the transitions below turn each change into motion. Nothing here loops: the story is replayed by script while the picture is on screen, so a hidden tab or a far-off scroll costs nothing.
+ *       The picture is sized in container units (it scales with the column), moves only with opacity, scale and translate, uses the surface's own tint (--sh) for shadows and the eased tokens for gradients. All
+ *       transitions sit under prefers-reduced-motion:no-preference and stop in the lite mode.
+ */
+
+.stage{position:relative;margin:0;isolation:isolate;container-type:inline-size}
+.stage__back i{position:absolute;inset:0;z-index:-1;border-radius:var(--r-box)}
+.stage__back i:nth-child(1){background:var(--yellow);translate:-4% 5%;rotate:-3.5deg}
+.stage__back i:nth-child(2){background:var(--ink-3);translate:3.5% 3%;rotate:2.5deg}
+.stage--desk .stage__back i:nth-child(1){translate:-4% 5%}
+.stage--grid .stage__back i:nth-child(1){translate:4% 5%;rotate:3.5deg}
+.stage--grid .stage__back i:nth-child(2){translate:-3.5% 3%;rotate:-2.5deg}
+.dsk,.gd{position:relative;display:grid;gap:1.1em;padding:1.5em;border-radius:28px;background:var(--grain),var(--white);color:var(--ink);box-shadow:0 44px 70px -30px rgb(var(--sh) / .75);font-size:clamp(13px,3.3cqw,17px)}
+
+/* ---- up to 100 locations: one window, five locations, one approval ----------------------------------------------------------------------------------------------------------------------- */
+.dsk__bar{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
+.dsk__title{font-size:1.25em;font-weight:750}
+.dsk__count{display:inline-flex;align-items:center;gap:.4em;font-weight:650;color:var(--ink-3)}
+.dsk__win{display:inline-block;height:1.3em;overflow:hidden;vertical-align:bottom}
+.dsk__ctr{display:flex;flex-direction:column;translate:0 calc(var(--n,5) * -16.6667%);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.dsk__ctr i{display:block;height:1.3em;font-style:normal;line-height:1.3}
+.dsk__prog{height:.55em;border-radius:var(--r-pill);background:var(--mist);overflow:hidden}
+.dsk__prog i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;scale:var(--p,1) 1}
+.dsk__rows{list-style:none;margin:0;padding:0;display:grid;gap:.55em}
+.dsk__row{position:relative;display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:.9em;padding:.75em .95em;border-radius:16px;background:var(--mist);overflow:hidden}
+.dsk__row::after{content:"";position:absolute;inset:0;z-index:0;background:var(--yellow-tint);translate:101% 0}
+.dsk__row.is-pend::after{translate:-101% 0}
+.dsk__row>*{position:relative;z-index:1}
+.dsk__mid{display:grid;gap:.55em;min-width:0}
+.dsk__nm{font-size:1.05em;font-weight:700}
+.dsk__ic{position:relative;width:2em;height:2em}
+.dsk__ic i{position:absolute;inset:0;border-radius:50%}
+.ic-ring{box-shadow:inset 0 0 0 .22em rgb(var(--sh) / .28)}
+.ic-ok{background:var(--yellow)}
+.ic-ok::after{content:"";position:absolute;left:34%;top:20%;width:30%;height:52%;border:solid var(--ink);border-width:0 .2em .2em 0;rotate:45deg}
+.ic-bad{background:var(--red)}
+.ic-bad::before{content:"";position:absolute;left:43%;top:22%;width:14%;height:38%;border-radius:2px;background:var(--white)}
+.ic-bad::after{content:"";position:absolute;left:42%;top:68%;width:16%;height:16%;border-radius:50%;background:var(--white)}
+.dsk__row .ic-ok,.dsk__row .ic-bad{scale:0;opacity:0}
+.dsk__row.is-ok .ic-ok,.dsk__row.is-bad .ic-bad{scale:1;opacity:1}
+.dsk__row.is-chk .ic-ring{box-shadow:inset 0 0 0 .22em var(--ink)}
+.dsk__st{display:grid;justify-items:end;font-size:.95em;font-weight:700;white-space:nowrap}
+.dsk__st em{grid-area:1/1;font-style:normal;opacity:0;translate:0 .4em}
+.dsk__row.is-chk .st-p{opacity:1;translate:none;color:var(--ink-3)}
+.dsk__row.is-bad .st-bad{opacity:1;translate:none;color:var(--red-deep)}
+.dsk__row.is-ok .st-ok{opacity:1;translate:none;color:var(--ink-2)}
+.dsk__bw{display:block}
+.dsk__bars{display:grid;gap:.4em;opacity:0}
+.dsk__row.is-bad .dsk__bars,.dsk__row.is-ok .dsk__bars{opacity:1}
+.dsk__bar2{display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:center;gap:.6em;font-weight:600}
+.dsk__bar2 em{font-style:normal;color:var(--ink-3)}
+.dsk__bar2>span{height:.7em;border-radius:var(--r-pill);background:rgb(var(--sh) / .12);overflow:hidden}
+.dsk__bar2 i{display:block;height:100%;background:var(--ink);transform-origin:0 50%}
+.dsk__row.is-bad .dsk__bar2:last-child i{background:var(--red);scale:.78 1}
+.dsk__foot{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.dsk__who{font-weight:600;color:var(--ink-3)}
+.dsk__btn{position:relative;display:grid;place-items:center;min-width:8.6em;padding:.85em 1.4em;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font-size:1.05em;font-weight:750}
+.dsk__btn em{grid-area:1/1;font-style:normal}
+.dsk__btn .t-1{opacity:1}
+.dsk__btn .t-2{opacity:0}
+.dsk__btn.is-ok{background:var(--yellow);color:var(--ink)}
+.dsk__btn.is-ok .t-1{opacity:0}
+.dsk__btn.is-ok .t-2{opacity:1}
+.dsk__btn.is-press{scale:.94}
+.dsk__cur{position:absolute;left:62%;top:58%;z-index:2;width:1.9em;height:1.9em;fill:var(--ink);stroke:var(--white);stroke-width:1.6;stroke-linejoin:round;opacity:0;translate:-9em -11em;pointer-events:none}
+.dsk__btn.is-cur1 .dsk__cur,.dsk__btn.is-cur2 .dsk__cur{opacity:1}
+.dsk__btn.is-cur2 .dsk__cur{translate:0 0}
+.dsk__btn.is-cur-out .dsk__cur{opacity:0}
+
+/* ---- over 100 locations: forty tiles, one beam, three gaps with owners --------------------------------------------------------------------------------------------------------------------- */
+.gd__bar{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.gd__title{font-size:1.25em;font-weight:750}
+.gd__state{display:grid;justify-items:end;font-weight:700;white-space:nowrap}
+.gd__state em{grid-area:1/1;padding:.35em .95em;border-radius:var(--r-pill);font-style:normal;opacity:0}
+.gd__state .s-scan{background:var(--mist);color:var(--ink-2)}
+.gd__state .s-gaps{background:var(--red-tint);color:var(--red-deep)}
+.gd__state .s-own{background:var(--yellow);color:var(--ink);opacity:1}
+.stage[data-s="scan"] .s-own,.stage[data-s="gaps"] .s-own{opacity:0}
+.stage[data-s="scan"] .s-scan,.stage[data-s="gaps"] .s-gaps{opacity:1}
+.gd__field{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.45em;overflow:hidden;border-radius:12px}
+.gt{position:relative;display:block;aspect-ratio:1.2/1;border-radius:8px;background:var(--ink)}
+.gt::before{content:"";position:absolute;left:.4em;top:.4em;width:46%;height:.22em;border-radius:2px;background:rgb(255 255 255 / .38)}
+.gt::after{content:"";position:absolute;right:.45em;bottom:.5em;width:.55em;height:.3em;border:solid var(--paper);border-width:0 0 .17em .17em;rotate:-45deg}
+.gt--f{background:var(--yellow)}
+.gt--f::before{background:rgb(var(--sh) / .35)}
+.gt--f::after{border-color:var(--ink)}
+.gd__field.is-pre .gt:not(.is-on){background:var(--mist)}
+.gd__field.is-pre .gt:not(.is-on)::before{background:rgb(var(--sh) / .16)}
+.gd__field.is-pre .gt:not(.is-on)::after{opacity:0}
+.gd__field.is-pre .gt--f.is-on:not(.is-own){background:var(--red)}
+.gd__field.is-pre .gt--f.is-on:not(.is-own)::after{border-color:var(--white)}
+.gd__beam{position:absolute;inset:0;z-index:2;pointer-events:none;border-right:.32em solid var(--yellow);translate:-100% 0;opacity:0}
+.gd__field.is-sweep .gd__beam{translate:0 0;opacity:1}
+.gd__call{display:grid;gap:.5em}
+.gd__msg{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;align-items:center;gap:.8em;margin:0;padding:.6em .9em;border-radius:14px;background:var(--mist);font-weight:600}
+.gd__msg b{font-weight:750}
+.gd__msg span{color:var(--red-deep);font-weight:700}
+.gd__msg u{padding:.3em .8em;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font-size:.95em;font-weight:700;text-decoration:none;white-space:nowrap}
+.gd__call.is-pre .gd__msg:not(.is-in){opacity:0;translate:0 .7em}
+
+@media(max-width:480px){
+  .dsk__who{display:none}
+  .dsk__foot{justify-content:flex-end}
+  .gd__msg{grid-template-columns:minmax(0,1fr) auto}
+  .gd__msg b{display:none}
+}
+
+/* ---- motion: transitions only, for a visitor who allows motion. stage.js decides when each state changes. ------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:no-preference){
+  .dsk__row{transition:background-color .3s var(--ease-soft)}
+  .dsk__row::after{transition:translate .55s var(--ease-io)}
+  .dsk__row.is-chk::after{translate:0 0}
+  .dsk__row .ic-ok,.dsk__row .ic-bad{transition:scale .4s var(--ease-out),opacity .2s var(--ease-soft)}
+  .ic-ring{transition:box-shadow .25s var(--ease-soft)}
+  .dsk__st em{transition:opacity .3s var(--ease-soft),translate .4s var(--ease-out)}
+  .dsk__bars{transition:opacity .4s var(--ease-soft)}
+  .dsk__bar2 i{transition:scale .8s var(--ease-out),background-color .4s var(--ease-soft)}
+  .dsk__ctr{transition:translate .45s var(--ease-out)}
+  .dsk__prog i{transition:scale .6s var(--ease-out)}
+  .dsk__btn{transition:background-color .3s var(--ease-soft),color .3s var(--ease-soft),scale .18s var(--ease-out)}
+  .dsk__btn em{transition:opacity .25s var(--ease-soft)}
+  .dsk__cur{transition:opacity .35s var(--ease-soft)}
+  .dsk__btn.is-cur2 .dsk__cur{transition:translate 1s var(--ease-io),opacity .35s var(--ease-soft)}
+  .gd__state em{transition:opacity .3s var(--ease-soft)}
+  .gt{transition:background-color .35s var(--ease-soft)}
+  .gt::after{transition:opacity .3s var(--ease-soft)}
+  .gd__beam{transition:none}
+  .gd__field.is-sweep .gd__beam{transition:translate 2.4s linear,opacity .2s var(--ease-soft)}
+  .gd__msg{transition:opacity .45s var(--ease-soft),translate .55s var(--ease-out)}
+  .stage.is-snap *,.stage.is-snap *::before,.stage.is-snap *::after{transition:none!important}
+}
+.is-lite .stage *,.is-lite .stage *::before,.is-lite .stage *::after{transition:none!important}

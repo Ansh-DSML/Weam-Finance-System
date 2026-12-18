@@ -111,7 +111,9 @@ def test_the_deck_markup_is_nine_postcards_a_jump_nav_of_plain_dots_and_the_foot
     assert "Six services" not in html and "One team" not in html, "the old heading is gone: there are more than six now"
     assert 'data-deck' in html and "data-deck-track" in html and "data-deck-pin" in html and "data-deck-nav hidden" in html, "the nav is hidden until script switches the deck on"
     assert "<mark" not in html
-    assert 'data-legal="examples"' in html and "90 days is a target" in html, "figures are examples and the 90 days is a target, and the page says so"
+    assert 'data-legal="examples"' not in html, "no small print under the deck: the footer says once that figures are examples"
+    foot = (THEME / "footer.php").read_text(encoding="utf-8")
+    assert 'data-legal="examples"' in foot and "90 days is a target" in foot and "not quotes, benchmarks or customer results" in foot, "figures are examples and the 90 days is a target, and every page says so in its footer"
     assert html.count('data-pos="0"') == 1 and 'data-pos="4"' in html
     assert re.search(r'<span class="sr-only">Service 1 of 9: </span>', html), "screen readers hear the position"
     assert 'id="card-royalty-and-fee-engine"' in html, "the card anchors are kept"
@@ -199,7 +201,7 @@ def test_the_footer_chart_really_rises_and_its_line_ends_above_the_last_bar():
 
 def test_the_footer_band_says_it_is_an_illustration_and_makes_no_claim():
     html = band()
-    assert "Illustration only. Not customer data." in html and 'role="img"' in html and re.search(r'aria-label="An illustration:', html)
+    assert "Illustration only" not in html and 'role="img"' in html and re.search(r'aria-label="An illustration:', html), "the chart is described to screen readers as an illustration; the footer carries the small print once"
     assert html.count("[ctas:footer-band]") == 1, "the two calls to action, once"
     visible = re.sub(r"<(svg|style)\b.*?</\1>", "", html, flags=re.S)
     text = re.sub(r"<[^>]+>", " ", visible)
@@ -223,32 +225,21 @@ def test_the_footer_band_leads_the_footer_and_the_chart_draws_in_only_when_motio
 
 
 # ---- the drawings in the image spaces ------------------------------------------------------------------------------
-@pytest.mark.parametrize("kind", ["grid", "desk"])
-def test_each_image_space_drawing_is_labelled_for_screen_readers_and_carries_no_claim(kind):
-    html = render("slot-art.php", f"['kind'=>'{kind}']")
-    assert html.count("<svg") == 1 and 'role="img"' in html and re.search(r'aria-label="An illustration', html)
-    assert "style=" not in html and "<script" not in html and "<image" not in html and "href=" not in html, "drawn shapes only: nothing to load, nothing to run"
-    text = " ".join(re.findall(r">([^<>]+)<", html))
-    assert not re.search(r"[$%]", text) and not re.search(r"\b(guarantee|certified|trusted by|free)\b", text, re.I), text
-    assert "art-orange" not in html and "art-red" in html, "a gap or an open item is drawn in red, the secondary colour"
-
-
-def test_a_real_picture_always_beats_the_drawing_and_the_drawings_cover_the_three_spaces():
+def test_a_real_picture_always_beats_the_placeholder_and_the_plan_page_dot_grid_is_gone():
     src = read(THEME / "inc/template-tags.php")
-    assert src.index("if (is_readable($path))") < src.index("template-parts/slot-art"), "a file the owner supplies is checked first"
+    assert src.index("if (is_readable($path))") < src.index("slot__ph"), "a file the owner supplies is checked first"
     assert "how-dashboard.png" not in src, "the old exception-queue drawing is gone: the three screens replaced it"
-    for file, kind in (("plan-large-scene.jpg", "grid"), ("plan-small-scene.jpg", "desk")):
-        assert f"'{file}' => '{kind}'" in src
-    assert render("slot-art.php", "['kind'=>'nope']").strip() == "", "an unknown kind prints nothing"
+    assert "slot-art" not in src and not (THEME / "template-parts/slot-art.php").exists(), "the dot grid and the desk drawing were replaced by the animated stage"
+    for f in ("plan-large-scene.jpg", "plan-small-scene.jpg"):
+        assert f not in src and f not in read(THEME / "inc/page-data.php")
 
 
-def test_the_brief_describes_each_space_and_says_what_a_real_file_replaces():
+def test_the_brief_says_the_plan_pictures_are_animated_in_code_and_nothing_else_is_missing():
     brief = read(ROOT / "docs/IMAGE_SLOTS.md")
-    for f in ("plan-small-scene.jpg", "plan-large-scene.jpg"):
-        assert f"`{f}`" in brief
+    assert "plan-stage.php" in brief and "stage.js" in brief and "no image spaces waiting for a file" in brief
     assert "how-dashboard.png" not in brief
     assert "team-" not in brief and "about-team" not in brief, "the team is gone from the site, so its pictures are gone from the brief"
-    assert "drawing" in brief.lower() and "hero-before.jpg" not in brief, "the hero has no picture any more"
+    assert "hero-before.jpg" not in brief, "the hero has no picture any more"
 
 
 # ---- the three screens beside "Three moves" -----------------------------------------------------------------------------

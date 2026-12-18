@@ -4,7 +4,7 @@
  * DOES: Small helpers that print the two site-wide calls to action so labels and URLs live in
  *       exactly one place.
  * HOLDS: weam_cta_url(), weam_cta('book'|'pilot', $where), weam_ctas($where), weam_booking_url() (the scheduling link, empty unless a valid https URL is set)
- *       and weam_slot() (an image space: the picture when its file exists in assets/img/slots/, otherwise a coded drawing (slot-art.php) or a finished placeholder panel, with the box already reserved).
+ *       and weam_slot() (an image space: the picture when its file exists in assets/img/slots/, otherwise a finished placeholder panel, with the box already reserved).
  */
 defined('ABSPATH') || exit;
 
@@ -55,12 +55,7 @@ function weam_slot(string $file, string $alt, string $shape = '', int $w = 800, 
     if (is_readable($path)) {
         printf('<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">', esc_url(get_template_directory_uri() . '/assets/' . $rel), esc_attr($alt), $w, $h);
     } else {
-        $art = ['plan-large-scene.jpg' => 'grid', 'plan-small-scene.jpg' => 'desk'][$file] ?? '';
-        if ($art !== '') {
-            get_template_part('template-parts/slot-art', null, ['kind' => $art]);        // a drawn picture until a real file arrives
-        } else {
-            echo '<span class="slot__ph" aria-hidden="true"></span>';
-        }
+        echo '<span class="slot__ph" aria-hidden="true"></span>';
         if (current_user_can('edit_pages')) {
             echo '<figcaption class="slot__tag">Add ' . esc_html($file) . '</figcaption>';
         }

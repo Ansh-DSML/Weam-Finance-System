@@ -1,11 +1,12 @@
 <?php
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/plan-scenes-small.php
- * DOES: The three scenes of the "up to 100 locations" plan page: the problem (a printed receipt of what a stack of separate tools costs for your number of locations), the fix (every pair of tools is a place
- *       two numbers can disagree, and they fold into one set of books) and the result (an outcome board whose cards flip from how it reads today to how it reads with one system).
+ * DOES: The three scenes of the "up to 100 locations" plan page: the problem (the four problem lines with a small animated icon each, and a printed receipt of what a stack of separate tools costs for your number of locations;
+ *       the year is twelve monthly sheets stacking up behind it, so the total is plainly twelve times the month), the fix (every pair of tools is a place two numbers can disagree, and they fold into one set of books) and
+ *       the result (a before and after board: one row per change, the old word on the left, an arrow, the new word on the right, every chip the same size).
  * HOLDS: Prints three sections (#problem, #fix, #result) from $args['d'] (weam_page_data) and inc/plan-data.php. The page is printed finished: the default receipt, the default connection count and the
- *       "after" side of every card are already in the HTML, and plan-small.js only replays them when the section is first seen and recomputes when a visitor moves a slider. The money figures live only inside the
- *       receipt, labelled as example prices (docs/CLAIMS_REGISTER.md rows 46 and 47). No inline style: the stagger numbers and the default ring positions are in plans.css, and plan-small.js sets them for any other tool count.
+ *       "after" side of every row are already in the HTML, and plan-small.js only replays them when the section is first seen and recomputes when a visitor moves a slider. The money figures live only inside the
+ *       receipt (docs/CLAIMS_REGISTER.md rows 46 and 47; the footer says once that figures are examples). No inline style: the stagger numbers and the default ring positions are in plans.css, and plan-small.js sets them for any other tool count.
  */
 defined('ABSPATH') || exit;
 $d     = $args['d'] ?? [];
@@ -24,6 +25,11 @@ $pairs = weam_mesh_pairs($k);
   </div>
   <div class="bill" data-scene data-bill data-loc="<?php echo (int) $loc; ?>">
     <div class="bill__side">
+      <ul class="pain" data-play>
+        <?php foreach ($d['pain'] ?? [] as $i => $line) : ?>
+          <li class="pain__i"><span class="pain__ic"><?php echo weam_pain_icon('small', $i); ?></span><p><?php echo esc_html($line); ?></p></li>
+        <?php endforeach; ?>
+      </ul>
       <div class="bill__ctl" data-bill-ctl hidden>
         <label class="bill__lab" for="bill-loc"><span>Locations</span><output for="bill-loc" data-bill-loc><?php echo (int) $loc; ?></output></label>
         <input class="rng" id="bill-loc" type="range" min="5" max="100" step="1" value="<?php echo (int) $loc; ?>" data-bill-range>
@@ -31,34 +37,34 @@ $pairs = weam_mesh_pairs($k);
           <summary>Use your own prices</summary>
           <div class="bill__prices">
             <?php foreach ($tools as [$key, $label, $price]) : ?>
-              <label class="bill__price"><span><?php echo esc_html($label); ?></span><span class="bill__in">$<input type="number" min="0" max="999" step="1" inputmode="numeric" value="<?php echo (int) $price; ?>" data-bill-price="<?php echo esc_attr($key); ?>"></span></label>
+              <label class="bill__price"><span><?php echo esc_html($label); ?></span><span class="bill__in">$<input type="number" min="0" max="999" step="1" inputmode="numeric" value="<?php echo (int) $price; ?>" data-bill-price="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($label . ', dollars per location per month'); ?>"></span></label>
             <?php endforeach; ?>
           </div>
-          <p class="bill__hint">Per location, per month.</p>
         </details>
       </div>
-      <ul class="scene__list">
-        <?php foreach ($d['pain'] ?? [] as $line) : ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?>
-      </ul>
     </div>
-    <div class="bill__feed">
-      <div class="bill__slot" aria-hidden="true"></div>
-      <div class="bill__paper mono" role="group" aria-label="A printed receipt: what six kinds of tool cost each month at <?php echo (int) $loc; ?> locations, with example prices">
-        <p class="bill__title">Monthly bill, <span data-bill-loc><?php echo (int) $loc; ?></span> locations</p>
-        <ol class="bill__lines">
-          <?php foreach ($tools as [$key, $label]) : ?>
-            <li><span class="bill__name"><?php echo esc_html($label); ?></span><span class="bill__dots" aria-hidden="true">. . . . . . . . . . . . . . . . . . . . . . . .</span><b class="bill__sum" data-bill-sum="<?php echo esc_attr($key); ?>"><?php echo esc_html(weam_usd($bill['lines'][$key])); ?></b></li>
-          <?php endforeach; ?>
-        </ol>
-        <p class="bill__tot"><span>Each month</span><b data-bill-month><?php echo esc_html(weam_usd($bill['month'])); ?></b></p>
-        <p class="bill__yr"><span>Each year</span><b class="odo" data-odo><?php echo esc_html(weam_usd($bill['year'])); ?></b></p>
+    <div class="rcpt">
+      <div class="rcpt__printer" aria-hidden="true"><span class="rcpt__slot"></span></div>
+      <div class="rcpt__feed">
+        <div class="rcpt__sheet"><div class="rcpt__sheets" aria-hidden="true"><?php for ($m = 1; $m <= 11; $m++) { echo '<i></i>'; } ?></div><div class="rcpt__paper mono" role="group" aria-label="A printed receipt: what six kinds of tool cost each month at <?php echo (int) $loc; ?> locations, with example prices">
+          <p class="rcpt__head"><span>Monthly bill</span><span><b data-bill-loc><?php echo (int) $loc; ?></b> locations</span></p>
+          <ol class="rcpt__lines">
+            <?php foreach ($tools as [$key, $label]) : ?>
+              <li><span class="rcpt__name"><?php echo esc_html($label); ?></span><span class="rcpt__lead" aria-hidden="true"></span><b class="rcpt__sum" data-bill-sum="<?php echo esc_attr($key); ?>"><?php echo esc_html(weam_usd($bill['lines'][$key])); ?></b></li>
+            <?php endforeach; ?>
+          </ol>
+          <p class="rcpt__tot"><span>Each month</span><b data-bill-month><?php echo esc_html(weam_usd($bill['month'])); ?></b></p>
+          <div class="rcpt__yr">
+            <p class="rcpt__yl"><span>Each year</span><em class="rcpt__x" data-months>12 months</em></p>
+            <b class="odo" data-odo><?php echo esc_html(weam_usd($bill['year'])); ?></b>
+          </div>
+        </div></div>
       </div>
     </div>
-    <p class="bill__note">Example prices per location per month, set by us. They are assumptions, not quotes and not any vendor's list price. Replace them with your invoices.</p>
   </div>
 </div></section>
 
-<section class="sec sec--tint scene scene--mesh" id="fix" aria-labelledby="mesh-h"><div class="wrap">
+<section class="sec sec--cream scene scene--mesh" id="fix" aria-labelledby="mesh-h"><div class="wrap">
   <div class="sec__head" data-lag>
     <p class="scene__tag">The fix</p>
     <h2 id="mesh-h"><?php echo esc_html($d['gets_h'] ?? ''); ?></h2>
@@ -108,10 +114,13 @@ $pairs = weam_mesh_pairs($k);
     <p class="sec__lead"><?php echo esc_html($d['result_lead'] ?? ''); ?></p>
   </div>
   <div class="flap" data-scene data-flap role="list" aria-label="What changes once one system runs the finance work">
+    <div class="flap__head" aria-hidden="true"><span></span><span>Today</span><span></span><span>With one system</span></div>
     <?php foreach (weam_flap_rows() as [$label, $before, $after]) : ?>
       <div class="flap__row" role="listitem">
         <span class="flap__lab"><?php echo esc_html($label); ?></span>
-        <span class="flap__w"><span class="flap__c"><span class="flap__f flap__f--a" aria-hidden="true"><?php echo esc_html($before); ?></span><span class="flap__f flap__f--b"><?php echo esc_html($after); ?></span></span></span>
+        <span class="flap__a"><?php echo esc_html($before); ?></span>
+        <svg class="flap__arrow" viewBox="0 0 48 14" aria-hidden="true" focusable="false"><path d="M2 7h40M35 1l8 6-8 6" pathLength="1"/></svg><span class="sr-only"> becomes </span>
+        <span class="flap__b"><?php echo esc_html($after); ?></span>
       </div>
     <?php endforeach; ?>
   </div>

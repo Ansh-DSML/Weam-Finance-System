@@ -71,10 +71,12 @@ add_action('wp_enqueue_scripts', function () {
     if (is_page_template('page-templates/template-audience.php')) {       // the animated scenes of the two plan pages: after glass.css so they win any tie
         $slug = (string) get_post_field('post_name', get_queried_object_id());
         wp_enqueue_style('weam-plans', "$uri/css/plans.css", ['weam-glass'], weam_asset_ver('css/plans.css'));
+        wp_enqueue_style('weam-stage', "$uri/css/stage.css", ['weam-plans'], weam_asset_ver('css/stage.css'));                 // the animated picture beside the headline
+        wp_enqueue_script('weam-stage', "$uri/js/stage.js", [], weam_asset_ver('js/stage.js'), true);                          // replays its story while it is on screen
         if ($slug === 'up-to-100-locations') {
-            wp_enqueue_script('weam-plan-small', "$uri/js/plan-small.js", [], weam_asset_ver('js/plan-small.js'), true);   // receipt, ring of tools, outcome board
+            wp_enqueue_script('weam-plan-small', "$uri/js/plan-small.js", [], weam_asset_ver('js/plan-small.js'), true);   // problem lines, receipt, ring of tools, outcome board
         } elseif ($slug === 'over-100-locations') {
-            wp_enqueue_script('weam-plan-large', "$uri/js/plan-large.js", [], weam_asset_ver('js/plan-large.js'), true);   // dot field, ranked list, dial
+            wp_enqueue_script('weam-plan-large', "$uri/js/plan-large.js", [], weam_asset_ver('js/plan-large.js'), true);   // problem lines, review-load chart, ranked list, dial
         }
     }
 });

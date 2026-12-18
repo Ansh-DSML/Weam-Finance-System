@@ -1,11 +1,12 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/js/plan-small.js
- * DOES: Plays and recomputes the three scenes of the "up to 100 locations" plan page: the receipt that prints out and rolls its yearly total on an odometer, the ring of tools whose lines draw one by one and then fold
- *       into one set of books, and the outcome board whose cards flip.
+ * DOES: Plays and recomputes the three scenes of the "up to 100 locations" plan page: the problem lines (each icon does its one small thing), the receipt that prints out line by line while twelve monthly sheets slide
+ *       out from behind it and the year adds up on an odometer, the ring of tools whose lines draw one by one and then fold into one set of books, and the before and after board.
  * HOLDS: One "when first seen" helper (IntersectionObserver); the receipt (a slider for locations and six price fields, the same arithmetic as weam_stack_total() in inc/plan-data.php: price x locations for each line, the
- *       month, twelve months); the odometer (digit columns moved with the translate property, rebuilt when the number gets longer or shorter); the mesh (k tools on a circle, k(k-1)/2 lines, k spokes to the middle, the same
- *       geometry as weam_mesh_point(), a count that runs up and back down, and a button to fold and unfold); the board (adds is-play once). The page is printed finished, so without this file every scene is complete and the
- *       controls stay hidden. With reduced motion nothing plays and the controls change the numbers at once. No inline style attribute (only CSSOM), no library, no network request, nothing stored.
+ *       month, twelve months); the odometer (a column of ten digits per digit, moved by a percentage of its own height so it always stops exactly on a digit, rebuilt when the number gets longer or shorter); the mesh (k tools
+ *       on a circle, k(k-1)/2 lines, k spokes to the middle, the same geometry as weam_mesh_point(), a count that runs up and back down, and a button to fold and unfold); the board and the problem lines (add is-play once).
+ *       The page is printed finished, so without this file every scene is complete and the controls stay hidden. With reduced motion nothing plays and the controls change the numbers at once. No inline style attribute
+ *       (only CSSOM), no library, no network request, nothing stored.
  */
 (function () {
   'use strict';
@@ -33,7 +34,10 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---- the odometer: "$44,160" as columns of digits that roll ---- */
+  /* ---- the problem lines: the list is added to is-play once, and each icon does its one small thing ---- */
+  function pain(el) { if (!reduce && canIO) whenSeen(el, function () { el.classList.add('is-play'); }); }
+
+  /* ---- the odometer: "$44,160" as columns of digits that roll. Each column holds 0 to 9 stacked, and moves by 10% of its own height per digit. ---- */
   function odoBuild(el, text) {
     el.textContent = '';
     el.setAttribute('role', 'img');
@@ -56,20 +60,20 @@
     el._cols = cols;
     el._text = text;
   }
-  function odoSet(el, text, from) {
+  function odoSet(el, text) {
     if (!el._cols || el._text.length !== text.length) odoBuild(el, text);
     el.setAttribute('aria-label', text);
     var digits = text.replace(/\D/g, '');
     el._text = text;
-    el._cols.forEach(function (strip, i) { strip.style.setProperty('--d', from === 0 ? '0' : digits.charAt(i)); });
+    el._cols.forEach(function (strip, i) { strip.style.setProperty('--d', digits.charAt(i) || '0'); });
   }
 
-  /* ---- scene 1: the receipt ---- */
+  /* ---- scene 1: the receipt, then the year ---- */
   function bill(el) {
     var range = el.querySelector('[data-bill-range]'), ctl = el.querySelector('[data-bill-ctl]'), odo = el.querySelector('[data-odo]');
-    var paper = el.querySelector('.bill__paper'), monthEl = el.querySelector('[data-bill-month]');
-    var prices = el.querySelectorAll('[data-bill-price]');
-    var shown = odo.textContent.trim();
+    var paper = el.querySelector('.rcpt__paper'), monthEl = el.querySelector('[data-bill-month]'), monthsEl = el.querySelector('[data-months]');
+    var sheets = el.querySelectorAll('.rcpt__sheets i'), prices = el.querySelectorAll('[data-bill-price]');
+    var shown = odo.textContent.trim(), timers = [], last = null;
     odoBuild(odo, shown);
     odoSet(odo, shown);
     function figures() {
@@ -81,6 +85,8 @@
       });
       return { loc: loc, lines: lines, month: month, year: month * 12 };
     }
+    function stop() { timers.forEach(clearTimeout); timers = []; }
+    function months(n) { monthsEl.textContent = n + (n === 1 ? ' month' : ' months'); }
     function paint(f, rolling) {
       each(el.querySelectorAll('[data-bill-loc]'), function (o) { o.textContent = String(f.loc); });
       each(el.querySelectorAll('[data-bill-sum]'), function (s) { s.textContent = usd(f.lines[s.getAttribute('data-bill-sum')] || 0); });
@@ -88,16 +94,28 @@
       paper.setAttribute('aria-label', 'A printed receipt: what six kinds of tool cost each month at ' + f.loc + ' locations, with example prices');
       if (rolling) odo.classList.add('is-roll');
       odoSet(odo, usd(f.year));
+      months(12);
     }
     ctl.hidden = false;
-    function onInput() { paint(figures(), true); }
+    function onInput() { stop(); each(sheets, function (s) { s.classList.add('is-out'); }); last = figures(); paint(last, true); }
     range.addEventListener('input', onInput);
     each(prices, function (p) { p.addEventListener('input', onInput); });
     if (reduce || !canIO) return;
-    odoSet(odo, shown, 0);                                                     // the year starts at zero and rolls up once the paper is out
+    last = figures();
+    odoSet(odo, usd(last.month));                                              // the year starts as one month, then a sheet comes out for each month after it
+    months(1);
     whenSeen(el, function () {
       el.classList.add('is-play');
-      setTimeout(function () { odo.classList.add('is-roll'); odoSet(odo, shown); }, 1500);
+      odo.classList.add('is-roll');
+      for (var n = 2; n <= 12; n++) {
+        (function (n) {
+          timers.push(setTimeout(function () {
+            if (sheets.length) sheets[sheets.length - (n - 1)].classList.add('is-out');
+            odoSet(odo, usd(last.month * n));
+            months(n);
+          }, 2600 + (n - 2) * 230));
+        })(n);
+      }
     });
   }
 
@@ -173,6 +191,7 @@
   /* ---- scene 3: the board ---- */
   function flap(el) { if (!reduce && canIO) whenSeen(el, function () { el.classList.add('is-play'); }); }
 
+  each(document.querySelectorAll('[data-play]'), pain);
   each(document.querySelectorAll('[data-bill]'), bill);
   each(document.querySelectorAll('[data-mesh]'), mesh);
   each(document.querySelectorAll('[data-flap]'), flap);

@@ -187,7 +187,6 @@ def test_every_image_space_is_listed_in_the_image_brief_with_its_motion():
         files |= set(re.findall(r"weam_slot\('([^'$]+)'", read(p)))
     files |= set(re.findall(r"'slot'\s*=>\s*'([^']+)'", read(THEME / "inc/page-data.php")))
     files -= {"team-style-guide.jpg", "how-style-guide.png"}                # the style-guide specimens
-    assert len(files) >= 2
     for f in sorted(files):
         assert f"`{f}`" in brief, f"{f} is an image space but docs/IMAGE_SLOTS.md does not say what to put there"
     for must in ("Motion", "aspect", "alt text"):

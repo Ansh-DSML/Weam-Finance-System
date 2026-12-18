@@ -1,21 +1,30 @@
 /*
  * FILE: wordpress/wp-content/themes/weam/assets/css/plans.css
- * DOES: Styles the animated scenes on the two plan pages: the printed receipt, the tools folding into one set of books and the outcome board (up to 100 locations), and the dot field, the self-sorting ranked list and the dial (over 100 locations).
- * HOLDS: Loaded only on the plan page template, after glass.css. Every scene is finished without script (the default receipt, the folded tools, the flipped cards, the sorted list, the dial at its default reading); the hidden or
- *       displaced start states exist only under html.motion-ready and only for visitors who allow motion, and each scene plays once when plan-small.js or plan-large.js first sees it. Nothing here loops. Only transform, opacity and
- *       stroke offsets move (the odometer, the paper, the lines, the cards, the rows and the arc). Shadows use the surface's own tint (--sh); gradients are the eased tokens; there are no 1 px lines. The corners of the cards
- *       inside a card follow the concentric rule from glass.css (outer radius minus the gap, never below half the outer, eased toward the piece's own radius). is-lite stops the replays.
+ * DOES: Styles the hook band and the animated scenes on the two plan pages: the headline that lands word by word, the problem lines with a small drawn icon each, the printed receipt with its pile of monthly sheets, the
+ *       tools folding into one set of books and the before and after board (up to 100 locations), and the review-load chart, the self-sorting ranked list and the dial (over 100 locations).
+ * HOLDS: Loaded only on the plan page template, after glass.css. Every scene is finished without script (the default receipt, the folded tools, the board with both sides, the bars at their reading, the sorted list, the dial
+ *       at its default reading); the hidden or displaced start states exist only under html.motion-ready and only for visitors who allow motion, and each scene plays once when plan-small.js or plan-large.js first sees it.
+ *       Nothing here loops (the picture beside the headline is in stage.css and is driven by stage.js). Only transform, opacity, clip and stroke offsets move. Shadows use the surface's own tint (--sh); gradients are the eased
+ *       tokens; there are no 1 px lines. The corners of the chips inside a card follow the concentric rule from glass.css (outer radius minus the gap, never below half the outer, eased toward the piece's own radius).
+ *       is-lite stops the replays.
  */
+
+/* ---- the hook band: a plan tag, a big headline that lands word by word, a held beat, then the sentence, the answer and the buttons ------------------------------------------------------------- */
+.aud__grid{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(32px,5vw,80px)}
+.aud__copy,.aud__stage{min-width:0}
+.aud__tag{display:inline-flex;align-items:center;margin:0 0 var(--s5);padding:8px 18px;border-radius:var(--r-pill);background:var(--yellow);color:var(--ink);font-size:16px;font-weight:750}
+.aud h1{max-width:10.5em;font-size:clamp(46px,6.4vw,92px);line-height:.98;letter-spacing:-.045em}
+.aud h1 .w{display:inline-block}
+.aud .sec__lead{max-width:30ch;margin-top:var(--s5);font-size:clamp(21px,2.1vw,28px);line-height:1.35;font-weight:550;color:var(--paper)}
+.aud .answer{max-width:50ch;margin-top:var(--s5);padding:var(--s3) 0 var(--s3) var(--s5);border-left:6px solid var(--yellow);font-size:17px;line-height:1.55;font-weight:500;color:var(--muted-dark)}
+.aud .ctas{margin-top:var(--s6)}
 
 /* ---- shared by every scene ------------------------------------------------------------------------------------------------------------------------------------------------ */
 .scene__tag{display:inline-flex;align-items:center;gap:10px;margin:0 0 var(--s4);font-size:16px;font-weight:700}
 .scene__tag::before{content:"";width:28px;height:5px;border-radius:3px;background:currentColor}
-.scene__list{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:var(--s3)}
-.scene__list li{position:relative;padding-left:28px;font-size:17px;line-height:1.5;font-weight:500}
-.scene__list li::before{content:"";position:absolute;left:0;top:.55em;width:11px;height:11px;border-radius:50%;background:var(--red)}
 .scene__go{margin:var(--s6) 0 0}
-.scene--bill,.scene--mesh,.scene--flap,.scene--att,.scene--rank,.scene--gauge,#start{scroll-margin-top:calc(var(--header-h) + var(--s4))}
-.bill__ctl,.gauge__side,.att__ctl{min-width:0}
+.scene--bill,.scene--mesh,.scene--flap,.scene--load,.scene--rank,.scene--gauge,#start{scroll-margin-top:calc(var(--header-h) + var(--s4))}
+.bill__ctl,.gauge__side,.load__ctl{min-width:0}
 .scene .sec__head{margin-bottom:var(--s7)}
 .bill__lab{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);font-size:17px;font-weight:650}
 .bill__lab output{font-size:clamp(34px,4vw,48px);font-weight:750;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -24,38 +33,63 @@
 .gets li{padding:var(--s5);border-radius:var(--r-l);background:var(--white);box-shadow:var(--shadow-card)}
 .gets h3{margin:0 0 var(--s2);font-size:20px;line-height:1.25}
 .gets p{margin:0;font-size:17px;line-height:1.5}
-.bill input[type=number],.att input[type=number]{min-height:48px;padding:0 var(--s3);border:0;border-radius:var(--r-m);background:var(--white);box-shadow:var(--shadow-card);color:var(--ink);font:inherit;font-weight:650}
+.bill input[type=number],.load input[type=number]{min-height:48px;padding:0 var(--s3);border:0;border-radius:var(--r-m);background:var(--white);box-shadow:var(--shadow-card);color:var(--ink);font:inherit;font-weight:650}
 
-/* ---- up to 100 locations, scene 1: a receipt that prints out ----------------------------------------------------------------------------------------------------------------- */
+/* ---- the problem lines: each has a small drawn icon in a white tile (they replace the bullet dots) ------------------------------------------------------------------------------------------ */
+.pain{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:var(--s4)}
+.pain__i{display:grid;grid-template-columns:60px minmax(0,1fr);gap:var(--s4);align-items:center}
+.pain__i:nth-child(2){--n:1}.pain__i:nth-child(3){--n:2}.pain__i:nth-child(4){--n:3}
+.pain__ic{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--grain),var(--white);box-shadow:var(--shadow-card)}
+.pain p{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+.pic{width:36px;height:36px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.pic *{transform-box:fill-box;transform-origin:50% 50%}
+.pic .pic-y{fill:var(--yellow)}
+.pic .pic-l,.pic .pic-hand,.pic .pic-hand2{stroke-dasharray:1;stroke-dashoffset:0}
+.pic .pic-hand,.pic .pic-hand2{transform-box:view-box;transform-origin:24px 25px}
+.pic-b{transform-origin:50% 100%}
+.pic-b:nth-child(1){scale:1 .55}.pic-b:nth-child(2){scale:1 1}.pic-b:nth-child(3){scale:1 .75}
+.pic-slip{translate:2px -3px}
+.pic-r2{translate:0 0}
+.pic .pic-beam{transform-box:view-box;transform-origin:24px 14px;rotate:-9deg}
+.pic-coin{translate:14px 0}
+
+/* ---- up to 100 locations, scene 1: a receipt that prints out, and a pile of the monthly sheets that makes the year ---------------------------------------------------------------------------- */
 .bill{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--s7) clamp(32px,5vw,72px);align-items:start}
 .bill__side{min-width:0}
-.bill__note{grid-column:1/-1;margin:0;max-width:62ch;font-size:15px;font-weight:500}
+.bill__ctl{margin-top:var(--s6)}
 .bill__edit{margin-top:var(--s2)}
 .bill__edit summary{display:inline-flex;align-items:center;min-height:44px;font-weight:650;cursor:pointer}
 .bill__prices{display:grid;gap:var(--s2);margin-top:var(--s3)}
 .bill__price{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);font-size:16px;font-weight:500}
 .bill__in{display:inline-flex;align-items:center;gap:6px;padding:0 var(--s3);border-radius:var(--r-m);background:var(--white);box-shadow:var(--shadow-card);font-weight:650}
 .bill__in input{width:4.2em;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none;text-align:right}
-.bill__hint{margin:var(--s2) 0 0;font-size:15px;font-weight:500}
-.bill__feed{position:relative;min-width:0;overflow:hidden;padding:0 clamp(8px,2vw,24px) 48px}
-.bill__slot{position:relative;z-index:2;height:20px;border-radius:10px;background:var(--grain-lit),linear-gradient(180deg,var(--ez-ink));box-shadow:0 12px 20px -12px rgb(var(--sh) / .6)}
-.bill__paper{position:relative;z-index:1;margin:-8px 14px 0;padding:var(--s6) var(--s5) var(--s5);border-radius:0 0 var(--r-m) var(--r-m);background:var(--grain),var(--white);color:var(--ink);box-shadow:0 30px 44px -28px rgb(var(--sh) / .6)}
-.bill__title{margin:0 0 var(--s4);font-size:15px;font-weight:700}
-.bill__lines{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.bill__lines li{display:flex;align-items:baseline;gap:8px;font-size:16px}
-.bill__lines li:nth-child(2){--n:1}.bill__lines li:nth-child(3){--n:2}.bill__lines li:nth-child(4){--n:3}.bill__lines li:nth-child(5){--n:4}.bill__lines li:nth-child(6){--n:5}
-.bill__name{flex:none}
-.bill__dots{flex:1;min-width:0;overflow:hidden;white-space:nowrap;color:var(--muted)}
-.bill__sum{flex:none;font-weight:700}
-.bill__tot{display:flex;justify-content:space-between;gap:var(--s4);margin:var(--s5) 0 0;font-size:18px;font-weight:700}
-.bill__yr{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s2) var(--s4);margin:var(--s4) 0 0;padding:var(--s4) var(--s4) var(--s3);border-radius:var(--r-m);background:var(--grain),linear-gradient(180deg,var(--ez-sun)),var(--yellow)}
-.bill__yr span{font-size:16px;font-weight:700}
-.bill__yr .odo{font-size:clamp(38px,5.4vw,62px);font-weight:800;letter-spacing:-.04em}
-.odo{display:inline-flex;align-items:flex-start;height:1em;overflow:hidden;line-height:1;white-space:nowrap;font-variant-numeric:slashed-zero tabular-nums}
-.odo__x{display:block;height:1em;line-height:1}
-.odo__d{display:block;height:1em;overflow:hidden;line-height:1}
-.odo__s{display:flex;flex-direction:column;translate:0 calc(var(--d,0) * -1em)}
-.odo__s>span{display:block;height:1em;line-height:1}
+.rcpt{position:relative;min-width:0}
+.rcpt__printer{position:relative;z-index:3;height:26px;margin:0 clamp(8px,2vw,24px) 0 clamp(8px,2vw,24px);border-radius:13px;background:var(--grain-lit),linear-gradient(180deg,var(--ez-ink));box-shadow:0 14px 20px -12px rgb(var(--sh) / .6)}
+.rcpt__slot{position:absolute;left:14px;right:14px;bottom:6px;height:6px;border-radius:3px;background:rgb(var(--sh) / .55)}
+.rcpt__feed{position:relative;z-index:2;margin-top:-12px;overflow:hidden;padding:0 clamp(26px,4vw,52px) 68px clamp(10px,2vw,24px)}
+.rcpt__sheet{position:relative;filter:drop-shadow(0 22px 22px rgb(var(--sh) / .3))}
+.rcpt__paper,.rcpt__sheets i{--tooth:9px;-webkit-mask:conic-gradient(from -45deg at bottom,transparent,var(--ink) 1deg 89deg,transparent 90deg) 50% / calc(var(--tooth) * 2) 100%;mask:conic-gradient(from -45deg at bottom,transparent,var(--ink) 1deg 89deg,transparent 90deg) 50% / calc(var(--tooth) * 2) 100%}
+.rcpt__paper{position:relative;z-index:1;padding:calc(var(--s5) + 8px) var(--s5) calc(var(--s5) + var(--tooth));background:var(--grain),var(--white);color:var(--ink)}
+.rcpt__sheets i{position:absolute;inset:0;background:var(--grain),var(--paper);translate:calc(var(--k) * 3px) calc(var(--k) * 4px)}
+.rcpt__sheets i:nth-child(even){background:var(--grain),var(--mist)}
+.rcpt__sheets i:nth-child(1){--k:11}.rcpt__sheets i:nth-child(2){--k:10}.rcpt__sheets i:nth-child(3){--k:9}.rcpt__sheets i:nth-child(4){--k:8}.rcpt__sheets i:nth-child(5){--k:7}.rcpt__sheets i:nth-child(6){--k:6}
+.rcpt__sheets i:nth-child(7){--k:5}.rcpt__sheets i:nth-child(8){--k:4}.rcpt__sheets i:nth-child(9){--k:3}.rcpt__sheets i:nth-child(10){--k:2}.rcpt__sheets i:nth-child(11){--k:1}
+.rcpt__head{display:flex;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s4);font-size:14px;font-weight:700;color:var(--ink-3)}
+.rcpt__lines{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rcpt__lines li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px;font-size:16px}
+.rcpt__lines li:nth-child(2){--n:1}.rcpt__lines li:nth-child(3){--n:2}.rcpt__lines li:nth-child(4){--n:3}.rcpt__lines li:nth-child(5){--n:4}.rcpt__lines li:nth-child(6){--n:5}
+.rcpt__name{font-weight:550;white-space:nowrap}
+.rcpt__lead{align-self:end;min-width:0;margin-bottom:.4em;border-bottom:2px dotted rgb(var(--sh) / .45)}
+.rcpt__sum{font-weight:700;white-space:nowrap}
+.rcpt__tot{display:flex;justify-content:space-between;gap:var(--s4);margin:var(--s4) 0 0;padding-top:var(--s4);border-top:2px solid rgb(var(--sh) / .85);font-size:18px;font-weight:750}
+.rcpt__yr{margin-top:var(--s4);padding:var(--s4) var(--s4) var(--s3);border-radius:var(--r-m);background:var(--grain),linear-gradient(180deg,var(--ez-sun)),var(--yellow)}
+.rcpt__yl{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);margin:0;font-size:15px;font-weight:750}
+.rcpt__x{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.odo{display:flex;align-items:flex-start;height:1.15em;margin-top:6px;overflow:hidden;font-size:clamp(40px,5vw,60px);font-weight:800;line-height:1.15;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.odo__x,.odo__d{display:block;height:1.15em;line-height:1.15}
+.odo__d{overflow:hidden}
+.odo__s{display:flex;flex-direction:column;translate:0 calc(var(--d,0) * -10%)}
+.odo__s>span{display:block;height:1.15em;line-height:1.15}
 
 /* ---- up to 100 locations, scene 2: every pair of tools is a place to disagree, then one set of books -------------------------------------------------------------------------------- */
 .meshrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -69,8 +103,8 @@
 .mesh.is-one .mesh__edge,.mesh.is-pre .mesh__edge{stroke-dashoffset:1}
 .mesh.is-one .mesh__spoke{stroke-dashoffset:0}
 .mesh__nodes{list-style:none;margin:0;padding:0}
-.mesh__node{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%;padding:8px 13px;border-radius:var(--r-pill);background:var(--blue);color:var(--ink);font-size:14px;font-weight:650;white-space:nowrap;box-shadow:0 10px 16px -10px rgb(var(--sh) / .6)}
-.mesh.is-one .mesh__node{background:var(--yellow)}
+.mesh__node{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%;padding:8px 14px;border-radius:var(--r-pill);background:var(--grain),var(--paper);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 10px 16px -10px rgb(var(--sh) / .6)}
+.mesh.is-one .mesh__node{background:var(--grain),var(--yellow)}
 .mesh__node:nth-child(1){--x:50;--y:14;--i:0}
 .mesh__node:nth-child(2){--x:81.2;--y:32;--i:1}
 .mesh__node:nth-child(3){--x:81.2;--y:68;--i:2}
@@ -90,40 +124,56 @@
 .mesh__ctl .btn{justify-self:start}
 .mesh__ctl[hidden]{display:none}
 
-/* ---- up to 100 locations, scene 3: an outcome board whose cards flip ---------------------------------------------------------------------------------------------------------------- */
-.flap{display:grid;gap:var(--s3);max-width:900px}
-.flap__row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s4);padding:var(--s4) var(--s5);border-radius:var(--r-l);background:var(--white);box-shadow:var(--shadow-card)}
-.flap__lab{font-size:clamp(18px,2vw,24px);font-weight:700}
-.flap__row:nth-child(2){--n:1}.flap__row:nth-child(3){--n:2}.flap__row:nth-child(4){--n:3}
-.flap__w{display:block;perspective:800px}
-.flap__c{display:grid;transform-style:preserve-3d;rotate:x 180deg}
-.flap__f{position:relative;grid-area:1/1;display:flex;align-items:center;justify-content:center;min-width:9.5ch;padding:10px 18px;border-radius:var(--r-m);font-size:clamp(18px,2vw,24px);font-weight:750;letter-spacing:-.01em;white-space:nowrap;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.flap__f::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgb(var(--sh) / .4)}
-.flap__f--a{background:var(--grain-lit),linear-gradient(180deg,var(--ez-ink));color:var(--paper)}
-.flap__f--b{background:var(--grain),linear-gradient(180deg,var(--ez-sun)),var(--yellow);color:var(--ink);rotate:x 180deg}
+/* ---- up to 100 locations, scene 3: a before and after board, one row per change, every chip the same size ------------------------------------------------------------------------------- */
+.flap{display:grid;gap:var(--s3);max-width:940px}
+.flap__head,.flap__row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px minmax(0,1fr);align-items:center;column-gap:var(--s4)}
+.flap__head{padding:0 var(--s5);font-size:15px;font-weight:700;color:var(--muted)}
+.flap__head span:nth-child(2),.flap__head span:nth-child(4){text-align:center}
+.flap__row{padding:var(--s4) var(--s5);border-radius:var(--r-l);background:var(--white);box-shadow:var(--shadow-card)}
+.flap__row:nth-child(3){--n:1}.flap__row:nth-child(4){--n:2}.flap__row:nth-child(5){--n:3}
+.flap__lab{font-size:clamp(18px,2vw,24px);font-weight:700;line-height:1.15}
+.flap__a,.flap__b{--cr-o:22;--cr-g:16;--cr-f:20;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 var(--s3);font-size:clamp(17px,1.8vw,22px);font-weight:750;letter-spacing:-.01em;white-space:nowrap;text-align:center}
+.flap__a{background:var(--grain),var(--mist);color:var(--ink-2)}
+.flap__b{background:var(--grain),linear-gradient(180deg,var(--ez-sun)),var(--yellow);color:var(--ink)}
+.flap__arrow{width:44px;height:14px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.flap__arrow path{stroke-dasharray:1;stroke-dashoffset:0}
 
-/* ---- over 100 locations, scene 1: a field of dots, one per location, lit by a team with fixed hours ------------------------------------------------------------------------------------ */
-.att{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto auto auto 1fr;gap:var(--s5) clamp(28px,4vw,56px);align-items:start}
-.att__ctl{grid-column:1;grid-row:1}
-.att__field{grid-column:2;grid-row:1/span 5;margin:0;padding:var(--s4);border-radius:var(--r-l);background:var(--grain),var(--white);box-shadow:var(--shadow-card)}
-.att__out{grid-column:1;grid-row:2;margin:0;font-size:clamp(18px,1.8vw,22px);line-height:1.45;font-weight:500}
-.att__out b{font-weight:750;font-variant-numeric:tabular-nums}
-.att__miss{color:var(--red-deep)}
-.att .scene__list{grid-column:1;grid-row:3;margin:0}
-.att__note{grid-column:1;grid-row:4;margin:0;font-size:15px;font-weight:500}
-.att__cv{display:block;width:100%;height:auto;aspect-ratio:2/1}
-.att__key{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin-top:var(--s3);font-size:15px;font-weight:600}
-.att__k{display:inline-flex;align-items:center;gap:8px}
-.att__k::before{content:"";width:13px;height:13px;border-radius:50%}
-.att__k--seen::before{background:var(--ink)}
-.att__k--miss::before{background:var(--red)}
-.att__nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s3)}
-.att__nums label{display:grid;gap:6px;font-size:15px;font-weight:600;line-height:1.3}
+/* ---- over 100 locations, scene 1: the hours it takes to look at every location by hand, against the hours the team has ------------------------------------------------------------------------ */
+.load{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--s7) clamp(32px,5vw,72px);align-items:start}
+.load__side,.load__main{min-width:0}
+.load__main{display:grid;gap:var(--s6);padding:clamp(20px,3vw,40px);border-radius:var(--r-l);background:var(--grain),var(--white);box-shadow:var(--shadow-card)}
+.load__ctl{display:grid;gap:var(--s2)}
+.load__nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.load__nums label{display:grid;gap:6px;font-size:15px;font-weight:600;line-height:1.25}
+.load__chart{display:grid;gap:var(--s6);margin:0}
+.load__row{display:grid;gap:var(--s3)}
+.load__cap{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);margin:0;font-size:17px;font-weight:650;line-height:1.3}
+.load__cap b{font-size:clamp(32px,3.6vw,46px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.load__bar{height:26px;border-radius:13px;overflow:hidden;background:var(--mist)}
+.load__bar svg{display:block;width:100%;height:100%}
+.load__grow{transform-box:fill-box;transform-origin:0 50%}
+.load__track{fill:var(--mist)}
+.load__fill,.load__flag{fill:var(--ink)}
+.load__over{fill:var(--red)}
+.load__tick{fill:var(--yellow)}
+.load__idle{fill:var(--yellow)}
+.load__sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s4);margin:0;font-size:16px;font-weight:550}
+.load__sub b{font-weight:750;font-variant-numeric:tabular-nums}
+.load__gap{font-weight:750;color:var(--red-deep)}
+.load__sw{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:4px;vertical-align:-2px}
+.load__sw--gap{background:var(--ink)}
+.load__sw--ok{background:var(--yellow)}
+.load__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);margin:0}
+.load__stats>div{--cr-o:22;--cr-g:20;--cr-f:14;padding:var(--s4);background:var(--mist)}
+.load__stats>div:nth-child(2){background:var(--yellow-tint)}
+.load__stats dt{font-size:15px;font-weight:600;line-height:1.3}
+.load__stats dd{margin:var(--s2) 0 0;font-size:clamp(36px,4vw,52px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 
 /* ---- over 100 locations, scene 2: a ranked list that sorts itself -------------------------------------------------------------------------------------------------------------------- */
 .rankrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
 .rank{--rh:60px;margin:0;min-width:0;padding:var(--s5);border-radius:var(--r-l);background:var(--grain),var(--white);box-shadow:var(--shadow-card)}
-.rank__cap{margin:0 0 var(--s4);font-size:15px;font-weight:500;color:var(--muted)}
+.rank__cap{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);margin:0 0 var(--s4);font-size:15px;font-weight:500;color:var(--muted)}
+.rank__cap b{font-size:17px;font-weight:750;color:var(--ink)}
 .rank__list{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:var(--rh)}
 .rank__row{position:relative;display:grid;grid-template-columns:5.5em minmax(0,1fr) auto auto;align-items:center;gap:var(--s3);height:calc(var(--rh) - 8px);margin:4px 0;padding:0 var(--s3);border-radius:14px;background:var(--mist)}
 .rank__row.is-gap{background:var(--red-tint)}
@@ -133,7 +183,7 @@
 .rank__row:nth-child(2){--i:1}.rank__row:nth-child(3){--i:2}.rank__row:nth-child(4){--i:3}.rank__row:nth-child(5){--i:4}.rank__row:nth-child(6){--i:5}.rank__row:nth-child(7){--i:6}.rank__row:nth-child(8){--i:7}
 .rank__what{font-size:15px;font-weight:500;white-space:nowrap}
 .rank__what b{color:var(--red-deep);font-weight:750}
-.rank__own{--cr-o:14;--cr-g:11;--cr-f:15;padding:6px 12px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font-size:14px;font-weight:650;white-space:nowrap}
+.rank__own{--cr-o:14;--cr-g:11;--cr-f:15;padding:6px 12px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:650;white-space:nowrap}
 
 /* ---- over 100 locations, scene 3: a dial ----------------------------------------------------------------------------------------------------------------------------------------------- */
 .gauge{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -142,7 +192,7 @@
 .gauge__track,.gauge__arc{fill:none;stroke-width:14;stroke-linecap:round}
 .gauge__track{stroke:rgb(var(--sh) / .2)}
 .gauge__arc{stroke:var(--ink)}
-.gauge__mark{stroke:var(--red-deep);stroke-width:4;stroke-linecap:round}
+.gauge__mark{stroke:var(--paper);stroke-width:5;stroke-linecap:round}
 .gauge__mid{position:absolute;inset:0;display:grid;place-content:center;gap:4px;padding:0 20%;text-align:center}
 .gauge__mid b{font-size:clamp(54px,8vw,88px);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .gauge__mid span{font-size:16px;font-weight:600;line-height:1.3}
@@ -150,10 +200,9 @@
 .gauge__line b{font-weight:750;font-variant-numeric:tabular-nums}
 .gauge__ctl{margin:var(--s5) 0 var(--s3)}
 
-/* ---- corners of a card inside a card: the concentric rule (see glass.css), for the pieces of these scenes ----------------------------------------------------------------------------- */
-.flap__f{--cr-o:22;--cr-g:16;--cr-f:20}
+/* ---- corners of a chip inside a card: the concentric rule (see glass.css), for the pieces of these scenes ------------------------------------------------------------------------------------ */
 @supports (width:calc(clamp(0,(2 - 1 / 2) / (1 / 2),1) * 1px)){
-  .flap__f,.rank__own{
+  .flap__a,.flap__b,.rank__own,.load__stats>div{
     --cr-t:clamp(0,(var(--cr-g) - var(--cr-o) / 2) / (var(--cr-o) / 2),1);
     --cr-k:calc(var(--cr-t) * var(--cr-t) * (3 - 2 * var(--cr-t)));
     --cr-b:max(var(--cr-o) - var(--cr-g),var(--cr-o) / 2);
@@ -163,28 +212,63 @@
 
 /* ---- phones and tablets: one column, controls first --------------------------------------------------------------------------------------------------------------------------------------- */
 @media(max-width:900px){
-  .bill,.meshrow,.rankrow,.gauge{grid-template-columns:1fr}
-  .att{grid-template-columns:1fr;grid-template-rows:none}
-  .att__ctl,.att__field,.att__out,.att .scene__list,.att__note{grid-column:auto;grid-row:auto}
+  .aud__grid{grid-template-columns:1fr}
+  .bill,.meshrow,.rankrow,.gauge,.load{grid-template-columns:1fr}
 }
 @media(max-width:640px){
   .rank__row{grid-template-columns:auto minmax(0,1fr) auto;padding:0 var(--s2);gap:var(--s2)}
   .rank__bar{display:none}
   .rank__what{white-space:normal;font-size:14px;line-height:1.2}
   .rank__own{padding:5px 9px;font-size:13px}
-  .flap__row{padding:var(--s3) var(--s4)}
+  .flap__head{display:none}
+  .flap__row{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);row-gap:var(--s3);padding:var(--s3) var(--s4)}
+  .flap__lab{grid-column:1/-1}
+  .flap__arrow{width:32px}
   .mesh__node{padding:6px 10px;font-size:13px}
+  .load__nums,.load__stats{grid-template-columns:1fr}
+  .aud .answer{padding-left:var(--s4)}
 }
 
 /* ---- motion: each scene plays once, when it is first seen. The start states need html.motion-ready (set by script) and a visitor who allows motion; without either, the finished scene is simply there. ---- */
 @media (prefers-reduced-motion:no-preference){
-  /* the receipt feeds out of the slot, line by line, and the year rolls on the odometer */
-  .motion-ready .bill:not(.is-play) .bill__paper{translate:0 -104%}
-  .motion-ready .bill:not(.is-play) .bill__lines li{opacity:0}
-  .bill.is-play .bill__paper{transition:translate 1.6s var(--ease-io)}
-  .bill.is-play .bill__lines li{animation:b-line .5s var(--ease-out) calc(.45s + var(--n,0) * .17s) backwards}
-  .odo.is-roll .odo__s{transition:translate 1.2s var(--ease-out) calc(var(--k,0) * 70ms)}
-  @keyframes b-line{from{opacity:0;translate:0 -10px}}
+  /* the hook band: the headline lands word by word, then a held beat, then the sentence, the answer and the buttons, one after another; the picture comes in while the headline is still landing */
+  main>.sec.aud:first-child h1{animation:none}
+  .aud h1 .w{animation:p-word .7s var(--ease-out) calc(.45s + var(--i,0) * .1s) backwards}
+  .aud h1 .w:nth-child(2){--i:1}.aud h1 .w:nth-child(3){--i:2}.aud h1 .w:nth-child(4){--i:3}.aud h1 .w:nth-child(5){--i:4}.aud h1 .w:nth-child(6){--i:5}.aud h1 .w:nth-child(7){--i:6}.aud h1 .w:nth-child(8){--i:7}.aud h1 .w:nth-child(9){--i:8}
+  main>.sec.aud:first-child .aud__tag{animation:p-rise .6s var(--ease-out) .3s backwards}
+  main>.sec.aud:first-child .sec__lead{animation:p-rise .8s var(--ease-out) 2.15s backwards}
+  main>.sec.aud:first-child .answer{animation:p-rise .8s var(--ease-out) 2.4s backwards}
+  main>.sec.aud:first-child .ctas{animation:p-rise .8s var(--ease-out) 2.65s backwards}
+  main>.sec.aud:first-child .stage{animation:p-rise .9s var(--ease-out) 1.2s backwards}
+  @keyframes p-word{from{opacity:0;translate:0 .55em}}
+  /* the problem lines: each row rises in turn and its icon does its one small thing */
+  .motion-ready .pain:not(.is-play) .pain__i{opacity:0;translate:0 14px}
+  .pain.is-play .pain__i{transition:opacity .6s var(--ease-out) calc(var(--n,0) * .22s),translate .7s var(--ease-out) calc(var(--n,0) * .22s)}
+  .pain.is-play .pic *{transition:translate .9s var(--ease-out) calc(.3s + var(--n,0) * .22s),rotate 1.3s var(--ease-out) calc(.3s + var(--n,0) * .22s),scale .9s var(--ease-out) calc(.3s + var(--n,0) * .22s),stroke-dashoffset .9s var(--ease-io) calc(.3s + var(--n,0) * .22s),opacity .5s var(--ease-soft) calc(.3s + var(--n,0) * .22s)}
+  .motion-ready .pain:not(.is-play) .pic--stack rect:nth-child(2){translate:-4px 9px}
+  .motion-ready .pain:not(.is-play) .pic--stack rect:nth-child(3){translate:-8px 18px}
+  .motion-ready .pain:not(.is-play) .pic--sheet .pic-l{stroke-dashoffset:1}
+  .motion-ready .pain:not(.is-play) .pic--sheet .pic-y{translate:-9px 8px;opacity:0}
+  .motion-ready .pain:not(.is-play) .pic-b{scale:1 .05}
+  .motion-ready .pain:not(.is-play) .pic .pic-hand{rotate:-270deg}
+  .motion-ready .pain:not(.is-play) .pic .pic-hand2{rotate:-60deg}
+  .motion-ready .pain:not(.is-play) .pic-slip{translate:0 0}
+  .motion-ready .pain:not(.is-play) .pic-r2{translate:-6px 0}
+  .motion-ready .pain:not(.is-play) .pic-r3{translate:-2px 0}
+  .motion-ready .pain:not(.is-play) .pic .pic-beam{rotate:0deg}
+  .motion-ready .pain:not(.is-play) .pic-coin{translate:0 0;rotate:-240deg}
+  /* the receipt feeds out of the slot, each line prints from the top down, then the monthly sheets slide out one by one while the year adds up on the odometer */
+  .motion-ready .bill:not(.is-play) .rcpt__sheet{translate:0 -36px;opacity:0}
+  .bill.is-play .rcpt__sheet{transition:translate .9s var(--ease-io),opacity .5s var(--ease-soft)}
+  .motion-ready .bill:not(.is-play) :is(.rcpt__head,.rcpt__lines li,.rcpt__tot,.rcpt__yr){opacity:0}
+  .bill.is-play .rcpt__head{animation:b-line .4s var(--ease-out) .7s backwards}
+  .bill.is-play .rcpt__lines li{animation:b-line .5s var(--ease-out) calc(.95s + var(--n,0) * .17s) backwards}
+  .bill.is-play .rcpt__tot{animation:b-line .5s var(--ease-out) 2.1s backwards}
+  .bill.is-play .rcpt__yr{animation:b-line .6s var(--ease-out) 2.35s backwards}
+  .motion-ready .bill:not(.is-play) .rcpt__sheets i,.motion-ready .bill.is-play .rcpt__sheets i:not(.is-out){translate:0 0}
+  .bill.is-play .rcpt__sheets i{transition:translate .5s var(--ease-out)}
+  .odo.is-roll .odo__s{transition:translate 1s var(--ease-out) calc(var(--k,0) * 60ms)}
+  @keyframes b-line{from{opacity:0;clip-path:inset(0 0 100% 0)}}
   /* the lines of the mesh draw one after another, then the tools fold into one system */
   .mesh.is-draw .mesh__edge{transition:stroke-dashoffset .7s var(--ease-io) calc(var(--i,0) * 55ms)}
   .mesh.is-one .mesh__edge{transition:stroke-dashoffset .5s var(--ease-io) calc(var(--i,0) * 18ms)}
@@ -192,9 +276,15 @@
   .mesh.is-one .mesh__spoke{transition:stroke-dashoffset .7s var(--ease-io) calc(.35s + var(--i,0) * 70ms)}
   .mesh__node{transition:background-color .5s var(--ease-soft) calc(.5s + var(--i,0) * 70ms)}
   .mesh__core{transition:scale .7s var(--ease-out) .9s,opacity .4s var(--ease-soft) .9s}
-  /* the board's cards flip, one row after another */
-  .motion-ready .flap:not(.is-play) .flap__c{rotate:x 0deg}
-  .flap.is-play .flap__c{transition:rotate .9s var(--ease-io) calc(.25s + var(--n,0) * .42s)}
+  /* the board: each arrow draws, then the new word arrives, row after row */
+  .motion-ready .flap:not(.is-play) .flap__arrow path{stroke-dashoffset:1}
+  .motion-ready .flap:not(.is-play) .flap__b{opacity:0;scale:.86}
+  .flap.is-play .flap__arrow path{transition:stroke-dashoffset .5s var(--ease-io) calc(.2s + var(--n,0) * .4s)}
+  .flap.is-play .flap__b{transition:opacity .5s var(--ease-soft) calc(.6s + var(--n,0) * .4s),scale .6s var(--ease-out) calc(.6s + var(--n,0) * .4s)}
+  /* the load chart: both bars grow from the left, the figures count up */
+  .motion-ready .load:not(.is-play) .load__grow{scale:0 1}
+  .load.is-play .load__grow{transition:scale 1.3s var(--ease-out) .2s}
+  .load.is-play .load__row:nth-child(2) .load__grow{transition-delay:.75s}
   /* the ranked list: rows slide from their first order into the sorted one, the bars grow, the owners appear */
   .rank.is-pre .rank__row{translate:0 calc(var(--d,0) * var(--rh))}
   .rank.is-pre .rank__fill{scale:0 1}
@@ -210,11 +300,15 @@
 }
 
 /* ---- slow screens: the finished scenes, no replay (the start states above are undone, and nothing is animated) ------------------------------------------------------------------------- */
-.is-lite .bill__paper{translate:none!important}
-.is-lite .bill__lines li{opacity:1!important}
-.is-lite .flap__c{rotate:x 180deg!important}
+.is-lite .rcpt__sheet{translate:none!important;opacity:1!important}
+.is-lite .rcpt__sheets i{translate:calc(var(--k) * 3px) calc(var(--k) * 4px)!important}
+.is-lite :is(.rcpt__head,.rcpt__lines li,.rcpt__tot,.rcpt__yr,.pain__i,.flap__b){opacity:1!important}
+.is-lite .pain__i{translate:none!important}
+.is-lite .flap__b{scale:1!important}
+.is-lite .flap__arrow path{stroke-dashoffset:0!important}
+.is-lite .load__grow{scale:1 1!important}
 .is-lite .rank__row{translate:none!important}
 .is-lite .rank__fill{scale:1 1!important}
 .is-lite .rank__own{opacity:1!important;scale:1!important}
 .is-lite .gauge__arc{opacity:1!important}
-.is-lite .bill__paper,.is-lite .bill__lines li,.is-lite .mesh__edge,.is-lite .mesh__spoke,.is-lite .mesh__core,.is-lite .mesh__node,.is-lite .flap__c,.is-lite .rank__row,.is-lite .rank__fill,.is-lite .rank__own,.is-lite .gauge__arc,.is-lite .odo__s{animation:none!important;transition:none!important}
+.is-lite .aud h1 .w,.is-lite .aud__tag,.is-lite .stage,.is-lite .rcpt__sheet,.is-lite .rcpt__sheets i,.is-lite .rcpt__head,.is-lite .rcpt__lines li,.is-lite .rcpt__tot,.is-lite .rcpt__yr,.is-lite .pain__i,.is-lite .pic *,.is-lite .mesh__edge,.is-lite .mesh__spoke,.is-lite .mesh__core,.is-lite .mesh__node,.is-lite .flap__b,.is-lite .flap__arrow path,.is-lite .load__grow,.is-lite .rank__row,.is-lite .rank__fill,.is-lite .rank__own,.is-lite .gauge__arc,.is-lite .odo__s{animation:none!important;transition:none!important}

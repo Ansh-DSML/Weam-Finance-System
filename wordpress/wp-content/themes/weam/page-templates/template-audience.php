@@ -4,30 +4,34 @@
  * DOES: Page template for the two plan pages (/solutions/up-to-100-locations/ and /solutions/over-100-locations/). Each page is its own funnel: the hook, then the problem, the fix and the result as three
  *       animated scenes (a different set of scenes on each page), then how it starts, what is included, the questions asked at that size, and the close.
  * HOLDS: All words come from weam_page_data($slug) (h1, lede, answer, pain, gets, result, steps, includes, faq, other); the scenes are template-parts/plan-scenes-small.php and plan-scenes-large.php and
- *       take their numbers from inc/plan-data.php. Two CTAs in the hook band and two at the close. Includes the plan page's own FAQPage JSON-LD (only the questions printed on the page) and one image space
- *       (the scene) beside the hook. A page that uses this template under another slug gets the plain problem and fix columns instead of the scenes.
+ *       take their numbers from inc/plan-data.php. The hook band is a plan tag, the headline (one span per word, so it lands word by word after a held beat), the sentence, the answer and two CTAs, with the animated
+ *       stage (template-parts/plan-stage.php) beside it; two CTAs again at the close. Includes the plan page's own FAQPage JSON-LD (only the questions printed on the page). A page that uses this template under another slug gets the plain problem and fix columns instead of the scenes.
  */
 /* Template Name: Plan by size */
 defined('ABSPATH') || exit;
 $slug = (string) get_post_field('post_name', get_queried_object_id());
 $d = weam_page_data($slug);
 $variant = ['up-to-100-locations' => 'small', 'over-100-locations' => 'large'][$slug] ?? '';
-$tone = $variant === 'small' ? ['white', 'deep'] : ['white', 'tint'];          // the how-it-starts band and the what-is-included band: different on each page
+$tone = $variant === 'small' ? ['white', 'deep'] : ['white', 'cream'];          // the how-it-starts band and the what-is-included band: different on each page
 $ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(static fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $d['faq'] ?? [])];
 get_header(); ?>
-<section class="sec sec--ink aud"><div class="wrap aud__grid">
-  <div>
+<section class="sec sec--ink aud aud--<?php echo esc_attr($variant !== '' ? $variant : 'plain'); ?>"><div class="wrap aud__grid">
+  <div class="aud__copy">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>
       <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
       <li><a href="<?php echo esc_url(home_url('/solutions/')); ?>">Plans by size</a></li>
       <li><span aria-current="page"><?php echo esc_html(get_the_title()); ?></span></li>
     </ol></nav>
-    <h1><?php echo esc_html($d['h1'] ?? get_the_title()); ?></h1>
+    <?php if ($variant !== '') : ?><p class="aud__tag"><?php echo esc_html($variant === 'small' ? 'Up to 100 locations' : 'Over 100 locations'); ?></p><?php endif; ?>
+    <h1><?php echo weam_words((string) ($d['h1'] ?? get_the_title())); // phpcs:ignore WordPress.Security.EscapeOutput -- weam_words() escapes each word ?></h1>
     <p class="sec__lead"><?php echo esc_html($d['lede'] ?? ''); ?></p>
     <?php if (!empty($d['answer'])) : ?><p class="answer"><?php echo esc_html($d['answer']); ?></p><?php endif; ?>
     <p class="ctas ctas--start"><?php weam_ctas('plan-hero'); ?></p>
   </div>
-  <div><?php weam_slot((string) ($d['slot'] ?? 'plan-scene.jpg'), (string) ($d['slot_alt'] ?? ''), 'scene', 1200, 800, 'slot--framed'); ?></div>
+  <div class="aud__stage"><?php
+    if ($variant !== '') { get_template_part('template-parts/plan-stage', null, ['kind' => $variant]); }
+    else { weam_slot((string) ($d['slot'] ?? 'plan-scene.jpg'), (string) ($d['slot_alt'] ?? ''), 'scene', 1200, 800, 'slot--framed'); }
+  ?></div>
 </div></section>
 
 <?php if ($variant !== '') :
@@ -61,7 +65,6 @@ else : ?>
   <ul class="checks checks--cols">
     <?php foreach ($d['includes'] ?? [] as $line) : ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?>
   </ul>
-  <p class="sec__note">Plus <?php echo (int) weam_catalogue_floor(); ?>+ other capabilities in our catalogue, built per brand. The catalogue is a working draft of what we can build, not a list of live features.</p>
 </div></section>
 
 <section class="sec sec--paper faq"><div class="wrap">

@@ -48,7 +48,7 @@ def rgb_hex(css: str) -> str:
 @pytest.mark.parametrize("fg,bg,documented", [("ink", "paper", 13.25), ("ink", "white", 13.75), ("muted", "paper", 6.12), ("gold-deep", "paper", 6.21),
                                               ("paper", "ink", 13.25), ("paper", "ink-deep", 15.70), ("muted-dark", "ink", 10.36), ("yellow", "ink", 8.91),
                                               ("ink", "yellow", 8.91), ("ink", "yellow-hover", 10.38), ("yellow", "ink-deep", 10.56), ("red-deep", "paper", 5.59),
-                                              ("white", "red-deep", 5.80), ("ink", "sky", 12.68), ("ink", "blue", 9.89), ("red-deep", "red-tint", 5.06),
+                                              ("white", "red-deep", 5.80), ("ink", "cream", 12.94), ("ink", "blue", 9.89), ("red-deep", "red-tint", 5.06),
                                               ("red", "paper", 3.14), ("red", "white", 3.26), ("ink", "red", 4.22)])
 def test_contrast_table_in_the_design_doc_is_true(fg, bg, documented):
     t = tokens()
@@ -75,10 +75,10 @@ def test_the_design_doc_tokens_match_tokens_css():
     ("link on light", "ink", "paper"), ("link hover", "ink", "yellow-tint"), ("link on dark", "paper", "ink"), ("link hover on dark", "yellow", "ink"),
     ("nav", "ink", "paper"), ("mobile menu", "paper", "ink-deep"), ("mobile menu last link", "yellow", "ink-deep"),
     ("back to top", "ink", "yellow"), ("back to top hover", "ink", "yellow-hover"), ("consent button", "ink", "yellow"), ("consent text", "paper", "ink-deep"),
-    ("error text", "red-deep", "paper"), ("error on tint", "red-deep", "red-tint"), ("error on card", "red-deep", "card"), ("error on blue", "red-deep", "sky"),
-    ("label on light", "gold-deep", "paper"), ("label on card", "gold-deep", "card"), ("label on tint", "gold-deep", "mist"), ("label on blue", "gold-deep", "sky"), ("label on dark", "yellow", "ink"),
+    ("error text", "red-deep", "paper"), ("error on tint", "red-deep", "red-tint"), ("error on card", "red-deep", "card"), ("error on cream", "red-deep", "cream"),
+    ("label on light", "gold-deep", "paper"), ("label on card", "gold-deep", "card"), ("label on tint", "gold-deep", "mist"), ("label on cream", "gold-deep", "cream"), ("label on dark", "yellow", "ink"),
     ("figure on dark", "yellow", "ink"), ("muted on dark", "muted-dark", "ink"), ("muted on deep", "muted-dark", "ink-deep"),
-    ("muted on paper", "muted", "paper"), ("muted on card", "muted", "card"), ("muted on mist", "muted", "mist"), ("muted on blue", "muted", "sky"), ("ink on mist", "ink", "mist"), ("ink on blue", "ink", "sky"),
+    ("muted on paper", "muted", "paper"), ("muted on card", "muted", "card"), ("muted on mist", "muted", "mist"), ("muted on cream", "muted", "cream"), ("ink on mist", "ink", "mist"), ("ink on cream", "ink", "cream"),
     ("path tag", "ink", "yellow"), ("slot tag", "ink", "yellow"), ("calc figure", "yellow", "ink"),
     ("hero text", "ink", "yellow"), ("hero button", "white", "ink"), ("hero button hover", "ink", "white"), ("statement tag", "ink", "yellow"), ("statement ok", "ink", "mist"),
     ("statement gap", "white", "red-deep"), ("statement flag", "paper", "ink"), ("statement flag figure", "yellow", "ink"), ("statement gap figure", "red-deep", "red-tint"), ("statement caption", "muted", "card"),
@@ -103,7 +103,8 @@ def test_the_palette_is_the_owners_six_colours_and_nothing_purple_black_or_navy(
     hue = lambda k: hsv(k)[0] * 360   # noqa: E731
     assert 40 <= hue("yellow") <= 52 and 45 <= hue("yellow-hover") <= 52, "yellows stay yellow"
     assert hue("red") <= 20 and hue("red-deep") <= 20 and 5 <= hue("red-tint") <= 20, "reds stay red (the owner's red is a warm vermilion)"
-    assert 195 <= hue("blue") <= 215 and 195 <= hue("sky") <= 215, "the light blues stay blue"
+    assert 195 <= hue("blue") <= 215, "the light blue stays blue"
+    assert all(38 <= hue(k) <= 50 for k in ("cream", "mist", "gray", "yellow-tint")), "the cream and the warm sands stay yellow-brown: no cool grey, no blue-white band"
     for k in ("ink", "ink-deep", "ink-2", "ink-3", "muted", "muted-dark"):
         assert 35 <= hue(k) <= 50, f"{k} is a brown (hue {hue(k):.0f}), not a black or a navy"
     assert hsv("ink")[2] > 0.2 and t["ink"] not in ("#000000", "#14141B", "#0B0B10"), "no black"
@@ -132,7 +133,7 @@ def test_body_text_is_at_least_16px_and_interactive_things_are_at_least_44px():
     base, sections = read(CSS / "base.css"), read(CSS / "sections.css")
     assert re.search(r"body\{[^}]*font-size:17px", base)
     assert re.search(r"\.btn\{[^}]*min-height:48px", base) and re.search(r"\.nav a\{[^}]*min-height:44px", base)
-    assert re.search(r"\.faq summary\{[^}]*min-height:60px", sections) and re.search(r"\.to-top\{[^}]*width:48px;height:48px", base)
+    assert re.search(r"\.faq summary\{[^}]*min-height:68px", sections) and re.search(r"\.to-top\{[^}]*width:48px;height:48px", base)
 
 
 def test_no_stylesheet_removes_the_focus_ring_without_replacing_it():
@@ -211,7 +212,7 @@ def test_style_guide_shows_every_component_class_in_the_stylesheets():
     unused = sorted(c for c in classes - css_only - generated if c not in guide and c not in NOT_SPECIMENS)
     assert not unused, f"components in CSS with no specimen on the style-guide page: {unused}"
     for must in ("btn--book", "btn--pilot", "btn--outline", "btn--sm", "stat", "switch", "panel", "card", "card--link", "card--more", "wall__item", "calc__out", "step", "faq", "form",
-                 "sec--ink", "sec--deep", "sec--yellow", "sec--paper", "sec--tint", "path", "stmt", "go", "ledger", "split", "slot", "sections-nav__card--home", "to-top", "faq__tools", "dcard", "dcard--more", "deck", "deck__dot", "deck__nav", "trend", "trend-band"):
+                 "sec--ink", "sec--deep", "sec--yellow", "sec--paper", "sec--cream", "path", "stmt", "go", "ledger", "split", "slot", "sections-nav__card--home", "to-top", "faq__tools", "dcard", "dcard--more", "deck", "deck__dot", "deck__nav", "trend", "trend-band"):
         assert must in guide or must in generated, must
 
 

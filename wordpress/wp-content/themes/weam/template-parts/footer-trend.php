@@ -2,7 +2,7 @@
 /**
  * FILE: wordpress/wp-content/themes/weam/template-parts/footer-trend.php
  * DOES: Prints the big band at the top of the footer: a headline with the two calls to action, and beside it a chart card where royalty bars rise and a dark line climbs.
- * HOLDS: One inline SVG built from a list of bar heights (so the picture is data, and a test can check that the line really goes up), a label, and the sentence that says it is an illustration and not customer data. The draw-in is CSS (see base.css) and starts when motion.js marks the figure as seen;
+ * HOLDS: One inline SVG built from a list of bar heights (so the picture is data, and a test can check that the line really goes up), and a label (the footer says once, for the whole site, that figures are examples). The draw-in is CSS (see base.css) and starts when motion.js marks the figure as seen;
  *       without script or with reduced motion the finished chart is simply there.
  */
 defined('ABSPATH') || exit;
@@ -39,7 +39,6 @@ $points = [];
         </svg>
         <span class="trend__tag" aria-hidden="true">Royalty found</span>
       </div>
-      <figcaption class="trend__note">Illustration only. Not customer data.</figcaption>
     </figure>
   </div>
 </section>

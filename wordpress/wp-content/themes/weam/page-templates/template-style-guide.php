@@ -10,7 +10,7 @@
 defined('ABSPATH') || exit;
 add_filter('wp_robots', fn(array $r) => $r + ['noindex' => true, 'nofollow' => true]);
 get_header();
-$bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band', 'ink' => 'Ink band', 'deep' => 'Deep band', 'yellow' => 'Yellow band'];
+$bands = ['white' => 'White band', 'paper' => 'Paper band', 'cream' => 'Cream band', 'ink' => 'Ink band', 'deep' => 'Deep band', 'yellow' => 'Yellow band'];
 ?>
 <section class="sec sec--white sg" id="sg-intro"><div class="wrap">
   <div class="sec__eyebrow">Internal</div>
@@ -171,7 +171,7 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
   </div>
 </div></section>
 
-<section class="sec sec--tint"><div class="wrap">
+<section class="sec sec--cream"><div class="wrap">
   <h2>Command cards</h2>
   <div class="cards6" data-sg="cards">
     <article class="card"><div class="card__mods">Module A / Module B</div><h3>Card title</h3><div class="card__kpi">Headline KPI</div><ul><li>First capability</li><li>Second capability</li></ul></article>
@@ -190,6 +190,22 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
     <li class="wall__item wall__item--live"><a class="wall__link" href="#sg-wall"><b>Live connector</b><small>Real-time</small></a></li>
   </ul>
   <p class="wall__empty">The connector list is not available right now.</p>
+  <h3>Connector block, card and folded list</h3>
+  <nav class="jump" aria-label="Specimen of jump links"><a href="#sg-cat">Accounting and ERP</a><a href="#sg-cat">Payroll and HR</a></nav>
+  <div class="cat" id="sg-cat" data-sg="cat">
+    <div class="cat__head"><h3 class="cat__h">Kind of tool</h3><span class="cat__n">7 connectors</span></div>
+    <p class="cat__lead">One sentence about what we do with this kind of tool.</p>
+    <ul class="cat__cards">
+      <li class="icard"><div class="icard__top"><span class="icard__logo"><span class="icard__mono">Ab</span></span><h4 class="icard__name">Connector name</h4><span class="icard__badge icard__badge--on-request">On request</span></div>
+        <p class="icard__desc">A short description of the tool.</p>
+        <ul class="icard__list"><li>Reads one thing</li><li>Matches another</li><li>Waits for a person to approve</li></ul></li>
+      <li class="icard"><div class="icard__top"><span class="icard__logo"><span class="icard__mono">Cd</span></span><a class="icard__link" href="#sg-cat"><h4 class="icard__name">Live connector</h4></a><span class="icard__badge icard__badge--live">Daily</span><span class="icard__badge icard__badge--beta">Beta</span></div>
+        <p class="icard__desc">A short description of the tool.</p>
+        <ul class="icard__list"><li>Reads one thing</li><li>Matches another</li><li>Waits for a person to approve</li></ul></li>
+    </ul>
+    <p class="cat__more"><span>5 more connectors of this kind in the full list</span><button type="button" class="btn btn--outline btn--sm">Show them</button></p>
+  </div>
+  <details class="dir"><summary>The full list of 34 connectors</summary><p>The category buttons and every tile sit here.</p></details>
 </div></section>
 
 <section class="sec sec--white int"><div class="wrap">
@@ -270,10 +286,10 @@ $bands = ['white' => 'White band', 'paper' => 'Paper band', 'tint' => 'Tint band
 <section class="sec sec--paper"><div class="wrap">
   <h2>Calculator output</h2>
   <div class="calc" data-sg="calc">
-    <div class="calc__in"><div class="calc__field"><label for="sg-range">Slider <output for="sg-range">50</output></label><input id="sg-range" type="range" min="0" max="100" value="50" aria-describedby="sg-range-scale"><div class="calc__scale" id="sg-range-scale"><span>0</span><span>100</span></div></div></div>
-    <div class="calc__out"><div class="calc__big">$0</div><p class="calc__range">Likely range $0 to $0</p><dl><dt>Line item</dt><dd>$0</dd></dl>
-      <details class="calc__how"><summary>How this is calculated</summary><ol class="calc__steps"><li><strong>Step: </strong>3 x 4 = 12</li></ol></details>
-      <p class="calc__note">Estimate, not a promise.</p><p class="calc__rec">Suggested next step: Book a call</p>
+    <div class="calc__in"><div class="calc__field"><div class="calc__top"><label for="sg-range">Slider</label><output for="sg-range">50</output></div><input id="sg-range" type="range" min="0" max="100" value="50" aria-describedby="sg-range-scale"><div class="calc__scale" id="sg-range-scale"><span>0</span><span>100</span></div></div></div>
+    <div class="calc__out"><p class="calc__lab">Estimated annual leakage</p><div class="calc__big">$0</div><p class="calc__range">Likely range $0 to $0</p><dl><dt>Line item</dt><dd>$0</dd></dl>
+      <details class="calc__how"><summary>How this is calculated</summary><ol class="calc__steps"><li><strong>Step: </strong>3 x 4 = 12</li></ol><p class="calc__note">Estimate, not a promise.</p></details>
+      <p class="calc__rec">Suggested next step: Book a call</p>
       <div class="calc__ctas"><?php weam_cta('book', 'style-guide-calc', 'is-recommended'); weam_cta('pilot', 'style-guide-calc'); ?></div></div></div>
 </div></section>
 

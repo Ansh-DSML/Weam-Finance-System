@@ -26,6 +26,7 @@ defined('ABSPATH') || exit; ?>
       <div><strong>Your size</strong><br><a href="<?php echo esc_url(home_url('/solutions/up-to-100-locations/')); ?>">Up to 100 locations</a><br><a href="<?php echo esc_url(home_url('/solutions/over-100-locations/')); ?>">Over 100 locations</a></div>
       <div><strong>Company</strong><br><?php weam_render_menu('footer', '<br>'); ?></div>
     </div>
+    <p class="site-footer__legal" data-legal="examples">Figures, charts and calculators on this site are examples on demo data or on assumptions we chose. They are not quotes, benchmarks or customer results, and your real numbers come from a pilot. The 90 days is a target we aim for, not a measured result. The catalogue of capabilities is a working draft of what we can build, not a list of live features.</p>
     <p class="site-footer__legal" data-legal="trademarks">Product names and logos are trademarks of their respective owners. weam|FinanceOS is not affiliated with or endorsed by them unless stated.</p>
     <small>&copy; <?php echo esc_html(gmdate('Y')); ?> weam.ai. All rights reserved.</small>
     <button type="button" class="linkbtn" data-consent-open>Privacy choices</button>

@@ -62,6 +62,8 @@
       var v = val(n), o = root.querySelector('[data-out-for="' + n + '"]');
       if (o) o.textContent = shown(n, v);
       inputs[n].setAttribute('aria-valuetext', spoken(n, v));
+      var lo = Number(inputs[n].min), hi = Number(inputs[n].max);
+      inputs[n].style.setProperty('--p', (hi > lo ? Math.round((v - lo) / (hi - lo) * 1000) / 10 : 0) + '%');          // how much of the track is filled
     });
   }
 

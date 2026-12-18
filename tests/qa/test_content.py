@@ -88,7 +88,7 @@ def test_every_figure_in_the_copy_is_in_the_claims_register():
 
 def test_hero_screen_and_cards_are_labelled_as_demo_or_example():
     assert "Demo data" in read(THEME / "template-parts/hero-connect.php")
-    assert "examples from demo data, not customer results" in read(THEME / "template-parts/section-command-cards.php")
+    assert "examples on demo data" in read(THEME / "footer.php"), "the one disclaimer lives in the footer, not in small print beside each figure"
     assert "Illustrative" in read(THEME / "template-parts/section-calculator.php")
 
 
@@ -159,7 +159,7 @@ def test_catalogue_counts_are_a_floor_and_always_called_a_catalogue():
             assert re.search(r"catalogue", text, re.I), f"{f.name} says '23 modules' without naming the catalogue"
     data = read(THEME / "inc/content-data.php")
     assert re.search(r"function weam_catalogue_floor\(\): int \{\s*return 300;", data), "the floor must stay below the catalogue's real count (324 in the December 2026 draft)"
-    assert "working draft" in read(THEME / "template-parts/section-command-cards.php"), "the catalogue is described as a working draft next to the figure"
+    assert "working draft" in read(THEME / "footer.php"), "the catalogue is described as a working draft once, in the footer"
 
 
 def test_two_plan_cards_sit_right_after_the_hero_and_are_never_tabs_or_a_table():

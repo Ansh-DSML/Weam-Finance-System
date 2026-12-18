@@ -65,5 +65,4 @@ $k     = 0;
       </nav>
     </div>
   </div>
-  <div class="wrap"><p class="sec__note" data-legal="examples">Figures on the cards are examples from demo data, not customer results. The catalogue is a working draft of what we can build, not a list of live features. The 90 days is a target we aim for, not a measured result.</p></div>
 </section>

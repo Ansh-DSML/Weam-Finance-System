@@ -5,7 +5,7 @@
  * HOLDS: The heading, one sentence, and the three questions from weam_leak_questions() in big type. Nothing here repeats the match or the owner steps shown further down: those are the answers.
  */
 defined('ABSPATH') || exit; ?>
-<section class="sec sec--yellow" id="leak"><div class="wrap">
+<section class="sec sec--yellow" id="leak" data-slab><div class="wrap">
   <div class="sec__head" data-lag>
     <h2>The gap nobody checks is the one that costs you.</h2>
     <p class="sec__lead">Royalties are paid on a number each franchisee types in. Can you answer these today?</p>

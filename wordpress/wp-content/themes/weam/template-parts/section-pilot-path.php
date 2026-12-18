@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 $stops = [['Connect', 'Read-only links to three to five locations.'], ['Back-fill', 'Pull history so there is something to reconcile.'],
           ['Reconcile', 'Three-way match against jobs and deposits.'], ['Report', 'A findings report you can hand to your CFO.']];
 ?>
-<section class="sec sec--deep" id="pilot"><div class="wrap">
+<section class="sec sec--deep" id="pilot" data-slab><div class="wrap">
   <div class="sec__head" data-lag>
     <h2>Want proof first? Start with a pilot.</h2>
     <p class="sec__lead">Three to five locations, read-only, and your own variance report at the end.</p>

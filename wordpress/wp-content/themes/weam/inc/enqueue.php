@@ -67,7 +67,11 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('weam-forms', "$uri/js/forms.js", ['weam-tracking'], weam_asset_ver('js/forms.js'), true);
     wp_enqueue_script('weam-integrations', "$uri/js/integrations.js", ['weam-config'], weam_asset_ver('js/integrations.js'), true);
     wp_enqueue_style('weam-glass', "$uri/css/glass.css", ['weam-base', 'weam-sections'], weam_asset_ver('css/glass.css'));     // the glass header, pill buttons and the home boxes: after hero.css so it wins any tie, on every page (the header is on every page)
-    wp_enqueue_script('weam-glass', "$uri/js/glass.js", [], weam_asset_ver('js/glass.js'), true);                              // the header state, the nav blob and the pointer highlight on glass: every page, all optional
+    if (is_front_page()) {                                                                                                                         // the home page in the footer's colours: after glass.css so it wins every tie, and on no other page
+        wp_enqueue_style('weam-home', "$uri/css/home.css", ['weam-glass', 'weam-hero'], weam_asset_ver('css/home.css'));
+        wp_enqueue_script('weam-home', "$uri/js/home.js", ['weam-motion'], weam_asset_ver('js/home.js'), true);      // the scroll ring on the back-to-top button, the footer picture lighting as it arrives, the marquee's speed, loops that stop when off screen
+    }
+    wp_enqueue_script('weam-glass', "$uri/js/glass.js", [], weam_asset_ver('js/glass.js'), true);                             // the header state, the nav blob and the pointer highlight on glass: every page, all optional
     if (is_page_template('page-templates/template-audience.php')) {       // the animated scenes of the two plan pages: after glass.css so they win any tie
         $slug = (string) get_post_field('post_name', get_queried_object_id());
         wp_enqueue_style('weam-plans', "$uri/css/plans.css", ['weam-glass'], weam_asset_ver('css/plans.css'));

@@ -19,6 +19,8 @@ $sum  = sprintf('Demo result: %s has a gap of %s. At a 6 percent royalty, %s is 
 ?>
 <section class="hero is-before" data-weam-hero aria-labelledby="hero-title">
   <noscript><link rel="stylesheet" href="<?php echo esc_url(get_theme_file_uri('assets/css/hero-nojs.css') . '?ver=' . weam_asset_ver('css/hero-nojs.css')); ?>"></noscript>
+  <?php /* the hero's background is a field of small dots on a grid (a ledger, not a picture): they light up under the pointer, a pale wave audits the field now and then, and pressing Connect sends one ring of red through it. Drawn by home.js on this canvas; without script or with reduced motion it is the plain grid, and with neither it is black. */ ?>
+  <canvas class="hero__field" data-field aria-hidden="true"></canvas>
   <div class="hero__box" data-hero-box>
   <div class="hero__in">
     <div class="hero__copy">

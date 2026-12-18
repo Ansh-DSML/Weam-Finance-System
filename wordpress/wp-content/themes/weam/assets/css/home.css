@@ -1,0 +1,254 @@
+/*
+ * FILE: wordpress/wp-content/themes/weam/assets/css/home.css
+ * DOES: Makes the home page the same black world as the footer. It loads on the home page only (after glass.css) and every rule starts with .home, so no other page changes: the plan pages, the platform pages and the
+ *       inner pages keep the yellow, cream and brown look. The footer is not touched at all: it is the footer picture on its own, as it always was.
+ * HOLDS: One block of tokens under body.home that turns the theme's own names into the footer's world (the page is the footer black, a card is one step up with the footer's own divider as its line, text is white and the
+ *       footer greys, the red token is the red ring, the blue token the pale outer ring), so every component that reads a token follows. Then only what a token cannot say. There is no gradient on any surface: depth is a
+ *       step of black, a hairline, and flat colour slabs (the red gap box, the blue pilot box, the red closing box). The hero's background is a quiet field of dots drawn on a canvas by home.js. The marquee before the closing
+ *       box is set in Newsreader (a serif made for headlines, self-hosted) and moved by script. The back-to-top button is a black disc with a ring that fills as the page is read.
+ *       The white things stay white on the black (the logo tiles, the statement slip, the three screens), each with its own small set of dark text tokens.
+ *       Motion rules: nothing moves for a visitor who asks for reduced motion; the one CSS loop (none now) would have to sit inside @media (prefers-reduced-motion:no-preference) and wait for is-live; the script's loops
+ *       (the dot field, the marquee) run only while their box is on screen.
+ */
+
+/* the display serif of the marquee: Newsreader at its display optical size, regular and italic (SIL Open Font License, see assets/fonts/OFL-Newsreader.txt). Two small files, self-hosted, loaded only on this page. */
+@font-face{font-family:'Newsreader Display';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/newsreader-display-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Newsreader Display';font-style:italic;font-weight:400;font-display:swap;src:url('../fonts/newsreader-display-italic-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---- tokens: the theme's names, the footer's world ------------------------------------------------------------------------------------------------------------------------------------------ */
+body.home{
+  /* the action colour is the red ring's red (the token keeps its old name so every rule that reads it follows): a fill with ink text 5.1:1, and text on the black 5.1:1 */
+  --yellow:var(--ft-red);
+  --yellow-hover:var(--ft-red-hot);
+  --yellow-tint:var(--ft-wash);            /* the wash behind a hovered row */
+  --gold-deep:var(--ft-red);               /* the accent as text: on this page it sits on black */
+  --red:var(--ft-red);
+  --red-deep:var(--ft-red-deep);
+  --red-tint:var(--ft-red-wash);
+  --blue:var(--ft-blue);
+  --blue-deep:var(--ft-blue-ring);
+  --blue-pale:var(--ft-blue-pale);
+  /* the page is the footer's black; a card is one step up; a line is the footer's own divider; text is white, softer text the footer's greys */
+  --cream:var(--foot);
+  --mist:var(--ft-raised);
+  --gray:var(--foot-line);
+  --card:var(--ft-raised);
+  --ink:var(--white);
+  --ink-deep:var(--foot);
+  --ink-2:var(--foot-link);
+  --ink-3:var(--foot-line);
+  --muted:var(--ft-grey);
+  --muted-dark:var(--foot-link);
+  /* no gradient, no grain, no shadow on a surface: a step of black and a line say the same thing without the mud */
+  --grain:none;--grain-lit:none;
+  --sh:0 0 0;--rim:46 46 46;
+  --shadow-card:none;
+  --shadow-lift:0 14px 34px -14px rgb(var(--sh) / .7);
+  --lg-edge:none;--lg-drop:none;
+  --font-editorial:'Newsreader Display','Newsreader',Georgia,'Times New Roman',serif;
+  background:var(--foot);
+  color:var(--white);
+}
+:root:has(body.home){color-scheme:dark;background:var(--foot)}
+
+/* the white things on the black page: each reads its own dark text, as it did before */
+.home :is(.stmt,.tool,.screen){--ink:var(--foot);--ink-2:var(--ft-black-2);--muted:var(--ft-muted);--gray:var(--ft-line);--card:var(--white);--mist:var(--ft-mist);--cream:var(--ft-page)}
+
+/* ---- type: bigger, tighter, one step heavier ------------------------------------------------------------------------------------------------------------------------------------------------ */
+.home .sec__head{max-width:1100px}
+.home .sec__head h2{font-size:clamp(40px,6.2vw,104px);line-height:.96;letter-spacing:-.042em;font-weight:800}
+.home .sec__lead{max-width:46ch;margin-top:var(--s5);font-size:clamp(18px,1.7vw,24px);color:var(--ft-grey)}
+.home .go{background-image:linear-gradient(var(--yellow),var(--yellow))}
+
+/* ---- buttons: the red fill carries black text (the tokens now turn ink white), the outline is white ------------------------------------------------------------------------------------------ */
+.home .btn--book,.home .btn--book:hover{color:var(--foot)}
+.home .btn--pilot:hover,.home .btn--outline:hover{background:var(--white);color:var(--foot)}
+.home ::selection{color:var(--foot)}
+.home .skip-link{color:var(--foot)}
+
+/* ---- the header: dark glass, the logo on the same white chip the footer gives it, the red call to action ------------------------------------------------------------------------------------------ */
+.home .site-header::after{background:rgb(13 13 13 / .6)}
+.home .site-header__pill::before{background:rgb(21 21 21 / .78);border:1px solid var(--foot-line);box-shadow:var(--shadow-lift)}
+.home .site-header.is-scrolled .site-header__pill::before{box-shadow:var(--shadow-lift)}
+.home .site-header .brand__bar{background:var(--foot-line)}
+.home .site-header .brand__logo{box-sizing:border-box;height:40px;padding:5px 10px;border-radius:var(--r-s);background:var(--paper)}
+@media (max-width:560px){.home .site-header .brand__logo{height:30px;padding:4px 7px}}
+.home .site-header .nav a:hover,.home .site-header .nav a:focus-visible,.home .nav__item:hover,.home .nav__item:focus-within{background-color:rgb(255 255 255 / .1)}
+.home .site-header .nav>a[aria-current="page"],.home .nav__item:has(>a[aria-current="page"]),.home .nav.has-blob .nav__item:has(>a[aria-current="page"]):hover{background-color:rgb(255 255 255 / .14);box-shadow:none}
+.home .nav__blob{background:rgb(255 255 255 / .12);box-shadow:none}
+.home .nav__peek{background:var(--ft-raised);border:1px solid var(--foot-line);box-shadow:var(--shadow-lift)}
+.home .site-header .btn--outline{background:rgb(21 21 21 / .78);border:1px solid var(--foot-line);color:var(--white);box-shadow:none}
+.home .site-header .btn--outline:hover{background:var(--white);color:var(--foot)}
+.home .site-header .btn--book{background:var(--yellow);border-color:var(--yellow);color:var(--foot);box-shadow:none}
+.home .site-header .btn--book:hover{background:var(--yellow-hover);border-color:var(--yellow-hover);color:var(--foot)}
+.home .mnav summary{background:rgb(21 21 21 / .78);border:1px solid var(--foot-line);color:var(--white);box-shadow:none}
+.home .mnav[open] summary{background:var(--yellow);color:var(--foot)}
+.home .mnav nav{background:var(--ft-raised);border:1px solid var(--foot-line);box-shadow:var(--shadow-lift)}
+
+/* ---- the hero: the page's black, with a quiet field of dots behind it ---------------------------------------------------------------------------------------------------------------------------------- */
+.home .hero{position:relative;overflow:hidden;overflow:clip}
+.home .hero__box{background:none;border-radius:0;overflow:visible}
+.home .hero__in{position:relative;z-index:1}
+@media (min-width:961px){.home .hero__in{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}}
+.home .hero h1{font-size:clamp(42px,5.6vw,104px);line-height:.94;letter-spacing:-.046em;font-weight:800;max-width:none}
+.home .hero__sub{color:var(--foot-fine);font-size:clamp(18px,1.6vw,23px)}
+.home .hero__facts li{background:var(--ft-raised);border:1px solid var(--foot-line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--white)}
+.home .hero__facts li::before{background:var(--yellow)}
+.home .hero__facts li::after{border-color:var(--foot)}
+.home .hero .btn--pilot{background:none;border-color:rgb(255 255 255 / .55);color:var(--white);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home .hero .btn--pilot:hover{background:var(--white);border-color:var(--white);color:var(--foot)}
+.home .hero .btn--book{background:var(--yellow);border-color:var(--yellow);color:var(--foot)}
+.home .hero .btn--book:hover{background:var(--yellow-hover);border-color:var(--yellow-hover);color:var(--foot)}
+.home .hero a{text-decoration-color:var(--yellow)}
+.home .hero a:hover{background-color:transparent;color:var(--yellow)}
+.home .hero :focus-visible,.home #leak :focus-visible,.home #pilot :focus-visible,.home #start :focus-visible{outline-color:var(--white)}
+/* white things on the black: flat white, no glass */
+.home .tool{background:var(--white);box-shadow:0 18px 30px -14px rgb(var(--sh) / .8)}
+.home .stmt{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 36px 70px -30px rgb(var(--sh) / .9)}
+.home .src{background:var(--ft-page);box-shadow:none}
+.home .connect{border-color:var(--white);background:var(--white);color:var(--foot)}
+.home .connect:hover{background:var(--yellow);border-color:var(--yellow);color:var(--foot)}
+.home .hero.is-after .connect{background:transparent;border-color:rgb(255 255 255 / .55);color:var(--white)}
+.home .hero.is-after .connect:hover{background:var(--white);border-color:var(--white);color:var(--foot)}
+.home .hero.is-after .connect__dot{background:var(--white)}
+.home .hero.is-after .connect:hover .connect__dot{background:var(--yellow)}
+
+/* the field of dots (home.js draws it): small, faint, on a grid, so the hero has a surface without a picture. It lights under the pointer and a pale wave crosses it now and then. */
+.home .hero__field{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ---- "Pick your size": two flat cards, the line is the footer's divider; the hover says which one you are on --------------------------------------------------------------------------------- */
+.home .path{background:var(--ft-raised);border:1px solid var(--foot-line);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:border-color var(--dur-base) var(--ease-soft),translate var(--dur-base) var(--ease-out)}
+.home .path:hover{border-color:var(--yellow);translate:0 -6px}
+.home .path.is-match{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+.home .path__tag{color:var(--foot)}
+
+/* ---- the gap box: the red ring as one flat slab, white type; the three questions each draw their own rule ------------------------------------------------------------------------------------------ */
+.home #leak{--muted:var(--white);--yellow:var(--white);--yellow-hover:var(--ft-page);background:var(--ft-slab-red);color:var(--white)}
+.home #leak .sec__lead{color:var(--white)}
+.home #leak a:hover{background-color:rgb(255 255 255 / .16);color:var(--white)}
+.home .qlist__item{position:relative;border-top:0}
+.home .qlist__item::before{content:"";position:absolute;left:0;top:0;width:100%;height:6px;background:var(--white);transform-origin:0 50%}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes q-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .home .qlist.is-in .qlist__item::before{animation:q-draw 1s var(--ease-out) calc(var(--n,0) * .22s) backwards}
+  .home .qlist__item:nth-child(2){--n:1}.home .qlist__item:nth-child(3){--n:2}
+}
+
+/* the two colour slabs land when first seen (home.js adds slab-wait, then is-in) */
+.home [data-slab]{transition:transform 1.1s var(--ease-out)}
+.home [data-slab].slab-wait:not(.is-in){transform:scale(.92)}
+
+/* ---- "Three moves": three flat cards that stack, each sliding over the one before as the page is read; the screen sits on a black panel -------------------------------------------------------------- */
+.home #how{background:none;overflow:visible;margin:0;max-width:none;border-radius:0}
+.home .how{gap:clamp(48px,16vh,170px);gap:clamp(48px,16svh,170px);margin-top:var(--s8)}
+.home .how__row{position:sticky;top:calc(var(--header-h) + 10px + var(--k,0) * 22px);padding:clamp(22px,3.6vw,56px);background:var(--ft-raised);border:1px solid var(--foot-line);border-radius:var(--r-box)}
+.home .how__row:nth-child(2){--k:1}.home .how__row:nth-child(3){--k:2}
+.home .screen{background:var(--foot);box-shadow:none;border-radius:var(--r-l)}
+.home .screen .art-grow.art-yellow,.home .screen rect.art-yellow[width="14"]{fill:var(--blue-deep)}
+@media (max-width:900px){.home .how__row{position:static}}
+
+/* ---- the services deck: flat postcards; the colours are the rings (black, blue, red, white, deep blue) ---------------------------------------------------------------------------------------------------- */
+.home .dcard{border:1px solid var(--foot-line);box-shadow:none}
+.home :is(.dcard--lead,.dcard--more){background:var(--ft-raised);color:var(--white)}
+.home :is(.dcard--lead,.dcard--more) .dcard__mods{color:var(--ft-grey)}
+.home :is(.dcard--lead,.dcard--more) .dcard__kpi{color:var(--yellow)}
+.home .dcard--blue{background:var(--blue-deep);border-color:var(--blue-deep);color:var(--white)}
+.home .dcard--blue .dcard__mods{color:var(--blue-pale)}
+.home .dcard--blue .go{background-image:linear-gradient(var(--white),var(--white))}
+.home .dcard--ink{background:var(--ft-slab-red);border-color:var(--ft-slab-red);color:var(--white)}
+.home .dcard--ink .dcard__mods{color:var(--white)}
+.home .dcard--ink .dcard__kpi{color:var(--white)}
+.home .dcard--ink .go{background-image:linear-gradient(var(--white),var(--white))}
+.home .dcard--ink a:hover,.home .dcard--blue a:hover,.home .dcard--red a:hover{background-color:transparent;color:var(--white)}
+.home .dcard--sun{--ink:var(--foot);--muted:var(--ft-muted);background:var(--ft-page);border-color:var(--ft-page);color:var(--foot)}
+.home .dcard--sun .go{background-image:linear-gradient(var(--yellow),var(--yellow))}
+.home .dcard--sun a:hover{background-color:transparent;color:var(--ft-red-deep)}
+.home .dcard--red{background:var(--ft-blue-deep);border-color:var(--ft-blue-deep);color:var(--white)}
+.home .dcard--red .dcard__mods{color:var(--blue-pale)}
+.home .dcard--red .go{background-image:linear-gradient(var(--white),var(--white))}
+.home :is(.dcard--ink,.dcard--blue,.dcard--red) :focus-visible{outline-color:var(--white)}
+.home .deck.is-on .dcard:is([data-pos="1"],[data-pos="2"],[data-pos="3"],[data-pos="4"]){background:var(--foot);border-color:var(--foot-line)}
+.home .deck__dot::before{background:transparent}
+.home .deck__dot[aria-current="true"]::before{background:var(--yellow);border-color:var(--yellow)}
+
+/* ---- the calculator: a card and a panel, both raised black; the number is the red ring ------------------------------------------------------------------------------------------------------------ */
+.home .calc__in,.home .calc__out{background:var(--ft-raised);border:1px solid var(--foot-line);box-shadow:none}
+.home .calc__out{color:var(--paper)}
+.home .calc output{color:var(--foot)}
+.home .calc input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(var(--yellow),var(--yellow)) 0 0/var(--p) 100% no-repeat,var(--foot-line)}
+.home .calc input[type=range]::-moz-range-track{background:var(--foot-line)}
+.home .calc input[type=range]::-moz-range-progress{background:var(--yellow)}
+.home .calc input[type=range]::-webkit-slider-thumb{border-color:var(--white);box-shadow:none}
+.home .calc input[type=range]::-moz-range-thumb{border-color:var(--white);box-shadow:none}
+.home .calc__how summary::after{background:linear-gradient(var(--foot),var(--foot)) center/14px 3px no-repeat,linear-gradient(var(--foot),var(--foot)) center/3px 14px no-repeat,var(--yellow)}
+.home .calc__ctas .is-recommended{box-shadow:0 0 0 3px var(--foot),0 0 0 6px var(--yellow)}
+
+/* ---- the pilot box: the blue ring as one flat slab; the accent turns white here, because red on blue shakes ---------------------------------------------------------------------------------------- */
+.home #pilot{--yellow:var(--white);--yellow-hover:var(--ft-page);--ink:var(--foot);--ink-deep:var(--ft-blue-deep);--ink-3:rgb(255 255 255 / .4);--muted:var(--ft-page);--muted-dark:var(--ft-page);background:var(--ft-blue-ring);color:var(--white)}
+.home #pilot .sec__lead{color:var(--ft-page)}
+.home #pilot .btn--pilot{color:var(--white);border-color:var(--white)}
+.home #pilot .btn--pilot:hover{background:var(--white);color:var(--foot)}
+.home #pilot a:hover{color:var(--white)}
+
+/* ---- trust: three flat cards, a red bar on top of each ------------------------------------------------------------------------------------------------------------------------------------------ */
+.home .sec--cream .card:not(.card--more){position:relative;overflow:hidden;background:var(--ft-raised);border:1px solid var(--foot-line);box-shadow:none;transition:border-color var(--dur-base) var(--ease-soft),translate var(--dur-base) var(--ease-out)}
+.home .sec--cream .card:not(.card--more)::before{content:"";position:absolute;left:0;top:0;width:56px;height:5px;background:var(--yellow);transition:width var(--dur-wipe) var(--ease-out)}
+.home .sec--cream .card:not(.card--more):hover{border-color:var(--yellow);translate:0 -6px}
+.home .sec--cream .card:not(.card--more):hover::before{width:100%}
+.home .sec--cream .card:not(.card--more) p,.home .sec--cream .card:not(.card--more) .card__mods{color:var(--ft-grey)}
+
+/* ---- the questions ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
+.home .faq details{border-top-color:var(--foot-line)}
+.home .faq__group details:last-of-type{border-bottom-color:var(--foot-line)}
+.home .faq summary::after{background:linear-gradient(var(--foot),var(--foot)) center/16px 3px no-repeat,linear-gradient(var(--foot),var(--foot)) center/3px 16px no-repeat,var(--white)}
+.home .faq details[open] summary::after{background-size:16px 3px,3px 0,auto}
+.home .faq details[open]{border-left-color:var(--yellow)}
+.home .faq details p{color:var(--ft-grey)}
+.home .faq__more{background:var(--ft-raised);border:1px solid var(--foot-line)}
+.home .chips button{border-color:var(--foot-line)}
+.home .chips button[aria-pressed="true"]{background:var(--white);border-color:var(--white);color:var(--foot)}
+.home .chips button[aria-pressed="true"]:hover{background:var(--white)}
+
+/* ---- the marquee: the drum roll before the closing box. One serif made for headlines, upright and italic, no outline; home.js moves the rows every frame. ------------------------------------------------------------------------ */
+.home .marquee{padding:clamp(48px,7vw,112px) 0;overflow:hidden;border-top:1px solid var(--foot-line)}
+.home .marquee__row{overflow:hidden;white-space:nowrap}
+.home .marquee__row+.marquee__row{margin-top:clamp(2px,.6vw,10px)}
+.home .marquee__track{display:inline-flex;align-items:center;will-change:transform;transform:translate3d(0,0,0)}
+.home .marquee__item{padding:0 .1em;font:400 clamp(54px,9.2vw,168px)/1.1 var(--font-editorial);letter-spacing:-.024em;color:var(--white);font-kerning:normal;font-feature-settings:"liga" 1,"kern" 1}
+.home .marquee__row--roman .marquee__item{font-style:normal}
+.home .marquee__row--italic .marquee__item{font-style:italic;color:var(--ft-grey)}
+.home .marquee__ring{display:inline-block;flex:none;width:clamp(48px,6.4vw,120px);height:clamp(16px,2.2vw,42px);margin:0 clamp(10px,1.8vw,34px);border:clamp(2px,.28vw,5px) solid var(--yellow);border-radius:50%}
+.home .marquee__row--italic .marquee__ring{border-color:var(--blue)}
+
+/* ---- section headings are printed from the top down instead of fading up (motion.js adds st-wait and is-in) ---- */
+@media (prefers-reduced-motion:no-preference){
+  .motion-ready .home .st-wait.st-h{opacity:1;translate:0 .2em;clip-path:inset(0 0 100% 0);transition:clip-path 1.25s var(--ease-out) var(--hold,0s),translate 1.25s var(--ease-out) var(--hold,0s)}
+  .motion-ready .home .st-wait.st-h.is-in{translate:none;clip-path:inset(0 0 -.3em 0)}
+}
+
+/* ---- the Sections navigator: flat tiles ---------------------------------------------------------------------------------------------------------------------------------------------------------- */
+.home .sections-nav__card{background:var(--ft-raised);border:1px solid var(--foot-line);border-radius:var(--r-l);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home .sections-nav__card:hover{background:var(--ft-raised);border-color:var(--yellow);box-shadow:none}
+.home .sections-nav__card--home,.home .sections-nav__card--home:hover{border-color:var(--yellow);box-shadow:none}
+.home .sections-nav h2{font-size:clamp(32px,4vw,64px);letter-spacing:-.045em;font-weight:800}
+
+/* ---- the closing box: one flat red slab, the loudest block on the page, right before the footer's picture; the same two calls to action, white on red ------------------------------------------------------------- */
+.home #start{--muted:var(--white);--yellow:var(--white);--yellow-hover:var(--ft-page);background:var(--ft-slab-red);color:var(--white)}
+.home #start h2{max-width:11em;font-size:clamp(44px,7.6vw,132px);line-height:.93;letter-spacing:-.046em;font-weight:800;text-wrap:balance}
+.home #start .sec__lead{max-width:36ch;color:var(--white)}
+.home #start a{text-decoration-color:var(--white)}
+.home #start .btn--book{background:var(--white);border-color:var(--white);color:var(--foot)}
+.home #start .btn--book:hover{background:var(--ft-page);border-color:var(--ft-page);color:var(--foot)}
+.home #start :is(.btn--pilot,.btn--outline){color:var(--white);border-color:var(--white)}
+.home #start :is(.btn--pilot,.btn--outline):hover{background:var(--white);color:var(--foot)}
+
+/* ---- the back-to-top button: a black disc; the ring round it fills with the footer picture's light (red, then white, then blue) as the page is read, and when it is complete you are at the picture ---- */
+.home .to-top,.home .to-top:hover{--p:0;width:56px;height:56px;border:3px solid transparent;border-radius:50%;color:var(--white);
+  background:linear-gradient(var(--foot),var(--foot)) padding-box,conic-gradient(from 0deg,var(--ft-red) 0turn,var(--white) calc(var(--p) * .55turn),var(--ft-blue) calc(var(--p) * 1turn),var(--foot-line) calc(var(--p) * 1turn)) border-box;
+  box-shadow:0 14px 30px -12px rgb(var(--rim) / .9),0 2px 8px rgb(var(--sh) / .5)}
+.home .to-top{--rim:240 64 42}
+.home .to-top svg{width:22px;height:22px;transition:transform var(--dur-base) var(--ease-out)}
+.home .to-top:hover svg{transform:translateY(-3px)}
+.home .to-top:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.home .to-top.is-complete{box-shadow:0 0 0 4px rgb(var(--rim) / .28),0 14px 34px -8px rgb(var(--rim) / 1),0 2px 8px rgb(var(--sh) / .5)}
+.home .to-top.is-hidden{transition:opacity var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-soft),visibility 0s var(--dur-fast)}

@@ -47,6 +47,24 @@
   --foot-link:#D6D6D6;    /* the links (13.4:1) */
   --foot-legal:#BEBEBE;   /* the small print (10.5:1) */
   --red-tint:#FDECE6;     /* red wash: an error box, a gap row (red-deep on it 5.1:1) */
+  /* the footer's picture as a palette, for the home page only: home.css points the names above at these under body.home, and no other page reads them (every other page keeps the owner's six). Every one is a flat colour: the home page has no gradient on any surface. */
+  --ft-red:#F0402A;       /* the red ring: a fill that carries ink text 5.1:1, and text on the footer black 5.1:1 */
+  --ft-red-hot:#FF6A4D;   /* its hover (ink on it 6.9:1) */
+  --ft-red-deep:#B62117;  /* red as a fill that carries white text (6.5:1), and inside a white card as text (6.3:1) */
+  --ft-red-wash:#FDECE6;  /* an error box, a gap row inside a white card */
+  --ft-slab-red:#DD2D1D;  /* the red slab: the gap box (white text 4.7:1) */
+  --ft-blue:#96ACD6;      /* the pale blue of the outer rings (ink on it 8.5:1) */
+  --ft-blue-ring:#3A5A94; /* the blue ring: the blue slab and the blue postcard (white text 6.8:1) */
+  --ft-blue-pale:#D0DAEE; /* the palest ring: small text on a blue surface (4.9:1) */
+  --ft-raised:#151515;    /* a card on the footer black: one step up, so a card reads without a shadow (white text 18:1) */
+  --ft-wash:#1E1E1E;      /* the wash behind a hovered row */
+  --ft-grey:#A9ABB2;      /* secondary text on the black and on a card (8:1) */
+  --ft-blue-deep:#1E2E64;   /* the deepest ring: the deep postcard (white text 12.9:1) */
+  --ft-page:#F3F5FA;      /* the white things on the black page (the logo tiles, the statement slip, the three screens) and their quiet steps */
+  --ft-mist:#ECEFF5;
+  --ft-line:#D3D8E2;
+  --ft-black-2:#25262A;
+  --ft-muted:#555B68;     /* secondary text inside those white things (6.8:1) */
   /* type: one family, a grotesque with real weight. Founders Grotesk (Klim Type Foundry) is a paid licence: if the owner buys it, put its woff2 in
      assets/fonts, add an @font-face for it above and it takes over from the first name below. */
   --font-serif:'Tinos','Times New Roman',Times,serif;   /* the FinanceOS wordmark only: regular weight, never bold */

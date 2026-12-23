@@ -114,7 +114,11 @@ def test_static_assets_are_long_cached_and_keep_security_headers():
     r = httpx.get(f"{BASE}/wp-content/themes/weam/assets/css/tokens.css?ver=0.1.0")
     assert r.status_code == 200 and "immutable" in r.headers["cache-control"] and "max-age=2592000" in r.headers["cache-control"]
     assert r.headers["x-content-type-options"] == "nosniff"
-    assert httpx.get(f"{BASE}/wp-content/themes/weam/assets/css/missing.css").status_code == 404
+    missing = httpx.get(f"{BASE}/wp-content/themes/weam/assets/css/missing.css")
+    assert missing.status_code == 404
+    assert "immutable" not in missing.headers["cache-control"] and "no-store" in missing.headers["cache-control"], "a browser must never keep a 404 for a month"
+    logo_404 = httpx.get(f"{BASE}/wp-content/themes/weam/assets/logos/tools/not-there.png")
+    assert logo_404.status_code == 404 and "immutable" not in logo_404.headers["cache-control"]
 
 
 def test_integrations_catalogue_is_micro_cached_and_cdn_friendly():

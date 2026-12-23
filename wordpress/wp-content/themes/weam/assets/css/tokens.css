@@ -13,8 +13,8 @@
  */
 /* Self-hosted font (SIL Open Font License, see assets/fonts/OFL-Schibsted-Grotesk.txt). No request ever goes to a third party.
    One variable file holds every weight from 400 to 900. */
-@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url('../fonts/schibsted-grotesk-wght.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Tinos';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/tinos-400.woff2') format('woff2')}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url('../fonts/schibsted-grotesk-wght.woff2?v=1') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Tinos';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/tinos-400.woff2?v=1') format('woff2')}
 :root{
   /* main colours */
   --yellow:#FFC90C;       /* the owner's yellow: the action colour and the big surfaces (brown on it 8.9:1) */

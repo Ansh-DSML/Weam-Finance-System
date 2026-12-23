@@ -85,12 +85,19 @@ add_action('wp_enqueue_scripts', function () {
     }
 });
 
+/**
+ * The version in every font address: ../fonts/<file>.woff2?v=N in tokens.css and home.css, and the same N in the preload below. Fonts are cached for 30 days as immutable, so
+ * replacing a font file (or recovering from a browser that kept an old error for its address) means raising N in all three places; a test keeps them equal. The preload
+ * address must match the @font-face address exactly, or the browser downloads the font twice.
+ */
+const WEAM_FONT_VER = '1';
+
 /** Preload the two fonts that paint above the fold: Schibsted Grotesk (the hero title, the LCP) and Tinos (the wordmark) so it never waits for the stylesheet to be parsed. */
 add_action('wp_head', function () {
     foreach (['schibsted-grotesk-wght.woff2', 'tinos-400.woff2'] as $font) {          // the hero text and the header wordmark both paint above the fold
         printf(
             '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
-            esc_url(get_template_directory_uri() . '/assets/fonts/' . $font)
+            esc_url(get_template_directory_uri() . '/assets/fonts/' . $font . '?v=' . WEAM_FONT_VER)
         );
     }
 }, 1);

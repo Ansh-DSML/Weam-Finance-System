@@ -167,6 +167,19 @@ def test_php_gateway_rules_cache_errors_safely_and_cap_one_address():
     assert re.search(r'"0:404" "public, max-age=0, s-maxage=10"', http) and 'default "no-store, private"' in http, "errors must default to no-store"
 
 
+def test_a_missing_static_file_is_never_cached_as_immutable():
+    """A 404 for a logo or font must not carry the 30-day "immutable" policy: a browser that stored it (Edge did) keeps showing the file broken after it exists."""
+    http = read("infra/nginx/weam-http.conf")
+    server = read("infra/nginx/weam-server.conf")
+    block = re.search(r"map \$status \$weam_static_cache_control \{(.*?)\n\}", http, re.S).group(1)
+    assert re.search(r'default\s+"no-store";', block), "every status that is not a success must default to no-store"
+    ok = dict(re.findall(r'^\s*(\d{3})\s+"([^"]+)";', block, re.M))
+    assert set(ok) == {"200", "206", "304"}, "only a served file (or a 304 confirming it) may be long-cached"
+    assert all("immutable" in v and "max-age=2592000" in v for v in ok.values())
+    assert "immutable" not in server, "weam-server.conf must take the policy from the status map, never hard-code it"
+    assert server.count("add_header Cache-Control $weam_static_cache_control always;") == 2, "the svg block and the general static block both use the map, with always so a 404 is covered"
+
+
 def test_the_page_cache_key_never_uses_the_rewritten_uri():
     """Inside the PHP location $uri is always /index.php, so a key built from it makes every page share one cache entry (the whole site then shows one page)."""
     php = (ROOT / "infra/nginx/weam-php.conf").read_text(encoding="utf-8")

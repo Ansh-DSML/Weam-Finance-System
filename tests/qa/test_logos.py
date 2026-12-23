@@ -194,6 +194,23 @@ def test_logo_wall_is_text_only_when_no_files_exist_and_makes_no_logo_requests()
     assert not [r for r in p.requests if "/assets/logos/" in r["url"]], "wasted requests for missing logos"
 
 
+def test_a_logo_address_changes_when_the_file_does():
+    """Logos are cached for 30 days as immutable, so weam_logo_url() adds the file's modification time; a browser that kept an old answer for the bare address asks again."""
+    helper = read(THEME / "inc/logo-helper.php")
+    assert "'?ver=' . filemtime($path)" in helper and "get_theme_file_path(" in helper
+
+
+@live
+def test_every_logo_on_the_home_page_has_a_versioned_address_that_loads():
+    html = httpx.get(f"{BASE}/?nocache=1").text
+    srcs = re.findall(r'<img[^>]+src="([^"]*/assets/logos/[^"]+)"', html)
+    assert srcs, "the home page shows logos"
+    for src in sorted(set(srcs)):
+        assert re.search(r"\?ver=\d+$", src), f"{src} has no version"
+        r = httpx.get(src)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("image/") and "immutable" in r.headers["cache-control"], src
+
+
 @live
 def test_svg_is_served_sandboxed_and_immutable():
     wp = Path(os.getenv("WEAM_WP_DIR", str(Path.home() / "weam-tools/wp")))

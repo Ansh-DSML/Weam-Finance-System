@@ -58,7 +58,7 @@ def test_every_file_has_a_font_face_rule_with_swap():
     for f in faces:
         family = re.search(r"font-family:'([^']+)'", f).group(1)
         weight = re.search(r"font-weight:([\d ]+);", f).group(1).strip()
-        src = re.search(r"url\('\.\./fonts/([^']+)'\)", f).group(1)
+        src = re.search(r"url\('\.\./fonts/([^'?]+)\?v=\d+'\)", f).group(1)    # the address carries ?v=N (see test_font_addresses_carry_one_version_in_css_and_preload)
         assert "font-display:swap" in f, f"{src}: text must stay visible while the font loads"
         assert (FONTS / src).exists() and WANTED[src] == (family, weight)
         seen.add(src)
@@ -73,7 +73,7 @@ def test_the_marquees_serif_is_declared_with_swap_self_hosted_and_used_by_the_ma
         family = re.search(r"font-family:'([^']+)'", f).group(1)
         style = re.search(r"font-style:(\w+);", f).group(1)
         weight = re.search(r"font-weight:(\d+);", f).group(1)
-        src = re.search(r"url\('\.\./fonts/([^']+)'\)", f).group(1)
+        src = re.search(r"url\('\.\./fonts/([^'?]+)\?v=\d+'\)", f).group(1)
         assert "font-display:swap" in f and WANTED_HOME[src] == (family, weight, style), src
     users = [(n, m) for n, c in {p.name: read(p) for p in (THEME / "assets/css").glob("*.css")}.items() for m in re.findall(r"[^{}]*\{[^{}]*var\(--font-editorial\)[^{}]*\}", c)]
     assert users and all(n == "home.css" and ".marquee__item" in m for n, m in users), f"the editorial serif belongs to the marquee alone: {users}"
@@ -116,6 +116,18 @@ def test_every_weight_used_in_css_is_inside_the_variable_range():
     assert used and all(400 <= w <= 900 for w in used), f"weights outside the variable file's range: {sorted(used)}"
 
 
+def test_font_addresses_carry_one_version_in_css_and_preload():
+    """Fonts are cached for 30 days as immutable, so their address carries ?v=N. The preload must use exactly the @font-face address, or the browser downloads the font twice."""
+    php = read(THEME / "inc/enqueue.php")
+    ver = re.search(r"const WEAM_FONT_VER = '(\d+)';", php).group(1)
+    assert "'?v=' . WEAM_FONT_VER" in php, "the preload must add the version"
+    for css_name in ("tokens.css", "home.css"):
+        urls = re.findall(r"url\('\.\./fonts/([^'?]+)(\?v=\d+)?'\)", read(THEME / "assets/css" / css_name))
+        assert urls, css_name
+        for name, q in urls:
+            assert q == f"?v={ver}", f"{css_name}: {name} must end in ?v={ver} (raise WEAM_FONT_VER and every ?v= together)"
+
+
 def test_enqueue_preloads_the_font_and_versions_assets_by_mtime():
     php = read(THEME / "inc/enqueue.php")
     assert 'rel="preload"' in php and "schibsted-grotesk-wght.woff2" in php and "tinos-400.woff2" in php and "crossorigin" in php
@@ -134,7 +146,7 @@ def test_font_is_served_immutable_with_the_right_type():
 def test_home_html_preloads_the_font():
     html = httpx.get(f"{BASE}/").text
     for font in ("schibsted-grotesk-wght.woff2", "tinos-400.woff2"):
-        assert re.search(rf'<link rel="preload" href="[^"]*{re.escape(font)}"[^>]+as="font"', html), font
+        assert re.search(rf'<link rel="preload" href="[^"]*{re.escape(font)}\?v=\d+"[^>]+as="font"', html), font
 
 
 @live

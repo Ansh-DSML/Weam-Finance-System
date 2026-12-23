@@ -53,7 +53,7 @@ function weam_slot(string $file, string $alt, string $shape = '', int $w = 800, 
     $cls  = 'slot' . ($shape !== '' ? ' slot--' . $shape : '') . ($extra !== '' ? ' ' . $extra : '');
     echo '<figure class="' . esc_attr($cls) . '" data-slot="' . esc_attr($file) . '">';
     if (is_readable($path)) {
-        printf('<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">', esc_url(get_template_directory_uri() . '/assets/' . $rel), esc_attr($alt), $w, $h);
+        printf('<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">', esc_url(get_template_directory_uri() . '/assets/' . $rel . '?ver=' . weam_asset_ver($rel)), esc_attr($alt), $w, $h);
     } else {
         echo '<span class="slot__ph" aria-hidden="true"></span>';
         if (current_user_can('edit_pages')) {
